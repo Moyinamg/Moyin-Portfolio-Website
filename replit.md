@@ -1,153 +1,146 @@
-# Portfolio Website - Project Documentation
+# Personal Portfolio Website
 
 ## Overview
+A modern, professional personal portfolio website built with React, TypeScript, Tailwind CSS, and Express.js. Features a stunning single-page design with smooth scrolling navigation, showcasing projects, skills, and a fully functional contact form.
 
-This is a modern, personality-driven portfolio website built as a full-stack web application. The project showcases creative work, professional experience, and technical skills through an elegant, responsive interface. The application features a contact form system that stores submissions for review, allowing visitors to reach out directly through the website.
+## Current State
+✅ **Fully Functional MVP** - All features implemented and tested
+- Beautiful, responsive design following professional design guidelines
+- Smooth scrolling single-page experience
+- Working contact form with backend API integration
+- All sections complete: Hero, About, Projects, Skills, Contact, Footer
 
-The portfolio follows a distinctive design approach inspired by modern portfolio leaders, emphasizing bold typography, strategic whitespace, and dynamic content presentation. It's built to immediately communicate professionalism and creativity through visual hierarchy and interactive elements.
+## Project Architecture
+
+### Frontend
+- **Framework**: React with TypeScript
+- **Styling**: Tailwind CSS with custom design tokens
+- **UI Components**: Shadcn/ui components (Button, Card, Badge, Form, Input, Textarea)
+- **Form Management**: React Hook Form with Zod validation
+- **State Management**: TanStack Query for API requests
+- **Routing**: Wouter (single-page with smooth scroll navigation)
+
+### Backend
+- **Server**: Express.js with TypeScript
+- **Storage**: In-memory storage (MemStorage)
+- **Validation**: Zod schemas for request validation
+- **API Endpoints**:
+  - POST /api/contact - Submit contact form
+  - GET /api/contact - Retrieve contact submissions
+
+### Design System
+- **Typography**: Inter (sans-serif), Space Grotesk (display headings)
+- **Color Scheme**: Purple primary (#263 70% 50%), neutral backgrounds
+- **Components**: Following universal design guidelines with proper spacing, hover states, and accessibility
+- **Responsive**: Mobile-first approach with breakpoints at sm, md, lg, xl
+
+## Key Sections
+
+### 1. Hero Section
+- Full-viewport height with gradient background image
+- Large, bold typography for name and tagline
+- Two prominent CTA buttons with backdrop blur effect
+- Smooth scroll indicator
+
+### 2. About Section  
+- Two-column layout with professional photo and bio
+- Three achievement stats displayed in Cards
+- Responsive grid layout
+
+### 3. Projects Showcase
+- Featured project with large card display
+- Grid of additional projects (2-column on desktop)
+- Each project includes image, title, description, and tech stack tags
+- "View Project" buttons for external links
+
+### 4. Skills Section
+- Grid of 10+ technology cards with icons (React, TypeScript, Node.js, etc.)
+- Four category cards showing expertise areas
+- Icons from react-icons/si (Simple Icons)
+
+### 5. Contact Section
+- Two-column layout: form + contact information
+- Validated contact form with:
+  - Name (min 2 characters)
+  - Email (valid email format)
+  - Message (min 10 characters)
+- Loading and error states with toast notifications
+- Social media links (GitHub, LinkedIn, Email)
+
+### 6. Footer
+- Navigation links to all sections
+- Social media links
+- Copyright and tech stack information
+
+## Generated Assets
+All images generated and stored in `attached_assets/generated_images/`:
+- Hero background gradient abstract
+- Professional developer headshot portrait
+- Web dashboard application mockup
+- Mobile shopping app mockup
+- Task management app mockup
+- Analytics dashboard mockup
+
+## Recent Changes
+- **November 1, 2025**: Initial implementation
+  - Created complete schema with contact form submission types
+  - Built all frontend components with exceptional design quality
+  - Implemented backend API for contact form
+  - Added proper validation, loading states, and error handling
+  - Fixed data-testid attributes for testing
+  - Removed custom hover states to rely on built-in shadcn interactions
+  - Completed end-to-end testing with successful results
 
 ## User Preferences
+- Clean, modern design with professional aesthetic
+- Single-page layout with smooth scrolling navigation
+- Purple/violet color scheme for primary actions
+- Responsive design that works on all devices
+- Focus on visual quality and user experience
 
-Preferred communication style: Simple, everyday language.
+## Technical Decisions
 
-## System Architecture
+### Why In-Memory Storage?
+Using MemStorage for contact form submissions as this is a personal portfolio website. Contact submissions are stored in memory during development. For production, consider migrating to PostgreSQL using the existing schema.
 
-### Frontend Architecture
+### Design Guidelines
+The project follows comprehensive design guidelines in `design_guidelines.md`:
+- Modern portfolio design inspired by industry leaders
+- Careful attention to typography hierarchy
+- Consistent spacing system (4, 6, 8, 12, 16, 20, 24)
+- Proper use of shadcn components without custom hover overrides
+- Accessible color contrast ratios
+- Mobile-first responsive approach
 
-**Framework & Build System**
-- React 18+ with TypeScript for type-safe component development
-- Vite as the build tool and development server, providing fast HMR (Hot Module Replacement)
-- Wouter for lightweight client-side routing (replaces React Router)
-- Single-page application (SPA) architecture with client-side navigation
+### Form Validation Strategy
+Two-layer validation approach:
+1. Client-side: React Hook Form with Zod resolver for immediate feedback
+2. Server-side: Zod schema validation in API endpoint for security
 
-**UI Component System**
-- Shadcn/ui component library built on Radix UI primitives
-- Components follow the "New York" style variant
-- Tailwind CSS for utility-first styling with custom design tokens
-- Component path aliases configured (`@/components`, `@/lib`, `@/hooks`)
+## Running the Project
+```bash
+npm run dev
+```
+This starts both the Express backend and Vite frontend on port 5000.
 
-**State Management & Data Fetching**
-- TanStack Query (React Query) v5 for server state management
-- React Hook Form with Zod validation for form handling
-- Custom query client with configured defaults (no refetch on window focus, infinite stale time)
+## Future Enhancements
+- Add blog functionality with post creation and management
+- Implement project filtering by technology or category
+- Add testimonials or recommendations section
+- Create downloadable resume/CV feature
+- Integrate contact form with email service (SendGrid, Mailgun)
+- Migrate from in-memory storage to PostgreSQL for production
+- Add dark mode toggle (design system already supports it)
+- Implement analytics tracking
 
-**Design System**
-- Typography: Inter/DM Sans (primary), Space Grotesk/Outfit (accents) from Google Fonts
-- Responsive grid layouts with Tailwind breakpoints (mobile-first approach)
-- Custom spacing system using standardized Tailwind units (4, 6, 8, 12, 16, 20, 24)
-- HSL-based color system with CSS custom properties for theming support
-- Dark mode support via class-based theme switching
+## Testing
+Comprehensive end-to-end tests verify:
+- Navigation and smooth scrolling between sections
+- Hero section display and CTA buttons
+- About section with stats cards
+- Projects showcase with featured and grid layouts
+- Skills grid with technology icons
+- Contact form validation and submission (both valid and invalid cases)
+- Footer navigation and social links
 
-### Backend Architecture
-
-**Server Framework**
-- Express.js server with TypeScript
-- ESM (ES Modules) throughout the codebase
-- Custom middleware for request logging and JSON response capture
-- Development/production mode configuration via NODE_ENV
-
-**API Design**
-- RESTful API endpoints under `/api` namespace
-- Contact form submission endpoint (POST `/api/contact`)
-- Contact submissions retrieval endpoint (GET `/api/contact`)
-- Zod schema validation on all incoming requests with human-readable error messages
-- Standardized error responses with status codes and descriptive messages
-
-**Development Setup**
-- Vite middleware integration in development mode for seamless full-stack development
-- Server-side rendering preparation (though currently serving SPA)
-- Static file serving for production builds
-- Request/response logging with timestamp formatting
-
-### Data Storage
-
-**Database Strategy**
-- Drizzle ORM for type-safe database operations
-- PostgreSQL dialect configuration (via Neon serverless driver)
-- Schema-first approach with Drizzle Zod integration for automatic validation schemas
-
-**Database Schema**
-- `users` table: Basic user authentication structure (id, username, password)
-- `contact_submissions` table: Stores visitor contact form data (id, name, email, message, submittedAt)
-- UUID primary keys generated via `gen_random_uuid()`
-- Timestamp fields with automatic defaulting (`defaultNow()`)
-
-**Storage Implementation**
-- Interface-based storage layer (`IStorage`) for potential storage swapping
-- In-memory storage implementation (`MemStorage`) for development/testing
-- Sorted retrieval of contact submissions (newest first)
-- Future-ready for PostgreSQL migration via Drizzle configuration
-
-### Authentication & Authorization
-
-**Current State**
-- User schema exists but authentication not yet implemented
-- Contact form submission is public (no authentication required)
-- Session management infrastructure prepared via `connect-pg-simple`
-
-**Planned Features**
-- User authentication for admin access to contact submissions
-- Protected routes for submission management
-
-## External Dependencies
-
-### Third-Party Services
-
-**Neon Database**
-- Serverless PostgreSQL provider configured via `@neondatabase/serverless`
-- Connection managed through `DATABASE_URL` environment variable
-- Drizzle migrations stored in `/migrations` directory
-
-**Google Fonts**
-- DM Sans font family (multiple weights and styles)
-- Geist Mono for monospaced text
-- Fira Code for code snippets
-- Architects Daughter for decorative text
-- Fonts preconnected for performance optimization
-
-### Key NPM Packages
-
-**UI & Interaction**
-- Radix UI primitives (20+ component packages for accessible UI)
-- `class-variance-authority` for component variant management
-- `cmdk` for command palette functionality
-- `embla-carousel-react` for carousel components
-- `lucide-react` and `react-icons` for iconography
-
-**Form Handling & Validation**
-- `react-hook-form` for performant form state management
-- `zod` for schema validation
-- `@hookform/resolvers` for Zod integration
-- `zod-validation-error` for user-friendly validation messages
-
-**Data Management**
-- `@tanstack/react-query` for async state management
-- `drizzle-orm` for database operations
-- `drizzle-zod` for schema-to-validation conversion
-- `date-fns` for date manipulation
-
-**Development Tools**
-- `@replit/vite-plugin-runtime-error-modal` for development error overlay
-- `@replit/vite-plugin-cartographer` for Replit integration
-- `@replit/vite-plugin-dev-banner` for development environment indicator
-- `tsx` for TypeScript execution in development
-
-### Asset Management
-
-**Images**
-- Generated images stored in `/attached_assets/generated_images/`
-- Hero background, profile photo, and project mockups
-- Served via Vite alias (`@assets`)
-
-### Build & Deployment
-
-**Production Build**
-- Vite builds frontend to `dist/public`
-- esbuild bundles server to `dist/index.js`
-- ESM format with external package bundling
-- Node.js platform target for server bundle
-
-**Environment Configuration**
-- `DATABASE_URL` required for PostgreSQL connection
-- `NODE_ENV` for development/production mode switching
-- Session configuration for future authentication
+All tests passing with successful contact form submission to backend API.
