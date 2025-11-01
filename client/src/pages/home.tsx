@@ -489,127 +489,84 @@ export default function Home() {
             Have a project in mind or just want to chat? I'd love to hear from you!
           </p>
 
-          <div className="grid md:grid-cols-2 gap-12">
-            <div>
-              <Card className="p-8">
-                <h3 className="text-2xl font-display font-semibold text-foreground mb-6" data-testid="text-form-title">
-                  Send a Message
-                </h3>
-                <Form {...form}>
-                  <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                    <FormField
-                      control={form.control}
-                      name="name"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Name</FormLabel>
-                          <FormControl>
-                            <Input 
-                              placeholder="Your name" 
-                              {...field} 
-                              data-testid="input-name"
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="email"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Email</FormLabel>
-                          <FormControl>
-                            <Input 
-                              type="email" 
-                              placeholder="your.email@example.com" 
-                              {...field} 
-                              data-testid="input-email"
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="message"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Message</FormLabel>
-                          <FormControl>
-                            <Textarea 
-                              placeholder="Tell me about your project..." 
-                              className="min-h-32"
-                              {...field} 
-                              data-testid="input-message"
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <Button 
-                      type="submit" 
-                      className="w-full" 
-                      disabled={contactMutation.isPending}
-                      data-testid="button-submit"
-                    >
-                      {contactMutation.isPending ? "Sending..." : "Send Message"}
-                    </Button>
-                  </form>
-                </Form>
-              </Card>
-            </div>
+          <div className="max-w-2xl mx-auto">
+            <Card className="p-8">
+              <h3 className="text-2xl font-display font-semibold text-foreground mb-6" data-testid="text-form-title">
+                Send a Message
+              </h3>
+              <Form {...form}>
+                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                  <FormField
+                    control={form.control}
+                    name="name"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Name</FormLabel>
+                        <FormControl>
+                          <Input 
+                            placeholder="Your name" 
+                            {...field} 
+                            data-testid="input-name"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="email"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Email</FormLabel>
+                        <FormControl>
+                          <Input 
+                            type="email" 
+                            placeholder="your.email@example.com" 
+                            {...field} 
+                            data-testid="input-email"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="message"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Message</FormLabel>
+                        <FormControl>
+                          <Textarea 
+                            placeholder="Tell me about your project..." 
+                            className="min-h-32"
+                            {...field} 
+                            data-testid="input-message"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <Button 
+                    type="submit" 
+                    className="w-full" 
+                    disabled={contactMutation.isPending}
+                    data-testid="button-submit"
+                  >
+                    {contactMutation.isPending ? "Sending..." : "Send Message"}
+                  </Button>
+                </form>
+              </Form>
+            </Card>
 
-            <div className="space-y-8">
-              <div>
-                <h3 className="text-2xl font-display font-semibold text-foreground mb-6" data-testid="text-contact-info-title">
-                  Contact Information
-                </h3>
-                <div className="space-y-4">
-                  <div className="flex items-start gap-4" data-testid="contact-email">
-                    <Mail className="w-5 h-5 text-primary mt-0.5" />
-                    <div>
-                      <div className="font-medium text-foreground">Email</div>
-                      <a 
-                        href="mailto:contact@example.com" 
-                        className="text-muted-foreground hover:text-primary transition-colors"
-                        data-testid="link-email"
-                      >
-                        contact@example.com
-                      </a>
-                    </div>
-                  </div>
-                  <div className="flex items-start gap-4" data-testid="contact-phone">
-                    <Phone className="w-5 h-5 text-primary mt-0.5" />
-                    <div>
-                      <div className="font-medium text-foreground">Phone</div>
-                      <a 
-                        href="tel:+1234567890" 
-                        className="text-muted-foreground hover:text-primary transition-colors"
-                        data-testid="link-phone"
-                      >
-                        +1 (234) 567-890
-                      </a>
-                    </div>
-                  </div>
-                  <div className="flex items-start gap-4" data-testid="contact-location">
-                    <MapPin className="w-5 h-5 text-primary mt-0.5" />
-                    <div>
-                      <div className="font-medium text-foreground">Location</div>
-                      <div className="text-muted-foreground">San Francisco, CA</div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
+            <div className="mt-8 text-center space-y-6">
               <div>
                 <h3 className="text-xl font-display font-semibold text-foreground mb-4" data-testid="text-social-title">
                   Connect With Me
                 </h3>
-                <div className="flex gap-4">
+                <div className="flex gap-4 justify-center">
                   <Button 
                     size="icon" 
                     variant="outline"
@@ -643,7 +600,7 @@ export default function Home() {
                 </div>
               </div>
 
-              <Card className="p-6 bg-primary/5 border-primary/20">
+              <Card className="p-6 bg-primary/5 border-primary/20 max-w-lg mx-auto">
                 <h4 className="font-semibold text-foreground mb-2">Open to Opportunities</h4>
                 <p className="text-sm text-muted-foreground">
                   I'm actively seeking internships, mentorship opportunities, and collaborative projects. 
