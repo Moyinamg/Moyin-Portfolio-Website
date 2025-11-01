@@ -84,7 +84,7 @@ export default function Home() {
       title: "Ada's Journey",
       description: "A choose-your-own-adventure storytelling game where players help Ada, a Nigerian girl, chase her dream of studying abroad to become a computer scientist. Every choice shapes her path—it's all about decision-making, empowerment, and showing that girls belong in tech too. Built during Girls Who Code Summer Immersion Program.",
       image: project2Image,
-      tags: ["Game Design", "Python", "Storytelling"],
+      tags: ["Game Design", "JavaScript", "React", "Storytelling"],
       featured: false,
     },
     {
