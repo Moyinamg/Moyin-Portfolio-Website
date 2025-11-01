@@ -107,9 +107,9 @@ export default function Home() {
   ];
 
   const stats = [
-    { value: "25+", label: "Projects Built" },
+    { value: "10+", label: "Projects Built" },
     { value: "3+", label: "Years Coding" },
-    { value: "10+", label: "Technologies Learned" },
+    { value: "6", label: "Technologies Learned" },
   ];
 
   const featuredProject = projects.find(p => p.featured);

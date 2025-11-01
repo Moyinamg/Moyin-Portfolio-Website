@@ -44,7 +44,7 @@ A modern, professional personal portfolio website for MoyinAMG, a high school st
 
 ### 2. About Section  
 - Two-column layout with professional photo and bio
-- Three achievement stats: 25+ Projects Built, 3+ Years Coding, 10+ Technologies Learned
+- Three achievement stats: 10+ Projects Built, 3+ Years Coding, 6 Technologies Learned
 - Bio highlighting student journey in technology
 - Responsive grid layout
 
