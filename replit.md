@@ -76,14 +76,13 @@ A modern, professional personal portfolio website for MoyinAMG, a high school st
 - Social media links
 - Copyright and tech stack information
 
-## Generated Assets
-All images generated and stored in `attached_assets/generated_images/`:
-- Hero background gradient abstract
-- Professional developer headshot portrait
-- Web dashboard application mockup
-- Mobile shopping app mockup
-- Task management app mockup
-- Analytics dashboard mockup
+## Assets
+Images used in the portfolio:
+- Hero background: `attached_assets/generated_images/Hero_background_gradient_abstract_e6763d16.png`
+- Profile photo: `attached_assets/background-replacer-result_1762023326229.png` (actual photo)
+- Social Media Hub App: `attached_assets/generated_images/Web_dashboard_application_mockup_bc40a452.png` (placeholder)
+- Ada's Journey: `attached_assets/generated_images/Mobile_shopping_app_mockup_ab6b3d5c.png` (placeholder)
+- MoyinED: `attached_assets/image_1762024547339.png` (actual screenshot)
 
 ## Recent Changes
 - **November 1, 2025**: Real Content Integration
