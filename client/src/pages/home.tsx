@@ -20,11 +20,10 @@ import { SiReact, SiTypescript, SiNodedotjs, SiTailwindcss, SiPostgresql,
          SiDocker, SiGit, SiFigma, SiPython, SiJavascript } from "react-icons/si";
 
 import heroImage from "@assets/generated_images/Hero_background_gradient_abstract_e6763d16.png";
-import profileImage from "@assets/generated_images/Professional_developer_headshot_portrait_39c2d4ac.png";
+import profileImage from "@assets/background-replacer-result_1762023326229.png";
 import project1Image from "@assets/generated_images/Web_dashboard_application_mockup_bc40a452.png";
 import project2Image from "@assets/generated_images/Mobile_shopping_app_mockup_ab6b3d5c.png";
 import project3Image from "@assets/generated_images/Task_management_app_mockup_eea37eea.png";
-import project4Image from "@assets/generated_images/Analytics_dashboard_mockup_f1d6841b.png";
 
 export default function Home() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -74,49 +73,37 @@ export default function Home() {
   const projects = [
     {
       id: 1,
-      title: "Robotics Control System",
-      description: "Custom control system for autonomous robotics with real-time sensor integration and navigation.",
+      title: "Social Media Hub App",
+      description: "A platform that brings all your favorite social apps together in one place. Instead of downloading multiple apps that take up space and drain your phone's memory, my hub lets users access different platforms seamlessly from one interface. Created at Bowie State University.",
       image: project1Image,
-      tags: ["Python", "Arduino", "Sensors"],
+      tags: ["Mobile Dev", "UI/UX", "Integration"],
       featured: true,
     },
     {
       id: 2,
-      title: "School Management App",
-      description: "Digital platform to help students organize assignments, track grades, and manage schedules.",
+      title: "Ada's Journey",
+      description: "A choose-your-own-adventure storytelling game where players help Ada, a Nigerian girl, chase her dream of studying abroad to become a computer scientist. Every choice shapes her path—it's all about decision-making, empowerment, and showing that girls belong in tech too. Built during Girls Who Code Summer Immersion Program.",
       image: project2Image,
-      tags: ["React", "Firebase", "TypeScript"],
+      tags: ["Game Design", "Python", "Storytelling"],
       featured: false,
     },
     {
       id: 3,
-      title: "Code Learning Platform",
-      description: "Interactive platform for teaching programming concepts with hands-on coding challenges.",
+      title: "MoyinED",
+      description: "My business website—an educational platform focused on learning various subjects and building academic skills. It's a space where students can access learning tools and stay motivated to achieve more.",
       image: project3Image,
-      tags: ["JavaScript", "HTML/CSS", "Node.js"],
-      featured: false,
-    },
-    {
-      id: 4,
-      title: "Tech Innovation Dashboard",
-      description: "Dashboard tracking the latest tech trends, innovations, and emerging technologies.",
-      image: project4Image,
-      tags: ["React", "APIs", "Data Viz"],
+      tags: ["Web Design", "Education", "HTML/CSS"],
       featured: false,
     },
   ];
 
   const skills = [
-    { name: "React", icon: SiReact },
-    { name: "TypeScript", icon: SiTypescript },
-    { name: "Node.js", icon: SiNodedotjs },
-    { name: "Tailwind CSS", icon: SiTailwindcss },
-    { name: "PostgreSQL", icon: SiPostgresql },
-    { name: "Docker", icon: SiDocker },
-    { name: "Git", icon: SiGit },
-    { name: "Figma", icon: SiFigma },
-    { name: "Python", icon: SiPython },
+    { name: "Swift", icon: Code2 },
+    { name: "Scratch", icon: Palette },
+    { name: "HTML", icon: Code2 },
+    { name: "CSS", icon: Palette },
     { name: "JavaScript", icon: SiJavascript },
+    { name: "Python", icon: SiPython },
   ];
 
   const stats = [
@@ -305,20 +292,13 @@ export default function Home() {
 
             <div className="order-1 md:order-2 space-y-6">
               <p className="text-lg text-foreground" data-testid="text-bio-intro">
-                Hi, I'm MoyinAMG, a high school student with a deep passion for all things
-                technology. From robotics to programming, I love diving into anything tech-related
-                and turning ideas into reality.
+                I'm MoyinAMG, a passionate tech enthusiast who loves turning creative ideas into real digital experiences. Technology has always been my thing, not just for how it changes the world, but how it lets people connect, learn, and grow.
               </p>
               <p className="text-base text-muted-foreground" data-testid="text-bio-detail">
-                Over the years, I've been involved in numerous technology projects and initiatives,
-                constantly learning and expanding my skills. Whether it's building robots, coding
-                applications, or exploring emerging technologies, I'm always eager to take on new
-                challenges and push my boundaries.
+                I'm all about using innovation to solve everyday problems and make life easier for others. I'm especially drawn to web development, app design, robotics, and tech education, and I've spent time working on projects that blend creativity with functionality.
               </p>
               <p className="text-base text-muted-foreground" data-testid="text-bio-philosophy">
-                Currently, I'm focused on sharpening my technical skills and preparing for an
-                exciting future in technology. I believe in hands-on learning, creative problem-solving,
-                and the power of technology to make a positive impact on the world.
+                Whether it's building apps that simplify social networking, creating empowering games that inspire young girls in tech, or designing educational platforms that help students learn—I love making technology accessible and meaningful.
               </p>
             </div>
           </div>
@@ -471,23 +451,23 @@ export default function Home() {
           <div className="mt-16 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
             <Card className="p-6 text-center hover-elevate" data-testid="card-category-frontend">
               <Code2 className="w-8 h-8 text-primary mx-auto mb-3" />
-              <h4 className="font-semibold text-foreground mb-2">Frontend</h4>
-              <p className="text-xs text-muted-foreground">Modern UI/UX Development</p>
+              <h4 className="font-semibold text-foreground mb-2">Web Development</h4>
+              <p className="text-xs text-muted-foreground">Creating Interactive Websites</p>
             </Card>
             <Card className="p-6 text-center hover-elevate" data-testid="card-category-backend">
               <Rocket className="w-8 h-8 text-primary mx-auto mb-3" />
-              <h4 className="font-semibold text-foreground mb-2">Backend</h4>
-              <p className="text-xs text-muted-foreground">Scalable Server Solutions</p>
+              <h4 className="font-semibold text-foreground mb-2">App Design</h4>
+              <p className="text-xs text-muted-foreground">Building Mobile Solutions</p>
             </Card>
             <Card className="p-6 text-center hover-elevate" data-testid="card-category-design">
               <Palette className="w-8 h-8 text-primary mx-auto mb-3" />
-              <h4 className="font-semibold text-foreground mb-2">Design</h4>
-              <p className="text-xs text-muted-foreground">Creative Visual Solutions</p>
+              <h4 className="font-semibold text-foreground mb-2">Robotics</h4>
+              <p className="text-xs text-muted-foreground">Hardware Meets Software</p>
             </Card>
             <Card className="p-6 text-center hover-elevate" data-testid="card-category-collaboration">
               <Users className="w-8 h-8 text-primary mx-auto mb-3" />
-              <h4 className="font-semibold text-foreground mb-2">Collaboration</h4>
-              <p className="text-xs text-muted-foreground">Team & Project Management</p>
+              <h4 className="font-semibold text-foreground mb-2">Tech Education</h4>
+              <p className="text-xs text-muted-foreground">Empowering Through Learning</p>
             </Card>
           </div>
         </div>

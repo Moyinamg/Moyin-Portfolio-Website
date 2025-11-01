@@ -49,16 +49,18 @@ A modern, professional personal portfolio website for MoyinAMG, a high school st
 - Responsive grid layout
 
 ### 3. Projects Showcase
-- Featured project: Robotics Control System
-- Additional projects: School Management App, Code Learning Platform, Tech Innovation Dashboard
+- Featured project: Social Media Hub App (Bowie State University) - consolidates multiple social platforms
+- Additional projects: 
+  - Ada's Journey (Girls Who Code) - choose-your-own-adventure game about Nigerian girl pursuing CS
+  - MoyinED - educational platform/business website for academic learning
 - Grid layout (2-column on desktop)
 - Each project includes image, title, description, and tech stack tags
 - "View Project" buttons for external links
 
 ### 4. Skills Section
-- Grid of 10+ technology cards with icons (React, TypeScript, Node.js, etc.)
-- Four category cards showing expertise areas
-- Icons from react-icons/si (Simple Icons)
+- Grid of 6 technology cards: Swift, Scratch, HTML, CSS, JavaScript, Python
+- Four category cards showing expertise areas: Web Development, App Design, Robotics, Tech Education
+- Icons from lucide-react and react-icons/si
 
 ### 5. Contact Section
 - Two-column layout: form + contact information
@@ -84,6 +86,16 @@ All images generated and stored in `attached_assets/generated_images/`:
 - Analytics dashboard mockup
 
 ## Recent Changes
+- **November 1, 2025**: Real Content Integration
+  - Added actual profile photo (background-replacer-result_1762023326229.png)
+  - Updated bio with personal story emphasizing passion for tech and helping others
+  - Integrated three real projects:
+    - Social Media Hub App (Bowie State University)
+    - Ada's Journey game (Girls Who Code Summer Immersion Program)
+    - MoyinED educational platform
+  - Updated skills to actual tech stack: Swift, Scratch, HTML, CSS, JavaScript, Python
+  - Changed category cards to: Web Development, App Design, Robotics, Tech Education
+
 - **November 1, 2025**: Personalization Update
   - Customized portfolio for MoyinAMG
   - Updated hero section with student identity
@@ -107,6 +119,11 @@ All images generated and stored in `attached_assets/generated_images/`:
 - **Interests**: Technology, robotics, programming, and innovation
 - **Focus**: Sharpening technical skills and building impactful projects
 - **Philosophy**: Hands-on learning, creative problem-solving, and using technology for positive impact
+- **Tech Stack**: Swift, Scratch, HTML, CSS, JavaScript, Python
+- **Key Projects**:
+  1. Social Media Hub App (Bowie State University) - consolidates multiple social platforms
+  2. Ada's Journey (Girls Who Code) - choose-your-own-adventure game about Nigerian girl pursuing CS
+  3. MoyinED - educational platform/business website for academic learning
 
 ## User Preferences
 - Clean, modern design with professional aesthetic
