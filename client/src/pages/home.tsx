@@ -108,7 +108,7 @@ export default function Home() {
 
   const stats = [
     { value: "10+", label: "Projects Built" },
-    { value: "3+", label: "Years Coding" },
+    { value: "6+", label: "Years Coding" },
     { value: "6", label: "Technologies Learned" },
   ];
 
@@ -344,11 +344,11 @@ export default function Home() {
               data-testid={`card-project-featured`}
             >
               <div className="grid md:grid-cols-2 gap-0">
-                <div className="relative h-64 md:h-auto">
+                <div className="relative h-64 md:h-auto bg-muted/20">
                   <img
                     src={featuredProject.image}
                     alt={featuredProject.title}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-contain"
                     data-testid={`img-project-featured`}
                   />
                 </div>
@@ -382,11 +382,11 @@ export default function Home() {
                 className="overflow-hidden hover-elevate"
                 data-testid={`card-project-${project.id}`}
               >
-                <div className="relative h-48">
+                <div className="relative h-48 bg-muted/20">
                   <img
                     src={project.image}
                     alt={project.title}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-contain"
                     data-testid={`img-project-${project.id}`}
                   />
                 </div>
