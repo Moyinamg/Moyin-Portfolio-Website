@@ -22,7 +22,7 @@ import { SiReact, SiTypescript, SiNodedotjs, SiTailwindcss, SiPostgresql,
 import heroImage from "@assets/generated_images/Hero_background_gradient_abstract_e6763d16.png";
 import profileImage from "@assets/background-replacer-result_1762023326229.png";
 import project1Image from "@assets/generated_images/Web_dashboard_application_mockup_bc40a452.png";
-import project2Image from "@assets/generated_images/Mobile_shopping_app_mockup_ab6b3d5c.png";
+import project2Image from "@assets/image_1762024800682.png";
 import project3Image from "@assets/image_1762024547339.png";
 
 export default function Home() {
