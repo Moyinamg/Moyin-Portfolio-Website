@@ -704,7 +704,7 @@ export default function Home() {
               © 2025 MoyinAMG. All rights reserved.
             </p>
             <p className="mt-2 text-xs" data-testid="text-tech-stack">
-              Built with React, TypeScript, Tailwind CSS & Express
+              Built with HTML, JavaScript, and CSS
             </p>
           </div>
         </div>
