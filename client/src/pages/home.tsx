@@ -74,34 +74,34 @@ export default function Home() {
   const projects = [
     {
       id: 1,
-      title: "Analytics Dashboard",
-      description: "A comprehensive data visualization platform with real-time analytics and customizable reports.",
+      title: "Robotics Control System",
+      description: "Custom control system for autonomous robotics with real-time sensor integration and navigation.",
       image: project1Image,
-      tags: ["React", "TypeScript", "D3.js"],
+      tags: ["Python", "Arduino", "Sensors"],
       featured: true,
     },
     {
       id: 2,
-      title: "E-Commerce Mobile App",
-      description: "Modern shopping experience with seamless checkout and personalized recommendations.",
+      title: "School Management App",
+      description: "Digital platform to help students organize assignments, track grades, and manage schedules.",
       image: project2Image,
-      tags: ["React Native", "Node.js", "Stripe"],
+      tags: ["React", "Firebase", "TypeScript"],
       featured: false,
     },
     {
       id: 3,
-      title: "Task Management System",
-      description: "Collaborative project management tool with kanban boards and team collaboration features.",
+      title: "Code Learning Platform",
+      description: "Interactive platform for teaching programming concepts with hands-on coding challenges.",
       image: project3Image,
-      tags: ["Vue.js", "PostgreSQL", "WebSocket"],
+      tags: ["JavaScript", "HTML/CSS", "Node.js"],
       featured: false,
     },
     {
       id: 4,
-      title: "Social Media Analytics",
-      description: "Track engagement metrics across multiple platforms with AI-powered insights.",
+      title: "Tech Innovation Dashboard",
+      description: "Dashboard tracking the latest tech trends, innovations, and emerging technologies.",
       image: project4Image,
-      tags: ["Python", "React", "TensorFlow"],
+      tags: ["React", "APIs", "Data Viz"],
       featured: false,
     },
   ];
@@ -120,9 +120,9 @@ export default function Home() {
   ];
 
   const stats = [
-    { value: "50+", label: "Projects Completed" },
-    { value: "5+", label: "Years Experience" },
-    { value: "30+", label: "Happy Clients" },
+    { value: "25+", label: "Projects Built" },
+    { value: "3+", label: "Years Coding" },
+    { value: "10+", label: "Technologies Learned" },
   ];
 
   const featuredProject = projects.find(p => p.featured);
@@ -138,7 +138,7 @@ export default function Home() {
               className="text-xl font-display font-bold text-foreground hover-elevate active-elevate-2 px-4 py-2 rounded-md"
               data-testid="link-logo"
             >
-              Portfolio
+              MoyinAMG
             </button>
 
             <div className="hidden md:flex items-center gap-2">
@@ -241,16 +241,14 @@ export default function Home() {
             className="text-5xl sm:text-6xl lg:text-7xl font-display font-bold text-white mb-6"
             data-testid="text-hero-title"
           >
-            Creative Developer
-            <br />
-            & Designer
+            MoyinAMG
           </h1>
           <p 
             className="text-xl sm:text-2xl text-white/90 mb-12 max-w-3xl mx-auto"
             data-testid="text-hero-subtitle"
           >
-            Crafting beautiful digital experiences with modern technologies
-            and user-centered design principles
+            High school student passionate about technology, robotics, and programming.
+            Building the future, one project at a time.
           </p>
           <div className="flex flex-wrap gap-4 justify-center">
             <Button 
@@ -307,21 +305,20 @@ export default function Home() {
 
             <div className="order-1 md:order-2 space-y-6">
               <p className="text-lg text-foreground" data-testid="text-bio-intro">
-                Hi, I'm a passionate developer and designer with a love for creating
-                exceptional digital experiences. I specialize in building modern web
-                applications that are both beautiful and functional.
+                Hi, I'm MoyinAMG, a high school student with a deep passion for all things
+                technology. From robotics to programming, I love diving into anything tech-related
+                and turning ideas into reality.
               </p>
               <p className="text-base text-muted-foreground" data-testid="text-bio-detail">
-                With over 5 years of experience in the industry, I've had the privilege
-                of working with diverse clients and teams to bring innovative ideas to
-                life. My approach combines technical expertise with creative design
-                thinking to deliver solutions that truly make a difference.
+                Over the years, I've been involved in numerous technology projects and initiatives,
+                constantly learning and expanding my skills. Whether it's building robots, coding
+                applications, or exploring emerging technologies, I'm always eager to take on new
+                challenges and push my boundaries.
               </p>
               <p className="text-base text-muted-foreground" data-testid="text-bio-philosophy">
-                I believe in continuous learning, collaboration, and pushing the
-                boundaries of what's possible with technology. When I'm not coding,
-                you'll find me exploring new design trends, contributing to open-source
-                projects, or sharing knowledge with the developer community.
+                Currently, I'm focused on sharpening my technical skills and preparing for an
+                exciting future in technology. I believe in hands-on learning, creative problem-solving,
+                and the power of technology to make a positive impact on the world.
               </p>
             </div>
           </div>
@@ -667,10 +664,10 @@ export default function Home() {
               </div>
 
               <Card className="p-6 bg-primary/5 border-primary/20">
-                <h4 className="font-semibold text-foreground mb-2">Available for Freelance</h4>
+                <h4 className="font-semibold text-foreground mb-2">Open to Opportunities</h4>
                 <p className="text-sm text-muted-foreground">
-                  I'm currently accepting new projects and collaborations. 
-                  Let's create something amazing together!
+                  I'm actively seeking internships, mentorship opportunities, and collaborative projects. 
+                  Let's build something amazing together!
                 </p>
               </Card>
             </div>
@@ -767,7 +764,7 @@ export default function Home() {
           </div>
           <div className="pt-8 border-t border-border text-center text-sm text-muted-foreground">
             <p data-testid="text-copyright">
-              © 2025 Portfolio. All rights reserved.
+              © 2025 MoyinAMG. All rights reserved.
             </p>
             <p className="mt-2 text-xs" data-testid="text-tech-stack">
               Built with React, TypeScript, Tailwind CSS & Express

@@ -1,7 +1,7 @@
-# Personal Portfolio Website
+# MoyinAMG's Portfolio Website
 
 ## Overview
-A modern, professional personal portfolio website built with React, TypeScript, Tailwind CSS, and Express.js. Features a stunning single-page design with smooth scrolling navigation, showcasing projects, skills, and a fully functional contact form.
+A modern, professional personal portfolio website for MoyinAMG, a high school student passionate about technology, robotics, and programming. Built with React, TypeScript, Tailwind CSS, and Express.js. Features a stunning single-page design with smooth scrolling navigation, showcasing projects, skills, and a fully functional contact form.
 
 ## Current State
 ✅ **Fully Functional MVP** - All features implemented and tested
@@ -44,12 +44,14 @@ A modern, professional personal portfolio website built with React, TypeScript, 
 
 ### 2. About Section  
 - Two-column layout with professional photo and bio
-- Three achievement stats displayed in Cards
+- Three achievement stats: 25+ Projects Built, 3+ Years Coding, 10+ Technologies Learned
+- Bio highlighting student journey in technology
 - Responsive grid layout
 
 ### 3. Projects Showcase
-- Featured project with large card display
-- Grid of additional projects (2-column on desktop)
+- Featured project: Robotics Control System
+- Additional projects: School Management App, Code Learning Platform, Tech Innovation Dashboard
+- Grid layout (2-column on desktop)
 - Each project includes image, title, description, and tech stack tags
 - "View Project" buttons for external links
 
@@ -82,6 +84,14 @@ All images generated and stored in `attached_assets/generated_images/`:
 - Analytics dashboard mockup
 
 ## Recent Changes
+- **November 1, 2025**: Personalization Update
+  - Customized portfolio for MoyinAMG
+  - Updated hero section with student identity
+  - Tailored bio to reflect high school student journey in technology
+  - Modified stats to reflect student achievements (Projects Built, Years Coding, Technologies Learned)
+  - Updated projects to showcase robotics, school apps, and tech innovation
+  - Changed availability section to focus on internships and mentorship opportunities
+
 - **November 1, 2025**: Initial implementation
   - Created complete schema with contact form submission types
   - Built all frontend components with exceptional design quality
@@ -91,12 +101,20 @@ All images generated and stored in `attached_assets/generated_images/`:
   - Removed custom hover states to rely on built-in shadcn interactions
   - Completed end-to-end testing with successful results
 
+## About MoyinAMG
+- **Name**: MoyinAMG
+- **Status**: High school student
+- **Interests**: Technology, robotics, programming, and innovation
+- **Focus**: Sharpening technical skills and building impactful projects
+- **Philosophy**: Hands-on learning, creative problem-solving, and using technology for positive impact
+
 ## User Preferences
 - Clean, modern design with professional aesthetic
 - Single-page layout with smooth scrolling navigation
 - Purple/violet color scheme for primary actions
 - Responsive design that works on all devices
 - Focus on visual quality and user experience
+- Content reflects a high school student's journey in technology
 
 ## Technical Decisions
 
