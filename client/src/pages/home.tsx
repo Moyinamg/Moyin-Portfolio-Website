@@ -118,7 +118,7 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-background">
       <nav className="fixed top-0 left-0 right-0 z-50 backdrop-blur-md bg-background/80 border-b border-border">
-        <div className="max-w-7xl mx-auto px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             <button
               onClick={() => scrollToSection("hero")}
@@ -223,15 +223,15 @@ export default function Home() {
           }}
         />
         
-        <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-8 text-center">
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h1 
-            className="text-5xl sm:text-6xl lg:text-7xl font-display font-bold text-white mb-6"
+            className="text-4xl sm:text-6xl lg:text-7xl font-display font-bold text-white mb-4 sm:mb-6"
             data-testid="text-hero-title"
           >
             MoyinAMG
           </h1>
           <p 
-            className="text-xl sm:text-2xl text-white/90 mb-12 max-w-3xl mx-auto"
+            className="text-base sm:text-xl md:text-2xl text-white/90 mb-8 sm:mb-12 max-w-3xl mx-auto"
             data-testid="text-hero-subtitle"
           >
             High school student passionate about technology, robotics, and programming.
@@ -269,18 +269,18 @@ export default function Home() {
 
       <section 
         id="about" 
-        className="py-24 md:py-32 bg-background"
+        className="py-16 md:py-24 lg:py-32 bg-background"
         data-testid="section-about"
       >
-        <div className="max-w-6xl mx-auto px-6 lg:px-8">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 
-            className="text-4xl md:text-5xl font-display font-semibold text-foreground mb-16 text-center"
+            className="text-3xl sm:text-4xl md:text-5xl font-display font-semibold text-foreground mb-10 md:mb-16 text-center"
             data-testid="text-about-title"
           >
             About Me
           </h2>
 
-          <div className="grid md:grid-cols-2 gap-12 items-center mb-16">
+          <div className="grid md:grid-cols-2 gap-8 md:gap-12 items-center mb-10 md:mb-16">
             <div className="order-2 md:order-1">
               <img
                 src={profileImage}
@@ -324,17 +324,17 @@ export default function Home() {
 
       <section 
         id="projects" 
-        className="py-24 md:py-32 bg-muted/30"
+        className="py-16 md:py-24 lg:py-32 bg-muted/30"
         data-testid="section-projects"
       >
-        <div className="max-w-6xl mx-auto px-6 lg:px-8">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 
-            className="text-4xl md:text-5xl font-display font-semibold text-foreground mb-6 text-center"
+            className="text-3xl sm:text-4xl md:text-5xl font-display font-semibold text-foreground mb-4 sm:mb-6 text-center"
             data-testid="text-projects-title"
           >
             Featured Projects
           </h2>
-          <p className="text-lg text-muted-foreground mb-16 text-center max-w-2xl mx-auto" data-testid="text-projects-subtitle">
+          <p className="text-base sm:text-lg text-muted-foreground mb-10 md:mb-16 text-center max-w-2xl mx-auto" data-testid="text-projects-subtitle">
             A selection of my recent work showcasing various technologies and design approaches
           </p>
 
@@ -352,7 +352,7 @@ export default function Home() {
                     data-testid={`img-project-featured`}
                   />
                 </div>
-                <div className="p-8 md:p-12 flex flex-col justify-center">
+                <div className="p-5 sm:p-8 md:p-10 lg:p-12 flex flex-col justify-center">
                   <Badge className="w-fit mb-4" data-testid="badge-featured">Featured Project</Badge>
                   <h3 className="text-3xl font-display font-semibold text-foreground mb-4" data-testid={`text-project-title-featured`}>
                     {featuredProject.title}
@@ -416,17 +416,17 @@ export default function Home() {
 
       <section 
         id="skills" 
-        className="py-24 md:py-32 bg-background"
+        className="py-16 md:py-24 lg:py-32 bg-background"
         data-testid="section-skills"
       >
-        <div className="max-w-6xl mx-auto px-6 lg:px-8">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 
-            className="text-4xl md:text-5xl font-display font-semibold text-foreground mb-6 text-center"
+            className="text-3xl sm:text-4xl md:text-5xl font-display font-semibold text-foreground mb-4 sm:mb-6 text-center"
             data-testid="text-skills-title"
           >
             Skills & Technologies
           </h2>
-          <p className="text-lg text-muted-foreground mb-16 text-center max-w-2xl mx-auto" data-testid="text-skills-subtitle">
+          <p className="text-base sm:text-lg text-muted-foreground mb-10 md:mb-16 text-center max-w-2xl mx-auto" data-testid="text-skills-subtitle">
             Tools and technologies I work with to bring ideas to life
           </p>
 
@@ -475,22 +475,22 @@ export default function Home() {
 
       <section 
         id="contact" 
-        className="py-24 md:py-32 bg-muted/30"
+        className="py-16 md:py-24 lg:py-32 bg-muted/30"
         data-testid="section-contact"
       >
-        <div className="max-w-6xl mx-auto px-6 lg:px-8">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 
-            className="text-4xl md:text-5xl font-display font-semibold text-foreground mb-6 text-center"
+            className="text-3xl sm:text-4xl md:text-5xl font-display font-semibold text-foreground mb-4 sm:mb-6 text-center"
             data-testid="text-contact-title"
           >
             Get In Touch
           </h2>
-          <p className="text-lg text-muted-foreground mb-16 text-center max-w-2xl mx-auto" data-testid="text-contact-subtitle">
+          <p className="text-base sm:text-lg text-muted-foreground mb-10 md:mb-16 text-center max-w-2xl mx-auto" data-testid="text-contact-subtitle">
             Have a project in mind or just want to chat? I'd love to hear from you!
           </p>
 
           <div className="max-w-2xl mx-auto">
-            <Card className="p-8">
+            <Card className="p-5 sm:p-8">
               <h3 className="text-2xl font-display font-semibold text-foreground mb-6" data-testid="text-form-title">
                 Send a Message
               </h3>
@@ -612,8 +612,8 @@ export default function Home() {
         </div>
       </section>
 
-      <footer className="py-12 bg-background border-t border-border" data-testid="footer">
-        <div className="max-w-6xl mx-auto px-6 lg:px-8">
+      <footer className="py-10 md:py-12 bg-background border-t border-border" data-testid="footer">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8 mb-8">
             <div>
               <h4 className="font-display font-semibold text-foreground mb-4">Navigation</h4>
