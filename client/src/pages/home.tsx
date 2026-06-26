@@ -11,19 +11,19 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import { 
-  Menu, X, Github, Linkedin, Mail, MapPin, Phone, 
+import {
+  Menu, X, Github, Linkedin, Mail,
   Code2, Palette, Rocket, Users, ChevronDown,
-  ExternalLink
+  ExternalLink, Trophy, Brain, Heart
 } from "lucide-react";
-import { SiReact, SiTypescript, SiNodedotjs, SiTailwindcss, SiPostgresql, 
-         SiDocker, SiGit, SiFigma, SiPython, SiJavascript } from "react-icons/si";
+import { SiReact, SiTypescript, SiPython, SiJavascript, SiHtml5, SiCss3 } from "react-icons/si";
 
 import heroImage from "@assets/generated_images/Hero_background_gradient_abstract_e6763d16.png";
 import profileImage from "@assets/background-replacer-result_1762023326229.png";
-import project1Image from "@assets/image_1762024913949.png";
-import project2Image from "@assets/image_1762024800682.png";
-import project3Image from "@assets/image_1762024547339.png";
+import everbiteImage from "@assets/image_1782445163465.png";
+import smHubImage from "@assets/image_1762024913949.png";
+import adasJourneyImage from "@assets/image_1762024800682.png";
+import moyinEDImage from "@assets/image_1762024547339.png";
 
 export default function Home() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -31,11 +31,7 @@ export default function Home() {
 
   const form = useForm<InsertContactSubmission>({
     resolver: zodResolver(insertContactSubmissionSchema),
-    defaultValues: {
-      name: "",
-      email: "",
-      message: "",
-    },
+    defaultValues: { name: "", email: "", message: "" },
   });
 
   const contactMutation = useMutation({
@@ -43,18 +39,11 @@ export default function Home() {
       return await apiRequest("POST", "/api/contact", data);
     },
     onSuccess: () => {
-      toast({
-        title: "Message sent!",
-        description: "Thank you for reaching out. I'll get back to you soon.",
-      });
+      toast({ title: "Message sent!", description: "Thank you for reaching out. I'll get back to you soon." });
       form.reset();
     },
     onError: (error: any) => {
-      toast({
-        title: "Error",
-        description: error.message || "Failed to send message. Please try again.",
-        variant: "destructive",
-      });
+      toast({ title: "Error", description: error.message || "Failed to send message. Please try again.", variant: "destructive" });
     },
   });
 
@@ -70,95 +59,104 @@ export default function Home() {
     contactMutation.mutate(data);
   };
 
-  const projects = [
+  const mainProjects = [
     {
-      id: 1,
+      id: "everbite",
+      title: "Everbite App",
+      description: "Solves the food desert problem in communities by helping people find affordable food, create meal plans from what they already have, and connect with life-saving local resources. Submitted to the Amazon Hackathon and won Best Community Impact.",
+      image: everbiteImage,
+      tags: ["React", "TypeScript", "CSS"],
+      link: "https://everbite-2.vercel.app/",
+      award: "Amazon Hackathon — Best Community Impact",
+      gradient: null,
+      Icon: null,
+    },
+    {
+      id: "girls-in-tech",
+      title: "Girls-In-Tech Empowerment",
+      description: "A website built for girls in tech. As a girl in the field myself, I created a space with female-focused tech opportunities, free coding resources, a mini chatbot for questions, and more — because girls belong in tech too.",
+      image: null,
+      tags: ["HTML", "CSS", "JavaScript"],
+      link: "https://moyin-amg-github-io.vercel.app/",
+      award: null,
+      gradient: "from-pink-500/30 via-purple-500/20 to-violet-600/30",
+      Icon: Heart,
+    },
+    {
+      id: "personality-quiz",
+      title: "Personality Quiz",
+      description: "A fun and interactive quiz app that lets you choose between two options, round after round, then reveals what kind of student you are based on your choices. Light-hearted, engaging, and built just for fun.",
+      image: null,
+      tags: ["HTML", "CSS", "JavaScript"],
+      link: null,
+      award: null,
+      gradient: "from-cyan-500/20 via-blue-500/20 to-indigo-500/30",
+      Icon: Brain,
+    },
+  ];
+
+  const otherProjects = [
+    {
+      id: "sm-hub",
       title: "Social Media Hub App",
-      description: "A platform that brings all your favorite social apps together in one place. Instead of downloading multiple apps that take up space and drain your phone's memory, my hub lets users access different platforms seamlessly from one interface. Created at Bowie State University.",
-      image: project1Image,
+      description: "A platform that brings all your favorite social apps together in one place. Instead of downloading multiple apps, my hub lets users access different platforms seamlessly from one interface.",
+      image: smHubImage,
       tags: ["Mobile Dev", "UI/UX", "Integration"],
-      featured: true,
     },
     {
-      id: 2,
+      id: "adas-journey",
       title: "Ada's Journey",
-      description: "A choose-your-own-adventure storytelling game where players help Ada, a Nigerian girl, chase her dream of studying abroad to become a computer scientist. Every choice shapes her path—it's all about decision-making, empowerment, and showing that girls belong in tech too. Built during Girls Who Code Summer Immersion Program.",
-      image: project2Image,
-      tags: ["Game Design", "JavaScript", "React", "Storytelling"],
-      featured: false,
+      description: "A choose-your-own-adventure game where players help Ada, a Nigerian girl, chase her dream of becoming a computer scientist. Built during Girls Who Code Summer Immersion Program.",
+      image: adasJourneyImage,
+      tags: ["Game Design", "JavaScript", "React"],
     },
     {
-      id: 3,
+      id: "moyined",
       title: "MoyinED",
-      description: "My business website—an educational platform focused on learning various subjects and building academic skills. It's a space where students can access learning tools and stay motivated to achieve more.",
-      image: project3Image,
+      description: "An educational platform focused on learning various subjects and building academic skills. A space where students can access learning tools and stay motivated to achieve more.",
+      image: moyinEDImage,
       tags: ["Web Design", "Education", "HTML/CSS"],
-      featured: false,
     },
   ];
 
   const skills = [
-    { name: "Swift", icon: Code2 },
-    { name: "Scratch", icon: Palette },
-    { name: "HTML", icon: Code2 },
-    { name: "CSS", icon: Palette },
-    { name: "JavaScript", icon: SiJavascript },
-    { name: "Python", icon: SiPython },
+    { name: "HTML", icon: SiHtml5, color: "text-orange-500" },
+    { name: "CSS", icon: SiCss3, color: "text-blue-500" },
+    { name: "JavaScript", icon: SiJavascript, color: "text-yellow-400" },
+    { name: "React", icon: SiReact, color: "text-cyan-400" },
+    { name: "TypeScript", icon: SiTypescript, color: "text-blue-600" },
+    { name: "Python", icon: SiPython, color: "text-green-500" },
+    { name: "Swift", icon: Code2, color: "text-orange-400" },
+    { name: "Scratch", icon: Palette, color: "text-yellow-500" },
   ];
 
   const stats = [
     { value: "10+", label: "Projects Built" },
     { value: "6+", label: "Years Coding" },
-    { value: "6", label: "Technologies Learned" },
+    { value: "8", label: "Technologies Learned" },
   ];
-
-  const featuredProject = projects.find(p => p.featured);
-  const regularProjects = projects.filter(p => !p.featured);
 
   return (
     <div className="min-h-screen bg-background">
+
+      {/* ── NAV ── */}
       <nav className="fixed top-0 left-0 right-0 z-50 backdrop-blur-md bg-background/80 border-b border-border">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             <button
               onClick={() => scrollToSection("hero")}
-              className="text-xl font-display font-bold text-foreground hover-elevate active-elevate-2 px-4 py-2 rounded-md"
+              className="text-xl font-display font-bold text-foreground hover-elevate active-elevate-2 px-3 py-2 rounded-md"
               data-testid="link-logo"
             >
               MoyinAMG
             </button>
-
-            <div className="hidden md:flex items-center gap-2">
-              <Button 
-                variant="ghost" 
-                onClick={() => scrollToSection("about")}
-                data-testid="link-about"
-              >
-                About
-              </Button>
-              <Button 
-                variant="ghost" 
-                onClick={() => scrollToSection("projects")}
-                data-testid="link-projects"
-              >
-                Projects
-              </Button>
-              <Button 
-                variant="ghost" 
-                onClick={() => scrollToSection("skills")}
-                data-testid="link-skills"
-              >
-                Skills
-              </Button>
-              <Button 
-                variant="ghost" 
-                onClick={() => scrollToSection("contact")}
-                data-testid="link-contact"
-              >
-                Contact
-              </Button>
+            <div className="hidden md:flex items-center gap-1">
+              {["about","projects","skills","contact"].map(s => (
+                <Button key={s} variant="ghost" onClick={() => scrollToSection(s)} data-testid={`link-${s}`}>
+                  {s.charAt(0).toUpperCase() + s.slice(1)}
+                </Button>
+              ))}
             </div>
-
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="md:hidden p-2 hover-elevate active-elevate-2 rounded-md"
@@ -168,85 +166,57 @@ export default function Home() {
             </button>
           </div>
         </div>
-
         {mobileMenuOpen && (
           <div className="md:hidden border-t border-border bg-background" data-testid="mobile-menu">
-            <div className="px-6 py-4 space-y-2">
-              <Button 
-                variant="ghost" 
-                className="w-full justify-start" 
-                onClick={() => scrollToSection("about")}
-                data-testid="mobile-link-about"
-              >
-                About
-              </Button>
-              <Button 
-                variant="ghost" 
-                className="w-full justify-start" 
-                onClick={() => scrollToSection("projects")}
-                data-testid="mobile-link-projects"
-              >
-                Projects
-              </Button>
-              <Button 
-                variant="ghost" 
-                className="w-full justify-start" 
-                onClick={() => scrollToSection("skills")}
-                data-testid="mobile-link-skills"
-              >
-                Skills
-              </Button>
-              <Button 
-                variant="ghost" 
-                className="w-full justify-start" 
-                onClick={() => scrollToSection("contact")}
-                data-testid="mobile-link-contact"
-              >
-                Contact
-              </Button>
+            <div className="px-4 py-4 space-y-1">
+              {["about","projects","skills","contact"].map(s => (
+                <Button key={s} variant="ghost" className="w-full justify-start" onClick={() => scrollToSection(s)} data-testid={`mobile-link-${s}`}>
+                  {s.charAt(0).toUpperCase() + s.slice(1)}
+                </Button>
+              ))}
             </div>
           </div>
         )}
       </nav>
 
-      <section 
-        id="hero" 
-        className="relative min-h-screen flex items-center justify-center overflow-hidden"
-        data-testid="section-hero"
-      >
-        <div 
+      {/* ── HERO ── */}
+      <section id="hero" className="relative min-h-screen flex items-center justify-center overflow-hidden" data-testid="section-hero">
+        <div
           className="absolute inset-0 z-0"
           style={{
-            backgroundImage: `linear-gradient(to bottom, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.7)), url(${heroImage})`,
+            backgroundImage: `linear-gradient(to bottom, rgba(0,0,0,0.55), rgba(0,0,0,0.72)), url(${heroImage})`,
             backgroundSize: "cover",
             backgroundPosition: "center",
           }}
         />
-        
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h1 
-            className="text-4xl sm:text-6xl lg:text-7xl font-display font-bold text-white mb-4 sm:mb-6"
+          <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md border border-white/20 rounded-full px-4 py-1.5 mb-6 text-white/80 text-sm">
+            <span className="w-2 h-2 bg-green-400 rounded-full animate-pulse" />
+            Open to opportunities
+          </div>
+          <h1
+            className="text-4xl sm:text-6xl lg:text-8xl font-display font-bold text-white mb-5 tracking-tight"
             data-testid="text-hero-title"
           >
             MoyinAMG
           </h1>
-          <p 
-            className="text-base sm:text-xl md:text-2xl text-white/90 mb-8 sm:mb-12 max-w-3xl mx-auto"
+          <p
+            className="text-base sm:text-xl md:text-2xl text-white/85 mb-10 max-w-3xl mx-auto leading-relaxed"
             data-testid="text-hero-subtitle"
           >
-            High school student passionate about technology, robotics, and programming.
-            Building the future, one project at a time.
+            Developer. Builder. Problem-solver. Turning creative ideas into
+            real digital experiences that make a difference.
           </p>
-          <div className="flex flex-wrap gap-4 justify-center">
-            <Button 
+          <div className="flex flex-wrap gap-3 justify-center">
+            <Button
               size="lg"
               onClick={() => scrollToSection("projects")}
-              className="backdrop-blur-md bg-white/20 border border-white/30 text-white"
+              className="backdrop-blur-md bg-primary/80 border border-primary/50 text-white"
               data-testid="button-view-work"
             >
               View My Work
             </Button>
-            <Button 
+            <Button
               size="lg"
               variant="outline"
               onClick={() => scrollToSection("contact")}
@@ -257,59 +227,48 @@ export default function Home() {
             </Button>
           </div>
         </div>
-
         <button
           onClick={() => scrollToSection("about")}
-          className="absolute bottom-12 left-1/2 -translate-x-1/2 text-white/80 hover:text-white animate-bounce"
+          className="absolute bottom-10 left-1/2 -translate-x-1/2 text-white/70 hover:text-white animate-bounce"
           data-testid="button-scroll-down"
         >
           <ChevronDown size={32} />
         </button>
       </section>
 
-      <section 
-        id="about" 
-        className="py-16 md:py-24 lg:py-32 bg-background"
-        data-testid="section-about"
-      >
+      {/* ── ABOUT ── */}
+      <section id="about" className="py-16 md:py-24 lg:py-32 bg-background" data-testid="section-about">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 
+          <h2
             className="text-3xl sm:text-4xl md:text-5xl font-display font-semibold text-foreground mb-10 md:mb-16 text-center"
             data-testid="text-about-title"
           >
             About Me
           </h2>
-
           <div className="grid md:grid-cols-2 gap-8 md:gap-12 items-center mb-10 md:mb-16">
             <div className="order-2 md:order-1">
               <img
                 src={profileImage}
-                alt="Professional headshot"
-                className="w-full max-w-md mx-auto rounded-lg"
+                alt="MoyinAMG"
+                className="w-full max-w-sm mx-auto rounded-xl shadow-lg"
                 data-testid="img-profile"
               />
             </div>
-
-            <div className="order-1 md:order-2 space-y-6">
-              <p className="text-lg text-foreground" data-testid="text-bio-intro">
-                I'm MoyinAMG, a passionate tech enthusiast who loves turning creative ideas into real digital experiences. Technology has always been my thing, not just for how it changes the world, but how it lets people connect, learn, and grow.
+            <div className="order-1 md:order-2 space-y-5">
+              <p className="text-lg text-foreground leading-relaxed" data-testid="text-bio-intro">
+                I'm MoyinAMG — a passionate developer who loves turning creative ideas into real digital experiences. Technology isn't just a skill for me; it's how I connect, build, and make an impact.
               </p>
-              <p className="text-base text-muted-foreground" data-testid="text-bio-detail">
-                I'm all about using innovation to solve everyday problems and make life easier for others. I'm especially drawn to web development, app design, robotics, and tech education, and I've spent time working on projects that blend creativity with functionality.
+              <p className="text-base text-muted-foreground leading-relaxed" data-testid="text-bio-detail">
+                I'm all about using innovation to solve everyday problems and make life easier for others. I'm especially drawn to web development, app design, robotics, and tech education — and I've spent time building projects that blend creativity with real functionality.
               </p>
-              <p className="text-base text-muted-foreground" data-testid="text-bio-philosophy">
-                Whether it's building apps that simplify social networking, creating empowering games that inspire young girls in tech, or designing educational platforms that help students learn—I love making technology accessible and meaningful.
+              <p className="text-base text-muted-foreground leading-relaxed" data-testid="text-bio-philosophy">
+                Whether it's an Amazon Hackathon-winning app fighting food deserts, a platform empowering girls in tech, or a game inspiring the next generation of coders — I love making technology accessible and meaningful.
               </p>
             </div>
           </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
             {stats.map((stat, index) => (
-              <Card 
-                key={index} 
-                className="p-8 text-center hover-elevate"
-                data-testid={`card-stat-${index}`}
-              >
+              <Card key={index} className="p-8 text-center hover-elevate" data-testid={`card-stat-${index}`}>
                 <div className="text-4xl font-display font-bold text-primary mb-2" data-testid={`text-stat-value-${index}`}>
                   {stat.value}
                 </div>
@@ -322,124 +281,160 @@ export default function Home() {
         </div>
       </section>
 
-      <section 
-        id="projects" 
-        className="py-16 md:py-24 lg:py-32 bg-muted/30"
-        data-testid="section-projects"
-      >
+      {/* ── FEATURED PROJECTS ── */}
+      <section id="projects" className="py-16 md:py-24 lg:py-32 bg-muted/30" data-testid="section-projects">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 
-            className="text-3xl sm:text-4xl md:text-5xl font-display font-semibold text-foreground mb-4 sm:mb-6 text-center"
+          <h2
+            className="text-3xl sm:text-4xl md:text-5xl font-display font-semibold text-foreground mb-3 text-center"
             data-testid="text-projects-title"
           >
             Featured Projects
           </h2>
-          <p className="text-base sm:text-lg text-muted-foreground mb-10 md:mb-16 text-center max-w-2xl mx-auto" data-testid="text-projects-subtitle">
-            A selection of my recent work showcasing various technologies and design approaches
+          <p className="text-base sm:text-lg text-muted-foreground mb-10 md:mb-14 text-center max-w-2xl mx-auto" data-testid="text-projects-subtitle">
+            My main work — built with purpose, shipped with pride
           </p>
 
-          {featuredProject && (
-            <Card 
-              className="mb-12 overflow-hidden hover-elevate"
-              data-testid={`card-project-featured`}
-            >
-              <div className="grid md:grid-cols-2 gap-0">
-                <div className="relative h-64 md:h-auto bg-muted/20">
-                  <img
-                    src={featuredProject.image}
-                    alt={featuredProject.title}
-                    className="w-full h-full object-contain"
-                    data-testid={`img-project-featured`}
-                  />
+          {/* Everbite — hero card */}
+          <Card className="mb-8 overflow-hidden hover-elevate" data-testid="card-project-everbite">
+            <div className="grid md:grid-cols-2 gap-0">
+              <div className="relative h-64 md:h-auto bg-muted/20">
+                <img
+                  src={everbiteImage}
+                  alt="Everbite App"
+                  className="w-full h-full object-cover"
+                  data-testid="img-project-everbite"
+                />
+              </div>
+              <div className="p-6 sm:p-8 lg:p-10 flex flex-col justify-center">
+                <div className="flex items-center gap-2 mb-4">
+                  <Badge className="w-fit bg-amber-500/15 text-amber-600 border-amber-400/30 flex items-center gap-1.5" data-testid="badge-award">
+                    <Trophy className="w-3 h-3" />
+                    {mainProjects[0].award}
+                  </Badge>
                 </div>
-                <div className="p-5 sm:p-8 md:p-10 lg:p-12 flex flex-col justify-center">
-                  <Badge className="w-fit mb-4" data-testid="badge-featured">Featured Project</Badge>
-                  <h3 className="text-3xl font-display font-semibold text-foreground mb-4" data-testid={`text-project-title-featured`}>
-                    {featuredProject.title}
-                  </h3>
-                  <p className="text-base text-muted-foreground mb-6" data-testid={`text-project-description-featured`}>
-                    {featuredProject.description}
-                  </p>
-                  <div className="flex flex-wrap gap-2 mb-6">
-                    {featuredProject.tags.map((tag, tagIndex) => (
-                      <Badge key={tagIndex} variant="secondary" data-testid={`badge-tech-featured-${tagIndex}`}>
-                        {tag}
-                      </Badge>
-                    ))}
-                  </div>
-                  <Button variant="outline" className="w-fit" data-testid={`button-view-project-featured`}>
+                <h3
+                  className="text-2xl sm:text-3xl font-display font-semibold text-foreground mb-3"
+                  data-testid="text-project-title-everbite"
+                >
+                  {mainProjects[0].title}
+                </h3>
+                <p className="text-sm sm:text-base text-muted-foreground mb-5 leading-relaxed" data-testid="text-project-description-everbite">
+                  {mainProjects[0].description}
+                </p>
+                <div className="flex flex-wrap gap-2 mb-6">
+                  {mainProjects[0].tags.map((tag, i) => (
+                    <Badge key={i} variant="secondary" data-testid={`badge-tech-everbite-${i}`}>{tag}</Badge>
+                  ))}
+                </div>
+                <a href={mainProjects[0].link!} target="_blank" rel="noopener noreferrer" className="w-fit">
+                  <Button data-testid="button-view-project-everbite">
                     View Project <ExternalLink className="ml-2 h-4 w-4" />
                   </Button>
-                </div>
+                </a>
               </div>
-            </Card>
-          )}
+            </div>
+          </Card>
 
-          <div className="grid md:grid-cols-2 gap-8">
-            {regularProjects.map((project) => (
-              <Card 
-                key={project.id} 
-                className="overflow-hidden hover-elevate"
-                data-testid={`card-project-${project.id}`}
-              >
-                <div className="relative h-48 bg-muted/20">
-                  <img
-                    src={project.image}
-                    alt={project.title}
-                    className="w-full h-full object-contain"
-                    data-testid={`img-project-${project.id}`}
-                  />
-                </div>
-                <div className="p-6">
-                  <h3 className="text-xl font-display font-semibold text-foreground mb-3" data-testid={`text-project-title-${project.id}`}>
-                    {project.title}
-                  </h3>
-                  <p className="text-sm text-muted-foreground mb-4" data-testid={`text-project-description-${project.id}`}>
-                    {project.description}
-                  </p>
-                  <div className="flex flex-wrap gap-2 mb-4">
-                    {project.tags.map((tag, tagIndex) => (
-                      <Badge key={tagIndex} variant="secondary" data-testid={`badge-tech-${project.id}-${tagIndex}`}>
-                        {tag}
-                      </Badge>
-                    ))}
+          {/* Girls-In-Tech + Personality Quiz — 2-col grid */}
+          <div className="grid sm:grid-cols-2 gap-6 mb-16">
+            {mainProjects.slice(1).map((project) => {
+              const Icon = project.Icon;
+              return (
+                <Card key={project.id} className="overflow-hidden hover-elevate flex flex-col" data-testid={`card-project-${project.id}`}>
+                  <div className={`relative h-44 flex items-center justify-center bg-gradient-to-br ${project.gradient}`}>
+                    {Icon && <Icon className="w-16 h-16 text-foreground/40" />}
                   </div>
-                  <Button variant="outline" size="sm" data-testid={`button-view-project-${project.id}`}>
-                    View Project <ExternalLink className="ml-2 h-3 w-3" />
-                  </Button>
-                </div>
-              </Card>
-            ))}
+                  <div className="p-6 flex flex-col flex-1">
+                    <h3 className="text-xl font-display font-semibold text-foreground mb-2" data-testid={`text-project-title-${project.id}`}>
+                      {project.title}
+                    </h3>
+                    <p className="text-sm text-muted-foreground mb-4 leading-relaxed flex-1" data-testid={`text-project-description-${project.id}`}>
+                      {project.description}
+                    </p>
+                    <div className="flex flex-wrap gap-2 mb-5">
+                      {project.tags.map((tag, i) => (
+                        <Badge key={i} variant="secondary" data-testid={`badge-tech-${project.id}-${i}`}>{tag}</Badge>
+                      ))}
+                    </div>
+                    {project.link ? (
+                      <a href={project.link} target="_blank" rel="noopener noreferrer" className="w-fit">
+                        <Button variant="outline" size="sm" data-testid={`button-view-project-${project.id}`}>
+                          View Project <ExternalLink className="ml-2 h-3 w-3" />
+                        </Button>
+                      </a>
+                    ) : (
+                      <Button variant="outline" size="sm" disabled className="w-fit" data-testid={`button-view-project-${project.id}`}>
+                        Coming Soon
+                      </Button>
+                    )}
+                  </div>
+                </Card>
+              );
+            })}
+          </div>
+
+          {/* ── OTHER PROJECTS ── */}
+          <div className="mb-6">
+            <h3 className="text-2xl sm:text-3xl font-display font-semibold text-foreground mb-2 text-center">
+              Other Projects
+            </h3>
+            <p className="text-sm sm:text-base text-muted-foreground text-center mb-8">
+              More things I've built along the way
+            </p>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {otherProjects.map((project) => (
+                <Card key={project.id} className="overflow-hidden hover-elevate" data-testid={`card-project-${project.id}`}>
+                  <div className="relative h-40 bg-muted/20">
+                    <img
+                      src={project.image}
+                      alt={project.title}
+                      className="w-full h-full object-contain"
+                      data-testid={`img-project-${project.id}`}
+                    />
+                  </div>
+                  <div className="p-5">
+                    <h4 className="text-base font-display font-semibold text-foreground mb-2" data-testid={`text-project-title-${project.id}`}>
+                      {project.title}
+                    </h4>
+                    <p className="text-xs text-muted-foreground mb-3 leading-relaxed line-clamp-3" data-testid={`text-project-description-${project.id}`}>
+                      {project.description}
+                    </p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {project.tags.map((tag, i) => (
+                        <Badge key={i} variant="secondary" className="text-xs" data-testid={`badge-tech-${project.id}-${i}`}>{tag}</Badge>
+                      ))}
+                    </div>
+                  </div>
+                </Card>
+              ))}
+            </div>
           </div>
         </div>
       </section>
 
-      <section 
-        id="skills" 
-        className="py-16 md:py-24 lg:py-32 bg-background"
-        data-testid="section-skills"
-      >
+      {/* ── SKILLS ── */}
+      <section id="skills" className="py-16 md:py-24 lg:py-32 bg-background" data-testid="section-skills">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 
+          <h2
             className="text-3xl sm:text-4xl md:text-5xl font-display font-semibold text-foreground mb-4 sm:mb-6 text-center"
             data-testid="text-skills-title"
           >
             Skills & Technologies
           </h2>
-          <p className="text-base sm:text-lg text-muted-foreground mb-10 md:mb-16 text-center max-w-2xl mx-auto" data-testid="text-skills-subtitle">
+          <p className="text-base sm:text-lg text-muted-foreground mb-10 md:mb-14 text-center max-w-2xl mx-auto" data-testid="text-skills-subtitle">
             Tools and technologies I work with to bring ideas to life
           </p>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 sm:gap-6 mb-12">
             {skills.map((skill, index) => {
               const Icon = skill.icon;
               return (
-                <Card 
-                  key={index} 
-                  className="p-6 flex flex-col items-center justify-center gap-3 hover-elevate active-elevate-2 transition-transform"
+                <Card
+                  key={index}
+                  className="p-5 sm:p-6 flex flex-col items-center justify-center gap-3 hover-elevate active-elevate-2"
                   data-testid={`card-skill-${index}`}
                 >
-                  <Icon className="w-12 h-12 text-primary" data-testid={`icon-skill-${index}`} />
+                  <Icon className={`w-10 h-10 sm:w-12 sm:h-12 ${skill.color}`} data-testid={`icon-skill-${index}`} />
                   <span className="text-sm font-medium text-foreground text-center" data-testid={`text-skill-${index}`}>
                     {skill.name}
                   </span>
@@ -448,54 +443,50 @@ export default function Home() {
             })}
           </div>
 
-          <div className="mt-16 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
             <Card className="p-6 text-center hover-elevate" data-testid="card-category-frontend">
               <Code2 className="w-8 h-8 text-primary mx-auto mb-3" />
-              <h4 className="font-semibold text-foreground mb-2">Web Development</h4>
+              <h4 className="font-semibold text-foreground mb-1">Web Development</h4>
               <p className="text-xs text-muted-foreground">Creating Interactive Websites</p>
             </Card>
             <Card className="p-6 text-center hover-elevate" data-testid="card-category-backend">
               <Rocket className="w-8 h-8 text-primary mx-auto mb-3" />
-              <h4 className="font-semibold text-foreground mb-2">App Design</h4>
+              <h4 className="font-semibold text-foreground mb-1">App Design</h4>
               <p className="text-xs text-muted-foreground">Building Mobile Solutions</p>
             </Card>
             <Card className="p-6 text-center hover-elevate" data-testid="card-category-design">
               <Palette className="w-8 h-8 text-primary mx-auto mb-3" />
-              <h4 className="font-semibold text-foreground mb-2">Robotics</h4>
+              <h4 className="font-semibold text-foreground mb-1">Robotics</h4>
               <p className="text-xs text-muted-foreground">Hardware Meets Software</p>
             </Card>
             <Card className="p-6 text-center hover-elevate" data-testid="card-category-collaboration">
               <Users className="w-8 h-8 text-primary mx-auto mb-3" />
-              <h4 className="font-semibold text-foreground mb-2">Tech Education</h4>
+              <h4 className="font-semibold text-foreground mb-1">Tech Education</h4>
               <p className="text-xs text-muted-foreground">Empowering Through Learning</p>
             </Card>
           </div>
         </div>
       </section>
 
-      <section 
-        id="contact" 
-        className="py-16 md:py-24 lg:py-32 bg-muted/30"
-        data-testid="section-contact"
-      >
+      {/* ── CONTACT ── */}
+      <section id="contact" className="py-16 md:py-24 lg:py-32 bg-muted/30" data-testid="section-contact">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 
+          <h2
             className="text-3xl sm:text-4xl md:text-5xl font-display font-semibold text-foreground mb-4 sm:mb-6 text-center"
             data-testid="text-contact-title"
           >
             Get In Touch
           </h2>
-          <p className="text-base sm:text-lg text-muted-foreground mb-10 md:mb-16 text-center max-w-2xl mx-auto" data-testid="text-contact-subtitle">
+          <p className="text-base sm:text-lg text-muted-foreground mb-10 md:mb-14 text-center max-w-2xl mx-auto" data-testid="text-contact-subtitle">
             Have a project in mind or just want to chat? I'd love to hear from you!
           </p>
-
           <div className="max-w-2xl mx-auto">
             <Card className="p-5 sm:p-8">
               <h3 className="text-2xl font-display font-semibold text-foreground mb-6" data-testid="text-form-title">
                 Send a Message
               </h3>
               <Form {...form}>
-                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
                   <FormField
                     control={form.control}
                     name="name"
@@ -503,11 +494,7 @@ export default function Home() {
                       <FormItem>
                         <FormLabel>Name</FormLabel>
                         <FormControl>
-                          <Input 
-                            placeholder="Your name" 
-                            {...field} 
-                            data-testid="input-name"
-                          />
+                          <Input placeholder="Your name" {...field} data-testid="input-name" />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -520,12 +507,7 @@ export default function Home() {
                       <FormItem>
                         <FormLabel>Email</FormLabel>
                         <FormControl>
-                          <Input 
-                            type="email" 
-                            placeholder="your.email@example.com" 
-                            {...field} 
-                            data-testid="input-email"
-                          />
+                          <Input type="email" placeholder="your.email@example.com" {...field} data-testid="input-email" />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -538,20 +520,15 @@ export default function Home() {
                       <FormItem>
                         <FormLabel>Message</FormLabel>
                         <FormControl>
-                          <Textarea 
-                            placeholder="Tell me about your project..." 
-                            className="min-h-32"
-                            {...field} 
-                            data-testid="input-message"
-                          />
+                          <Textarea placeholder="Tell me about your project..." className="min-h-32" {...field} data-testid="input-message" />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
                     )}
                   />
-                  <Button 
-                    type="submit" 
-                    className="w-full" 
+                  <Button
+                    type="submit"
+                    className="w-full"
                     disabled={contactMutation.isPending}
                     data-testid="button-submit"
                   >
@@ -567,43 +544,27 @@ export default function Home() {
                   Connect With Me
                 </h3>
                 <div className="flex gap-4 justify-center">
-                  <Button 
-                    size="icon" 
-                    variant="outline"
-                    asChild
-                    data-testid="button-github"
-                  >
+                  <Button size="icon" variant="outline" asChild data-testid="button-github">
                     <a href="https://github.com" target="_blank" rel="noopener noreferrer">
                       <Github className="w-5 h-5" />
                     </a>
                   </Button>
-                  <Button 
-                    size="icon" 
-                    variant="outline"
-                    asChild
-                    data-testid="button-linkedin"
-                  >
+                  <Button size="icon" variant="outline" asChild data-testid="button-linkedin">
                     <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer">
                       <Linkedin className="w-5 h-5" />
                     </a>
                   </Button>
-                  <Button 
-                    size="icon" 
-                    variant="outline"
-                    asChild
-                    data-testid="button-email"
-                  >
+                  <Button size="icon" variant="outline" asChild data-testid="button-email">
                     <a href="mailto:contact@example.com">
                       <Mail className="w-5 h-5" />
                     </a>
                   </Button>
                 </div>
               </div>
-
               <Card className="p-6 bg-primary/5 border-primary/20 max-w-lg mx-auto">
                 <h4 className="font-semibold text-foreground mb-2">Open to Opportunities</h4>
                 <p className="text-sm text-muted-foreground">
-                  I'm actively seeking internships, mentorship opportunities, and collaborative projects. 
+                  I'm actively seeking internships, mentorship opportunities, and collaborative projects.
                   Let's build something amazing together!
                 </p>
               </Card>
@@ -612,70 +573,31 @@ export default function Home() {
         </div>
       </section>
 
+      {/* ── FOOTER ── */}
       <footer className="py-10 md:py-12 bg-background border-t border-border" data-testid="footer">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8 mb-8">
+          <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-8 mb-8">
             <div>
               <h4 className="font-display font-semibold text-foreground mb-4">Navigation</h4>
               <div className="space-y-2">
-                <button
-                  onClick={() => scrollToSection("about")}
-                  className="block text-sm text-muted-foreground hover:text-primary transition-colors"
-                  data-testid="footer-link-about"
-                >
-                  About
-                </button>
-                <button
-                  onClick={() => scrollToSection("projects")}
-                  className="block text-sm text-muted-foreground hover:text-primary transition-colors"
-                  data-testid="footer-link-projects"
-                >
-                  Projects
-                </button>
-                <button
-                  onClick={() => scrollToSection("skills")}
-                  className="block text-sm text-muted-foreground hover:text-primary transition-colors"
-                  data-testid="footer-link-skills"
-                >
-                  Skills
-                </button>
-                <button
-                  onClick={() => scrollToSection("contact")}
-                  className="block text-sm text-muted-foreground hover:text-primary transition-colors"
-                  data-testid="footer-link-contact"
-                >
-                  Contact
-                </button>
+                {["about","projects","skills","contact"].map(s => (
+                  <button
+                    key={s}
+                    onClick={() => scrollToSection(s)}
+                    className="block text-sm text-muted-foreground hover:text-primary transition-colors"
+                    data-testid={`footer-link-${s}`}
+                  >
+                    {s.charAt(0).toUpperCase() + s.slice(1)}
+                  </button>
+                ))}
               </div>
             </div>
             <div>
               <h4 className="font-display font-semibold text-foreground mb-4">Connect</h4>
               <div className="space-y-2">
-                <a 
-                  href="https://github.com" 
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                  className="block text-sm text-muted-foreground hover:text-primary transition-colors"
-                  data-testid="footer-link-github"
-                >
-                  GitHub
-                </a>
-                <a 
-                  href="https://linkedin.com" 
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                  className="block text-sm text-muted-foreground hover:text-primary transition-colors"
-                  data-testid="footer-link-linkedin"
-                >
-                  LinkedIn
-                </a>
-                <a 
-                  href="mailto:contact@example.com"
-                  className="block text-sm text-muted-foreground hover:text-primary transition-colors"
-                  data-testid="footer-link-email-footer"
-                >
-                  Email
-                </a>
+                <a href="https://github.com" target="_blank" rel="noopener noreferrer" className="block text-sm text-muted-foreground hover:text-primary transition-colors" data-testid="footer-link-github">GitHub</a>
+                <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" className="block text-sm text-muted-foreground hover:text-primary transition-colors" data-testid="footer-link-linkedin">LinkedIn</a>
+                <a href="mailto:contact@example.com" className="block text-sm text-muted-foreground hover:text-primary transition-colors" data-testid="footer-link-email-footer">Email</a>
               </div>
             </div>
             <div>
@@ -694,18 +616,14 @@ export default function Home() {
                   className="block text-sm text-muted-foreground hover:text-primary transition-colors"
                   data-testid="footer-link-top"
                 >
-                  Back to Top ↑
+                  Back to Top
                 </button>
               </div>
             </div>
           </div>
           <div className="pt-8 border-t border-border text-center text-sm text-muted-foreground">
-            <p data-testid="text-copyright">
-              © 2025 MoyinAMG. All rights reserved.
-            </p>
-            <p className="mt-2 text-xs" data-testid="text-tech-stack">
-              Built with HTML, JavaScript, and CSS
-            </p>
+            <p data-testid="text-copyright">© 2025 MoyinAMG. All rights reserved.</p>
+            <p className="mt-2 text-xs" data-testid="text-tech-stack">Built with HTML, JavaScript, and CSS</p>
           </div>
         </div>
       </footer>
