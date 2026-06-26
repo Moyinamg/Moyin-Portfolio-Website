@@ -14,7 +14,7 @@ import { useToast } from "@/hooks/use-toast";
 import {
   Menu, X, Github, Linkedin, Mail,
   Code2, Palette, Rocket, Users, ChevronDown,
-  ExternalLink, Trophy, Sparkles
+  ExternalLink, Trophy, Sparkles, Film, Play, Wand2, Scissors
 } from "lucide-react";
 import { SiReact, SiTypescript, SiPython, SiJavascript, SiHtml5, SiCss3 } from "react-icons/si";
 
@@ -115,6 +115,33 @@ export default function Home() {
     },
   ];
 
+  const creativeVideos = [
+    {
+      id: "video1",
+      title: "AI-Generated Video",
+      description: "Created using AI tools to produce compelling visual storytelling. Exploring what's possible when technology meets creativity.",
+      src: "/videos/video1.mp4",
+      tags: ["AI Video", "Creative Direction"],
+      type: "ai",
+    },
+    {
+      id: "video2",
+      title: "Video Edit",
+      description: "A showcase of my video editing skills — from cuts and transitions to color grading and sound design.",
+      src: "/videos/video2.mp4",
+      tags: ["Video Editing", "Post-Production"],
+      type: "edit",
+    },
+    {
+      id: "video3",
+      title: "Creative Project",
+      description: "A creative project blending editing techniques and original ideas to bring a story to life.",
+      src: "/videos/video3.mp4",
+      tags: ["Editing", "Storytelling"],
+      type: "edit",
+    },
+  ];
+
   const skills = [
     { name: "HTML", icon: SiHtml5, color: "text-orange-500" },
     { name: "CSS", icon: SiCss3, color: "text-blue-500" },
@@ -147,7 +174,7 @@ export default function Home() {
               MoyinAMG
             </button>
             <div className="hidden md:flex items-center gap-1">
-              {["about", "projects", "skills", "contact"].map(s => (
+              {["about", "projects", "creative", "skills", "contact"].map(s => (
                 <Button key={s} variant="ghost" onClick={() => scrollToSection(s)} data-testid={`link-${s}`}>
                   {s.charAt(0).toUpperCase() + s.slice(1)}
                 </Button>
@@ -165,7 +192,7 @@ export default function Home() {
         {mobileMenuOpen && (
           <div className="md:hidden border-t border-border bg-background" data-testid="mobile-menu">
             <div className="px-4 py-4 space-y-1">
-              {["about", "projects", "skills", "contact"].map(s => (
+              {["about", "projects", "creative", "skills", "contact"].map(s => (
                 <Button key={s} variant="ghost" className="w-full justify-start" onClick={() => scrollToSection(s)} data-testid={`mobile-link-${s}`}>
                   {s.charAt(0).toUpperCase() + s.slice(1)}
                 </Button>
@@ -479,6 +506,88 @@ export default function Home() {
                 </Card>
               ))}
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* CREATIVE WORK */}
+      <section id="creative" className="relative py-16 md:py-24 lg:py-32 bg-background overflow-hidden" data-testid="section-creative">
+        <div className="absolute -top-10 left-0 w-72 h-72 bg-pink-400/8 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-10 right-0 w-72 h-72 bg-violet-400/8 rounded-full blur-3xl pointer-events-none" />
+        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 className="text-3xl sm:text-4xl md:text-5xl font-display font-semibold mb-3 text-center" data-testid="text-creative-title">
+            <span className="bg-gradient-to-r from-violet-600 via-fuchsia-500 to-pink-500 bg-clip-text text-transparent">
+              Creative Work
+            </span>
+          </h2>
+          <p className="text-base sm:text-lg text-muted-foreground mb-10 md:mb-14 text-center max-w-2xl mx-auto" data-testid="text-creative-subtitle">
+            Beyond code, I also create. AI-generated videos, video editing, and visual storytelling.
+          </p>
+
+          {/* Skill badges row */}
+          <div className="flex flex-wrap gap-3 justify-center mb-10">
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-violet-100 to-pink-100 border border-violet-200/60 text-sm font-medium text-violet-700">
+              <Wand2 className="w-4 h-4" /> AI Video Creation
+            </div>
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-pink-100 to-fuchsia-100 border border-pink-200/60 text-sm font-medium text-pink-700">
+              <Scissors className="w-4 h-4" /> Video Editing
+            </div>
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-fuchsia-100 to-violet-100 border border-fuchsia-200/60 text-sm font-medium text-fuchsia-700">
+              <Film className="w-4 h-4" /> Visual Storytelling
+            </div>
+          </div>
+
+          {/* Video cards grid */}
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {creativeVideos.map((video) => (
+              <Card key={video.id} className="overflow-hidden hover-elevate border-violet-100/60 flex flex-col" data-testid={`card-video-${video.id}`}>
+                <div className="relative bg-gradient-to-br from-violet-900 to-pink-900 aspect-video flex items-center justify-center group">
+                  <video
+                    src={video.src}
+                    controls
+                    preload="metadata"
+                    className="w-full h-full object-cover"
+                    data-testid={`video-${video.id}`}
+                    onError={(e) => {
+                      (e.currentTarget as HTMLVideoElement).style.display = "none";
+                      const placeholder = e.currentTarget.nextElementSibling as HTMLElement;
+                      if (placeholder) placeholder.style.display = "flex";
+                    }}
+                  />
+                  {/* Placeholder shown when video file isn't uploaded yet */}
+                  <div
+                    className="absolute inset-0 flex-col items-center justify-center gap-3 text-white/70 hidden"
+                    style={{display: "none"}}
+                    data-testid={`placeholder-video-${video.id}`}
+                  >
+                    <div className="w-14 h-14 rounded-full bg-white/10 flex items-center justify-center border border-white/20">
+                      <Play className="w-6 h-6 text-white/80 ml-1" />
+                    </div>
+                    <p className="text-xs text-white/50 text-center px-4">Video coming soon</p>
+                  </div>
+                </div>
+                <div className="p-5 flex flex-col flex-1">
+                  <div className="flex items-center gap-2 mb-2">
+                    {video.type === "ai" ? (
+                      <Wand2 className="w-4 h-4 text-violet-500 flex-shrink-0" />
+                    ) : (
+                      <Scissors className="w-4 h-4 text-pink-500 flex-shrink-0" />
+                    )}
+                    <h4 className="text-base font-display font-semibold text-foreground" data-testid={`text-video-title-${video.id}`}>
+                      {video.title}
+                    </h4>
+                  </div>
+                  <p className="text-sm text-muted-foreground mb-4 leading-relaxed flex-1" data-testid={`text-video-description-${video.id}`}>
+                    {video.description}
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {video.tags.map((tag, i) => (
+                      <Badge key={i} variant="secondary" className="text-xs" data-testid={`badge-video-${video.id}-${i}`}>{tag}</Badge>
+                    ))}
+                  </div>
+                </div>
+              </Card>
+            ))}
           </div>
         </div>
       </section>
