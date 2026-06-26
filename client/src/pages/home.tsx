@@ -86,7 +86,7 @@ export default function Home() {
       description: "A fun and interactive quiz app that lets you choose between two options, round after round, then reveals what kind of student you are based on your choices. Light-hearted, engaging, and built just for fun.",
       image: personalityQuizImage,
       tags: ["HTML", "CSS", "JavaScript"],
-      link: null,
+      link: "https://personality-quiz-app-tau.vercel.app/",
       award: null,
     },
   ];
@@ -247,34 +247,50 @@ export default function Home() {
         <div className="absolute top-0 right-0 w-80 h-80 bg-pink-400/8 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute bottom-0 left-0 w-80 h-80 bg-violet-400/8 rounded-full blur-3xl pointer-events-none" />
         <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+
           <h2
-            className="text-3xl sm:text-4xl md:text-5xl font-display font-semibold mb-10 md:mb-16 text-center"
+            className="text-3xl sm:text-4xl md:text-5xl font-display font-semibold mb-8 text-center"
             data-testid="text-about-title"
           >
             <span className="bg-gradient-to-r from-violet-600 via-fuchsia-500 to-pink-500 bg-clip-text text-transparent">
               About Me
             </span>
           </h2>
-          <div className="grid md:grid-cols-2 gap-8 md:gap-12 items-center mb-10 md:mb-16">
-            <div className="order-2 md:order-1">
-              <div className="relative">
-                <div className="absolute -inset-2 bg-gradient-to-br from-violet-400/30 to-pink-400/30 rounded-2xl blur-xl" />
+
+          {/* Opening hook banner */}
+          <Card className="mb-10 p-6 sm:p-8 bg-gradient-to-r from-violet-50 via-fuchsia-50 to-pink-50 border-violet-200/60 text-center" data-testid="text-bio-intro">
+            <p className="text-xl sm:text-2xl font-bold text-foreground mb-2">Wait... Wait... Wait... Hold up! 👀</p>
+            <p className="text-base text-muted-foreground max-w-2xl mx-auto">
+              Don't scroll just yet. Give me about 60 seconds. If you don't think I'm someone worth remembering by the end of this, you have full permission to keep scrolling. Deal? 🤝
+            </p>
+          </Card>
+
+          {/* Photo + bio two-column */}
+          <div className="grid md:grid-cols-5 gap-8 md:gap-10 items-start mb-10">
+
+            {/* Left: photo card */}
+            <div className="md:col-span-2 flex flex-col items-center gap-4">
+              <div className="relative w-full max-w-xs mx-auto">
+                <div className="absolute -inset-3 bg-gradient-to-br from-violet-400/25 to-pink-400/25 rounded-2xl blur-xl" />
                 <img
                   src={profileImage}
                   alt="MoyinAMG"
-                  className="relative w-full max-w-sm mx-auto rounded-xl shadow-xl"
+                  className="relative w-full rounded-xl shadow-xl object-cover"
                   data-testid="img-profile"
                 />
               </div>
+              <div className="text-center space-y-2">
+                <p className="font-display font-bold text-lg text-foreground">Moyinoluwa Ajibade</p>
+                <p className="text-sm text-muted-foreground">Also known as</p>
+                <Badge className="bg-gradient-to-r from-violet-600 to-pink-600 text-white border-0 px-4 py-1 text-sm">
+                  MoyinAMG
+                </Badge>
+              </div>
             </div>
-            <div className="order-1 md:order-2 space-y-4">
-              <p className="text-lg font-semibold text-foreground leading-relaxed" data-testid="text-bio-intro">
-                Wait... Wait... Wait... Hold up! 👀
-              </p>
-              <p className="text-base text-muted-foreground leading-relaxed">
-                Don't scroll just yet. Give me about 60 seconds. If you don't think I'm someone worth remembering by the end of this, you have full permission to keep scrolling. Deal? 🤝
-              </p>
-              <p className="text-base text-foreground leading-relaxed" data-testid="text-bio-detail">
+
+            {/* Right: bio text */}
+            <div className="md:col-span-3 space-y-4" data-testid="text-bio-detail">
+              <p className="text-base text-foreground leading-relaxed">
                 <strong>Hi, I'm Moyinoluwa Ajibade, also known as MoyinAMG.</strong> And no... the <strong>AMG</strong> doesn't stand for <strong>Mercedes-AMG</strong>. I get that one a lot. 😄
               </p>
               <p className="text-base text-muted-foreground leading-relaxed">
@@ -283,29 +299,35 @@ export default function Home() {
               <p className="text-base text-muted-foreground leading-relaxed">
                 I don't just build apps. Every project begins with a question that follows me everywhere:
               </p>
-              <p className="text-base text-foreground font-medium leading-relaxed italic pl-4 border-l-2 border-violet-400" data-testid="text-bio-philosophy">
-                "What if the impossible is just waiting for someone stubborn enough to build it?"
-              </p>
+              <blockquote className="border-l-2 border-violet-400 pl-4 py-1" data-testid="text-bio-philosophy">
+                <p className="text-base text-foreground font-medium italic leading-relaxed">
+                  "What if the impossible is just waiting for someone stubborn enough to build it?"
+                </p>
+              </blockquote>
               <p className="text-base text-muted-foreground leading-relaxed">
                 I'm passionate about web development, AI, robotics, and building technology that people actually enjoy using instead of uninstalling after five minutes. <em>(Shhh... let's just pretend you didn't read that last part. We'll keep it between us. 🤫😂)</em>
               </p>
               <p className="text-base text-muted-foreground leading-relaxed">
                 From winning hackathons to building projects with real community impact and encouraging more girls to explore STEM, I'm building one solution at a time with a vision that's much bigger than myself.
               </p>
-              <p className="text-base text-foreground font-semibold leading-relaxed">
-                One day, someone will ask who inspired the next generation of innovators. I plan to make sure my name belongs in that conversation.
-              </p>
-              <p className="text-base text-muted-foreground leading-relaxed">
-                <strong>Final Notice:</strong> Remember the name <strong>MoyinAMG</strong>. One day, you'll probably hear it more often than you expect, and you can proudly say, <em>"I knew her before everyone else."</em> 😂
-              </p>
-              <p className="text-base text-foreground font-semibold">
-                🎤 Mic dropped.
-              </p>
-              <p className="text-sm text-muted-foreground italic">
-                Now... you're officially free to scroll through my projects. I hope you enjoy the ride. 😉
-              </p>
             </div>
           </div>
+
+          {/* Vision + closing */}
+          <Card className="mb-10 p-6 sm:p-8 border-violet-200/60 bg-gradient-to-br from-violet-50/80 to-pink-50/80">
+            <p className="text-base sm:text-lg font-semibold text-foreground leading-relaxed mb-4" data-testid="text-bio-vision">
+              One day, someone will ask who inspired the next generation of innovators. I plan to make sure my name belongs in that conversation.
+            </p>
+            <p className="text-base text-muted-foreground leading-relaxed mb-4">
+              <strong>Final Notice:</strong> Remember the name <strong>MoyinAMG</strong>. One day, you'll probably hear it more often than you expect, and you can proudly say, <em>"I knew her before everyone else."</em> 😂
+            </p>
+            <div className="flex items-center justify-between flex-wrap gap-2">
+              <p className="text-base font-bold text-foreground">🎤 Mic dropped.</p>
+              <p className="text-sm text-muted-foreground italic">Now... you're officially free to scroll through my projects. I hope you enjoy the ride. 😉</p>
+            </div>
+          </Card>
+
+          {/* Stats */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
             {stats.map((stat, index) => (
               <Card
@@ -323,6 +345,7 @@ export default function Home() {
               </Card>
             ))}
           </div>
+
         </div>
       </section>
 
