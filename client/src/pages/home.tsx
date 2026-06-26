@@ -14,13 +14,15 @@ import { useToast } from "@/hooks/use-toast";
 import {
   Menu, X, Github, Linkedin, Mail,
   Code2, Palette, Rocket, Users, ChevronDown,
-  ExternalLink, Trophy, Brain, Heart
+  ExternalLink, Trophy, Sparkles
 } from "lucide-react";
 import { SiReact, SiTypescript, SiPython, SiJavascript, SiHtml5, SiCss3 } from "react-icons/si";
 
 import heroImage from "@assets/generated_images/Hero_background_gradient_abstract_e6763d16.png";
 import profileImage from "@assets/background-replacer-result_1762023326229.png";
 import everbiteImage from "@assets/image_1782445163465.png";
+import girlsInTechImage from "@assets/image_1782446311580.png";
+import personalityQuizImage from "@assets/image_1782446348662.png";
 import smHubImage from "@assets/image_1762024913949.png";
 import adasJourneyImage from "@assets/image_1762024800682.png";
 import moyinEDImage from "@assets/image_1762024547339.png";
@@ -67,31 +69,25 @@ export default function Home() {
       image: everbiteImage,
       tags: ["React", "TypeScript", "CSS"],
       link: "https://everbite-2.vercel.app/",
-      award: "Amazon Hackathon — Best Community Impact",
-      gradient: null,
-      Icon: null,
+      award: "Amazon Hackathon: Best Community Impact",
     },
     {
       id: "girls-in-tech",
       title: "Girls-In-Tech Empowerment",
-      description: "A website built for girls in tech. As a girl in the field myself, I created a space with female-focused tech opportunities, free coding resources, a mini chatbot for questions, and more — because girls belong in tech too.",
-      image: null,
+      description: "A website built for girls in tech. As a girl in the field myself, I created a space with female-focused tech opportunities, free coding resources, a mini chatbot for questions, and more. Girls belong in tech too.",
+      image: girlsInTechImage,
       tags: ["HTML", "CSS", "JavaScript"],
       link: "https://moyin-amg-github-io.vercel.app/",
       award: null,
-      gradient: "from-pink-500/30 via-purple-500/20 to-violet-600/30",
-      Icon: Heart,
     },
     {
       id: "personality-quiz",
       title: "Personality Quiz",
       description: "A fun and interactive quiz app that lets you choose between two options, round after round, then reveals what kind of student you are based on your choices. Light-hearted, engaging, and built just for fun.",
-      image: null,
+      image: personalityQuizImage,
       tags: ["HTML", "CSS", "JavaScript"],
       link: null,
       award: null,
-      gradient: "from-cyan-500/20 via-blue-500/20 to-indigo-500/30",
-      Icon: Brain,
     },
   ];
 
@@ -139,19 +135,19 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-background">
 
-      {/* ── NAV ── */}
+      {/* NAV */}
       <nav className="fixed top-0 left-0 right-0 z-50 backdrop-blur-md bg-background/80 border-b border-border">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             <button
               onClick={() => scrollToSection("hero")}
-              className="text-xl font-display font-bold text-foreground hover-elevate active-elevate-2 px-3 py-2 rounded-md"
+              className="text-xl font-display font-bold bg-gradient-to-r from-violet-600 to-pink-500 bg-clip-text text-transparent hover-elevate active-elevate-2 px-3 py-2 rounded-md"
               data-testid="link-logo"
             >
               MoyinAMG
             </button>
             <div className="hidden md:flex items-center gap-1">
-              {["about","projects","skills","contact"].map(s => (
+              {["about", "projects", "skills", "contact"].map(s => (
                 <Button key={s} variant="ghost" onClick={() => scrollToSection(s)} data-testid={`link-${s}`}>
                   {s.charAt(0).toUpperCase() + s.slice(1)}
                 </Button>
@@ -169,7 +165,7 @@ export default function Home() {
         {mobileMenuOpen && (
           <div className="md:hidden border-t border-border bg-background" data-testid="mobile-menu">
             <div className="px-4 py-4 space-y-1">
-              {["about","projects","skills","contact"].map(s => (
+              {["about", "projects", "skills", "contact"].map(s => (
                 <Button key={s} variant="ghost" className="w-full justify-start" onClick={() => scrollToSection(s)} data-testid={`mobile-link-${s}`}>
                   {s.charAt(0).toUpperCase() + s.slice(1)}
                 </Button>
@@ -179,21 +175,31 @@ export default function Home() {
         )}
       </nav>
 
-      {/* ── HERO ── */}
+      {/* HERO */}
       <section id="hero" className="relative min-h-screen flex items-center justify-center overflow-hidden" data-testid="section-hero">
         <div
           className="absolute inset-0 z-0"
           style={{
-            backgroundImage: `linear-gradient(to bottom, rgba(0,0,0,0.55), rgba(0,0,0,0.72)), url(${heroImage})`,
+            backgroundImage: `linear-gradient(135deg, rgba(109,40,217,0.6) 0%, rgba(0,0,0,0.55) 50%, rgba(219,39,119,0.4) 100%), url(${heroImage})`,
             backgroundSize: "cover",
             backgroundPosition: "center",
           }}
         />
+        {/* decorative blobs */}
+        <div className="absolute top-1/4 left-10 w-64 h-64 bg-pink-500/20 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute bottom-1/4 right-10 w-64 h-64 bg-violet-500/20 rounded-full blur-3xl pointer-events-none" />
+
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md border border-white/20 rounded-full px-4 py-1.5 mb-6 text-white/80 text-sm">
-            <span className="w-2 h-2 bg-green-400 rounded-full animate-pulse" />
-            Open to opportunities
+          {/* Redesigned opportunity badge */}
+          <div className="inline-flex items-center gap-3 mb-8 px-5 py-3 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 shadow-xl shadow-purple-900/30">
+            <div className="relative flex h-3 w-3">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-pink-400 opacity-75" />
+              <span className="relative inline-flex rounded-full h-3 w-3 bg-pink-500" />
+            </div>
+            <span className="text-white/95 text-sm font-semibold tracking-wide">Open to Opportunities</span>
+            <Sparkles className="w-4 h-4 text-yellow-300" />
           </div>
+
           <h1
             className="text-4xl sm:text-6xl lg:text-8xl font-display font-bold text-white mb-5 tracking-tight"
             data-testid="text-hero-title"
@@ -211,7 +217,7 @@ export default function Home() {
             <Button
               size="lg"
               onClick={() => scrollToSection("projects")}
-              className="backdrop-blur-md bg-primary/80 border border-primary/50 text-white"
+              className="bg-gradient-to-r from-violet-600 to-pink-600 border-0 text-white shadow-lg shadow-purple-900/40"
               data-testid="button-view-work"
             >
               View My Work
@@ -236,40 +242,52 @@ export default function Home() {
         </button>
       </section>
 
-      {/* ── ABOUT ── */}
-      <section id="about" className="py-16 md:py-24 lg:py-32 bg-background" data-testid="section-about">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      {/* ABOUT */}
+      <section id="about" className="relative py-16 md:py-24 lg:py-32 bg-background overflow-hidden" data-testid="section-about">
+        <div className="absolute top-0 right-0 w-80 h-80 bg-pink-400/8 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute bottom-0 left-0 w-80 h-80 bg-violet-400/8 rounded-full blur-3xl pointer-events-none" />
+        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2
-            className="text-3xl sm:text-4xl md:text-5xl font-display font-semibold text-foreground mb-10 md:mb-16 text-center"
+            className="text-3xl sm:text-4xl md:text-5xl font-display font-semibold mb-10 md:mb-16 text-center"
             data-testid="text-about-title"
           >
-            About Me
+            <span className="bg-gradient-to-r from-violet-600 via-fuchsia-500 to-pink-500 bg-clip-text text-transparent">
+              About Me
+            </span>
           </h2>
           <div className="grid md:grid-cols-2 gap-8 md:gap-12 items-center mb-10 md:mb-16">
             <div className="order-2 md:order-1">
-              <img
-                src={profileImage}
-                alt="MoyinAMG"
-                className="w-full max-w-sm mx-auto rounded-xl shadow-lg"
-                data-testid="img-profile"
-              />
+              <div className="relative">
+                <div className="absolute -inset-2 bg-gradient-to-br from-violet-400/30 to-pink-400/30 rounded-2xl blur-xl" />
+                <img
+                  src={profileImage}
+                  alt="MoyinAMG"
+                  className="relative w-full max-w-sm mx-auto rounded-xl shadow-xl"
+                  data-testid="img-profile"
+                />
+              </div>
             </div>
             <div className="order-1 md:order-2 space-y-5">
               <p className="text-lg text-foreground leading-relaxed" data-testid="text-bio-intro">
-                I'm MoyinAMG — a passionate developer who loves turning creative ideas into real digital experiences. Technology isn't just a skill for me; it's how I connect, build, and make an impact.
+                I'm MoyinAMG, a passionate developer who loves turning creative ideas into real digital experiences. Technology isn't just a skill for me; it's how I connect, build, and make an impact.
               </p>
               <p className="text-base text-muted-foreground leading-relaxed" data-testid="text-bio-detail">
-                I'm all about using innovation to solve everyday problems and make life easier for others. I'm especially drawn to web development, app design, robotics, and tech education — and I've spent time building projects that blend creativity with real functionality.
+                I'm all about using innovation to solve everyday problems and make life easier for others. I'm especially drawn to web development, app design, robotics, and tech education. I've spent time building projects that blend creativity with real functionality.
               </p>
               <p className="text-base text-muted-foreground leading-relaxed" data-testid="text-bio-philosophy">
-                Whether it's an Amazon Hackathon-winning app fighting food deserts, a platform empowering girls in tech, or a game inspiring the next generation of coders — I love making technology accessible and meaningful.
+                From empowering girls in tech, to inspiring the next generation of coders through storytelling, to winning hackathons, I love making technology accessible and meaningful for everyone.
               </p>
             </div>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
             {stats.map((stat, index) => (
-              <Card key={index} className="p-8 text-center hover-elevate" data-testid={`card-stat-${index}`}>
-                <div className="text-4xl font-display font-bold text-primary mb-2" data-testid={`text-stat-value-${index}`}>
+              <Card
+                key={index}
+                className="p-8 text-center hover-elevate relative overflow-hidden"
+                data-testid={`card-stat-${index}`}
+              >
+                <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-violet-500 via-fuchsia-500 to-pink-500" />
+                <div className="text-4xl font-display font-bold bg-gradient-to-r from-violet-600 to-pink-500 bg-clip-text text-transparent mb-2" data-testid={`text-stat-value-${index}`}>
                   {stat.value}
                 </div>
                 <div className="text-sm text-muted-foreground" data-testid={`text-stat-label-${index}`}>
@@ -281,23 +299,27 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ── FEATURED PROJECTS ── */}
-      <section id="projects" className="py-16 md:py-24 lg:py-32 bg-muted/30" data-testid="section-projects">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      {/* FEATURED PROJECTS */}
+      <section id="projects" className="relative py-16 md:py-24 lg:py-32 overflow-hidden" style={{background: "linear-gradient(135deg, rgba(245,243,255,1) 0%, rgba(253,242,248,1) 50%, rgba(245,243,255,1) 100%)"}} data-testid="section-projects">
+        <div className="absolute top-10 right-10 w-96 h-96 bg-pink-300/15 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute bottom-10 left-10 w-96 h-96 bg-violet-300/15 rounded-full blur-3xl pointer-events-none" />
+        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2
-            className="text-3xl sm:text-4xl md:text-5xl font-display font-semibold text-foreground mb-3 text-center"
+            className="text-3xl sm:text-4xl md:text-5xl font-display font-semibold mb-3 text-center"
             data-testid="text-projects-title"
           >
-            Featured Projects
+            <span className="bg-gradient-to-r from-violet-600 via-fuchsia-500 to-pink-500 bg-clip-text text-transparent">
+              Featured Projects
+            </span>
           </h2>
           <p className="text-base sm:text-lg text-muted-foreground mb-10 md:mb-14 text-center max-w-2xl mx-auto" data-testid="text-projects-subtitle">
-            My main work — built with purpose, shipped with pride
+            My main work, built with purpose and shipped with pride
           </p>
 
-          {/* Everbite — hero card */}
-          <Card className="mb-8 overflow-hidden hover-elevate" data-testid="card-project-everbite">
+          {/* Everbite hero card */}
+          <Card className="mb-8 overflow-hidden hover-elevate border-violet-200/50 shadow-lg shadow-violet-100" data-testid="card-project-everbite">
             <div className="grid md:grid-cols-2 gap-0">
-              <div className="relative h-64 md:h-auto bg-muted/20">
+              <div className="relative h-64 md:h-auto">
                 <img
                   src={everbiteImage}
                   alt="Everbite App"
@@ -307,15 +329,12 @@ export default function Home() {
               </div>
               <div className="p-6 sm:p-8 lg:p-10 flex flex-col justify-center">
                 <div className="flex items-center gap-2 mb-4">
-                  <Badge className="w-fit bg-amber-500/15 text-amber-600 border-amber-400/30 flex items-center gap-1.5" data-testid="badge-award">
+                  <Badge className="w-fit bg-amber-50 text-amber-700 border border-amber-300 flex items-center gap-1.5" data-testid="badge-award">
                     <Trophy className="w-3 h-3" />
                     {mainProjects[0].award}
                   </Badge>
                 </div>
-                <h3
-                  className="text-2xl sm:text-3xl font-display font-semibold text-foreground mb-3"
-                  data-testid="text-project-title-everbite"
-                >
+                <h3 className="text-2xl sm:text-3xl font-display font-semibold text-foreground mb-3" data-testid="text-project-title-everbite">
                   {mainProjects[0].title}
                 </h3>
                 <p className="text-sm sm:text-base text-muted-foreground mb-5 leading-relaxed" data-testid="text-project-description-everbite">
@@ -327,7 +346,7 @@ export default function Home() {
                   ))}
                 </div>
                 <a href={mainProjects[0].link!} target="_blank" rel="noopener noreferrer" className="w-fit">
-                  <Button data-testid="button-view-project-everbite">
+                  <Button className="bg-gradient-to-r from-violet-600 to-pink-600 border-0 text-white" data-testid="button-view-project-everbite">
                     View Project <ExternalLink className="ml-2 h-4 w-4" />
                   </Button>
                 </a>
@@ -335,46 +354,48 @@ export default function Home() {
             </div>
           </Card>
 
-          {/* Girls-In-Tech + Personality Quiz — 2-col grid */}
+          {/* Girls-In-Tech + Personality Quiz */}
           <div className="grid sm:grid-cols-2 gap-6 mb-16">
-            {mainProjects.slice(1).map((project) => {
-              const Icon = project.Icon;
-              return (
-                <Card key={project.id} className="overflow-hidden hover-elevate flex flex-col" data-testid={`card-project-${project.id}`}>
-                  <div className={`relative h-44 flex items-center justify-center bg-gradient-to-br ${project.gradient}`}>
-                    {Icon && <Icon className="w-16 h-16 text-foreground/40" />}
+            {mainProjects.slice(1).map((project) => (
+              <Card key={project.id} className="overflow-hidden hover-elevate flex flex-col border-pink-200/40 shadow-md shadow-pink-50" data-testid={`card-project-${project.id}`}>
+                <div className="relative h-48 bg-muted/10">
+                  <img
+                    src={project.image!}
+                    alt={project.title}
+                    className="w-full h-full object-cover"
+                    data-testid={`img-project-${project.id}`}
+                  />
+                </div>
+                <div className="p-6 flex flex-col flex-1">
+                  <h3 className="text-xl font-display font-semibold text-foreground mb-2" data-testid={`text-project-title-${project.id}`}>
+                    {project.title}
+                  </h3>
+                  <p className="text-sm text-muted-foreground mb-4 leading-relaxed flex-1" data-testid={`text-project-description-${project.id}`}>
+                    {project.description}
+                  </p>
+                  <div className="flex flex-wrap gap-2 mb-5">
+                    {project.tags.map((tag, i) => (
+                      <Badge key={i} variant="secondary" data-testid={`badge-tech-${project.id}-${i}`}>{tag}</Badge>
+                    ))}
                   </div>
-                  <div className="p-6 flex flex-col flex-1">
-                    <h3 className="text-xl font-display font-semibold text-foreground mb-2" data-testid={`text-project-title-${project.id}`}>
-                      {project.title}
-                    </h3>
-                    <p className="text-sm text-muted-foreground mb-4 leading-relaxed flex-1" data-testid={`text-project-description-${project.id}`}>
-                      {project.description}
-                    </p>
-                    <div className="flex flex-wrap gap-2 mb-5">
-                      {project.tags.map((tag, i) => (
-                        <Badge key={i} variant="secondary" data-testid={`badge-tech-${project.id}-${i}`}>{tag}</Badge>
-                      ))}
-                    </div>
-                    {project.link ? (
-                      <a href={project.link} target="_blank" rel="noopener noreferrer" className="w-fit">
-                        <Button variant="outline" size="sm" data-testid={`button-view-project-${project.id}`}>
-                          View Project <ExternalLink className="ml-2 h-3 w-3" />
-                        </Button>
-                      </a>
-                    ) : (
-                      <Button variant="outline" size="sm" disabled className="w-fit" data-testid={`button-view-project-${project.id}`}>
-                        Coming Soon
+                  {project.link ? (
+                    <a href={project.link} target="_blank" rel="noopener noreferrer" className="w-fit">
+                      <Button variant="outline" size="sm" className="border-violet-300 text-violet-700 hover:bg-violet-50" data-testid={`button-view-project-${project.id}`}>
+                        View Project <ExternalLink className="ml-2 h-3 w-3" />
                       </Button>
-                    )}
-                  </div>
-                </Card>
-              );
-            })}
+                    </a>
+                  ) : (
+                    <Button variant="outline" size="sm" disabled className="w-fit" data-testid={`button-view-project-${project.id}`}>
+                      Coming Soon
+                    </Button>
+                  )}
+                </div>
+              </Card>
+            ))}
           </div>
 
-          {/* ── OTHER PROJECTS ── */}
-          <div className="mb-6">
+          {/* Other Projects */}
+          <div>
             <h3 className="text-2xl sm:text-3xl font-display font-semibold text-foreground mb-2 text-center">
               Other Projects
             </h3>
@@ -412,14 +433,19 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ── SKILLS ── */}
-      <section id="skills" className="py-16 md:py-24 lg:py-32 bg-background" data-testid="section-skills">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      {/* SKILLS */}
+      <section id="skills" className="relative py-16 md:py-24 lg:py-32 bg-background overflow-hidden" data-testid="section-skills">
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-px bg-gradient-to-r from-transparent via-pink-300/50 to-transparent" />
+        <div className="absolute -top-10 right-0 w-72 h-72 bg-fuchsia-400/8 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-10 left-0 w-72 h-72 bg-violet-400/8 rounded-full blur-3xl pointer-events-none" />
+        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2
-            className="text-3xl sm:text-4xl md:text-5xl font-display font-semibold text-foreground mb-4 sm:mb-6 text-center"
+            className="text-3xl sm:text-4xl md:text-5xl font-display font-semibold mb-4 sm:mb-6 text-center"
             data-testid="text-skills-title"
           >
-            Skills & Technologies
+            <span className="bg-gradient-to-r from-violet-600 via-fuchsia-500 to-pink-500 bg-clip-text text-transparent">
+              Skills & Technologies
+            </span>
           </h2>
           <p className="text-base sm:text-lg text-muted-foreground mb-10 md:mb-14 text-center max-w-2xl mx-auto" data-testid="text-skills-subtitle">
             Tools and technologies I work with to bring ideas to life
@@ -431,7 +457,7 @@ export default function Home() {
               return (
                 <Card
                   key={index}
-                  className="p-5 sm:p-6 flex flex-col items-center justify-center gap-3 hover-elevate active-elevate-2"
+                  className="p-5 sm:p-6 flex flex-col items-center justify-center gap-3 hover-elevate active-elevate-2 border-violet-100/60"
                   data-testid={`card-skill-${index}`}
                 >
                   <Icon className={`w-10 h-10 sm:w-12 sm:h-12 ${skill.color}`} data-testid={`icon-skill-${index}`} />
@@ -444,44 +470,41 @@ export default function Home() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
-            <Card className="p-6 text-center hover-elevate" data-testid="card-category-frontend">
-              <Code2 className="w-8 h-8 text-primary mx-auto mb-3" />
-              <h4 className="font-semibold text-foreground mb-1">Web Development</h4>
-              <p className="text-xs text-muted-foreground">Creating Interactive Websites</p>
-            </Card>
-            <Card className="p-6 text-center hover-elevate" data-testid="card-category-backend">
-              <Rocket className="w-8 h-8 text-primary mx-auto mb-3" />
-              <h4 className="font-semibold text-foreground mb-1">App Design</h4>
-              <p className="text-xs text-muted-foreground">Building Mobile Solutions</p>
-            </Card>
-            <Card className="p-6 text-center hover-elevate" data-testid="card-category-design">
-              <Palette className="w-8 h-8 text-primary mx-auto mb-3" />
-              <h4 className="font-semibold text-foreground mb-1">Robotics</h4>
-              <p className="text-xs text-muted-foreground">Hardware Meets Software</p>
-            </Card>
-            <Card className="p-6 text-center hover-elevate" data-testid="card-category-collaboration">
-              <Users className="w-8 h-8 text-primary mx-auto mb-3" />
-              <h4 className="font-semibold text-foreground mb-1">Tech Education</h4>
-              <p className="text-xs text-muted-foreground">Empowering Through Learning</p>
-            </Card>
+            {[
+              { icon: Code2, title: "Web Development", sub: "Creating Interactive Websites", id: "card-category-frontend" },
+              { icon: Rocket, title: "App Design", sub: "Building Mobile Solutions", id: "card-category-backend" },
+              { icon: Palette, title: "Robotics", sub: "Hardware Meets Software", id: "card-category-design" },
+              { icon: Users, title: "Tech Education", sub: "Empowering Through Learning", id: "card-category-collaboration" },
+            ].map(({ icon: Icon, title, sub, id }) => (
+              <Card key={id} className="p-6 text-center hover-elevate relative overflow-hidden border-pink-100/60" data-testid={id}>
+                <div className="absolute inset-x-0 bottom-0 h-0.5 bg-gradient-to-r from-violet-400 to-pink-400 opacity-50" />
+                <Icon className="w-8 h-8 text-primary mx-auto mb-3" />
+                <h4 className="font-semibold text-foreground mb-1">{title}</h4>
+                <p className="text-xs text-muted-foreground">{sub}</p>
+              </Card>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* ── CONTACT ── */}
-      <section id="contact" className="py-16 md:py-24 lg:py-32 bg-muted/30" data-testid="section-contact">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      {/* CONTACT */}
+      <section id="contact" className="relative py-16 md:py-24 lg:py-32 overflow-hidden" style={{background: "linear-gradient(135deg, rgba(245,243,255,1) 0%, rgba(253,242,248,1) 50%, rgba(245,243,255,1) 100%)"}} data-testid="section-contact">
+        <div className="absolute top-10 left-10 w-64 h-64 bg-pink-300/15 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute bottom-10 right-10 w-64 h-64 bg-violet-300/15 rounded-full blur-3xl pointer-events-none" />
+        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2
-            className="text-3xl sm:text-4xl md:text-5xl font-display font-semibold text-foreground mb-4 sm:mb-6 text-center"
+            className="text-3xl sm:text-4xl md:text-5xl font-display font-semibold mb-4 sm:mb-6 text-center"
             data-testid="text-contact-title"
           >
-            Get In Touch
+            <span className="bg-gradient-to-r from-violet-600 via-fuchsia-500 to-pink-500 bg-clip-text text-transparent">
+              Get In Touch
+            </span>
           </h2>
           <p className="text-base sm:text-lg text-muted-foreground mb-10 md:mb-14 text-center max-w-2xl mx-auto" data-testid="text-contact-subtitle">
             Have a project in mind or just want to chat? I'd love to hear from you!
           </p>
           <div className="max-w-2xl mx-auto">
-            <Card className="p-5 sm:p-8">
+            <Card className="p-5 sm:p-8 border-violet-200/50 shadow-lg shadow-violet-100/50">
               <h3 className="text-2xl font-display font-semibold text-foreground mb-6" data-testid="text-form-title">
                 Send a Message
               </h3>
@@ -528,7 +551,7 @@ export default function Home() {
                   />
                   <Button
                     type="submit"
-                    className="w-full"
+                    className="w-full bg-gradient-to-r from-violet-600 to-pink-600 border-0 text-white"
                     disabled={contactMutation.isPending}
                     data-testid="button-submit"
                   >
@@ -544,24 +567,24 @@ export default function Home() {
                   Connect With Me
                 </h3>
                 <div className="flex gap-4 justify-center">
-                  <Button size="icon" variant="outline" asChild data-testid="button-github">
+                  <Button size="icon" variant="outline" asChild className="border-violet-300 hover:border-violet-400" data-testid="button-github">
                     <a href="https://github.com" target="_blank" rel="noopener noreferrer">
                       <Github className="w-5 h-5" />
                     </a>
                   </Button>
-                  <Button size="icon" variant="outline" asChild data-testid="button-linkedin">
+                  <Button size="icon" variant="outline" asChild className="border-violet-300 hover:border-violet-400" data-testid="button-linkedin">
                     <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer">
                       <Linkedin className="w-5 h-5" />
                     </a>
                   </Button>
-                  <Button size="icon" variant="outline" asChild data-testid="button-email">
+                  <Button size="icon" variant="outline" asChild className="border-violet-300 hover:border-violet-400" data-testid="button-email">
                     <a href="mailto:contact@example.com">
                       <Mail className="w-5 h-5" />
                     </a>
                   </Button>
                 </div>
               </div>
-              <Card className="p-6 bg-primary/5 border-primary/20 max-w-lg mx-auto">
+              <Card className="p-6 bg-gradient-to-r from-violet-50 to-pink-50 border-violet-200/50 max-w-lg mx-auto">
                 <h4 className="font-semibold text-foreground mb-2">Open to Opportunities</h4>
                 <p className="text-sm text-muted-foreground">
                   I'm actively seeking internships, mentorship opportunities, and collaborative projects.
@@ -573,14 +596,14 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ── FOOTER ── */}
+      {/* FOOTER */}
       <footer className="py-10 md:py-12 bg-background border-t border-border" data-testid="footer">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-8 mb-8">
             <div>
               <h4 className="font-display font-semibold text-foreground mb-4">Navigation</h4>
               <div className="space-y-2">
-                {["about","projects","skills","contact"].map(s => (
+                {["about", "projects", "skills", "contact"].map(s => (
                   <button
                     key={s}
                     onClick={() => scrollToSection(s)}
@@ -622,7 +645,9 @@ export default function Home() {
             </div>
           </div>
           <div className="pt-8 border-t border-border text-center text-sm text-muted-foreground">
-            <p data-testid="text-copyright">© 2025 MoyinAMG. All rights reserved.</p>
+            <p data-testid="text-copyright">
+              <span className="bg-gradient-to-r from-violet-500 to-pink-500 bg-clip-text text-transparent font-semibold">MoyinAMG</span> &copy; 2025. All rights reserved.
+            </p>
             <p className="mt-2 text-xs" data-testid="text-tech-stack">Built with HTML, JavaScript, and CSS</p>
           </div>
         </div>
