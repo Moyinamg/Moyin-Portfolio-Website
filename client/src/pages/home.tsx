@@ -267,15 +267,42 @@ export default function Home() {
                 />
               </div>
             </div>
-            <div className="order-1 md:order-2 space-y-5">
-              <p className="text-lg text-foreground leading-relaxed" data-testid="text-bio-intro">
-                I'm MoyinAMG, a passionate developer who loves turning creative ideas into real digital experiences. Technology isn't just a skill for me; it's how I connect, build, and make an impact.
+            <div className="order-1 md:order-2 space-y-4">
+              <p className="text-lg font-semibold text-foreground leading-relaxed" data-testid="text-bio-intro">
+                Wait... Wait... Wait... Hold up! 👀
               </p>
-              <p className="text-base text-muted-foreground leading-relaxed" data-testid="text-bio-detail">
-                I'm all about using innovation to solve everyday problems and make life easier for others. I'm especially drawn to web development, app design, robotics, and tech education. I've spent time building projects that blend creativity with real functionality.
+              <p className="text-base text-muted-foreground leading-relaxed">
+                Don't scroll just yet. Give me about 60 seconds. If you don't think I'm someone worth remembering by the end of this, you have full permission to keep scrolling. Deal? 🤝
               </p>
-              <p className="text-base text-muted-foreground leading-relaxed" data-testid="text-bio-philosophy">
-                From empowering girls in tech, to inspiring the next generation of coders through storytelling, to winning hackathons, I love making technology accessible and meaningful for everyone.
+              <p className="text-base text-foreground leading-relaxed" data-testid="text-bio-detail">
+                <strong>Hi, I'm Moyinoluwa Ajibade, also known as MoyinAMG.</strong> And no... the <strong>AMG</strong> doesn't stand for <strong>Mercedes-AMG</strong>. I get that one a lot. 😄
+              </p>
+              <p className="text-base text-muted-foreground leading-relaxed">
+                I was born and raised in Nigeria, where getting into tech wasn't always the easiest. There were days when the internet had other plans, electricity decided to clock out early, and you just had to make things work anyway. Funny enough, those moments didn't push me away from tech. They made me love it even more. They taught me that if you really want to build something, you'll always find a way.
+              </p>
+              <p className="text-base text-muted-foreground leading-relaxed">
+                I don't just build apps. Every project begins with a question that follows me everywhere:
+              </p>
+              <p className="text-base text-foreground font-medium leading-relaxed italic pl-4 border-l-2 border-violet-400" data-testid="text-bio-philosophy">
+                "What if the impossible is just waiting for someone stubborn enough to build it?"
+              </p>
+              <p className="text-base text-muted-foreground leading-relaxed">
+                I'm passionate about web development, AI, robotics, and building technology that people actually enjoy using instead of uninstalling after five minutes. <em>(Shhh... let's just pretend you didn't read that last part. We'll keep it between us. 🤫😂)</em>
+              </p>
+              <p className="text-base text-muted-foreground leading-relaxed">
+                From winning hackathons to building projects with real community impact and encouraging more girls to explore STEM, I'm building one solution at a time with a vision that's much bigger than myself.
+              </p>
+              <p className="text-base text-foreground font-semibold leading-relaxed">
+                One day, someone will ask who inspired the next generation of innovators. I plan to make sure my name belongs in that conversation.
+              </p>
+              <p className="text-base text-muted-foreground leading-relaxed">
+                <strong>Final Notice:</strong> Remember the name <strong>MoyinAMG</strong>. One day, you'll probably hear it more often than you expect, and you can proudly say, <em>"I knew her before everyone else."</em> 😂
+              </p>
+              <p className="text-base text-foreground font-semibold">
+                🎤 Mic dropped.
+              </p>
+              <p className="text-sm text-muted-foreground italic">
+                Now... you're officially free to scroll through my projects. I hope you enjoy the ride. 😉
               </p>
             </div>
           </div>
