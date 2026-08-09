@@ -11,14 +11,8 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import {
-  Menu, X, Github, Linkedin, Mail,
-  Code2, Palette, Rocket, Users, ChevronDown,
-  ExternalLink, Trophy, Sparkles, Film, Play, Wand2, Scissors
-} from "lucide-react";
-import { SiReact, SiTypescript, SiPython, SiJavascript, SiHtml5, SiCss3 } from "react-icons/si";
+import { Menu, X, ChevronDown } from "lucide-react";
 
-import heroImage from "@assets/generated_images/Hero_background_gradient_abstract_e6763d16.png";
 import profileImage from "@assets/background-replacer-result_1762023326229.png";
 import everbiteImage from "@assets/image_1782445163465.png";
 import girlsInTechImage from "@assets/image_1782446311580.png";
@@ -174,16 +168,7 @@ export default function Home() {
     },
   ];
 
-  const skills = [
-    { name: "HTML", icon: SiHtml5, color: "text-orange-500" },
-    { name: "CSS", icon: SiCss3, color: "text-blue-500" },
-    { name: "JavaScript", icon: SiJavascript, color: "text-yellow-400" },
-    { name: "React", icon: SiReact, color: "text-cyan-400" },
-    { name: "TypeScript", icon: SiTypescript, color: "text-blue-600" },
-    { name: "Python", icon: SiPython, color: "text-green-500" },
-    { name: "Swift", icon: Code2, color: "text-orange-400" },
-    { name: "Scratch", icon: Palette, color: "text-yellow-500" },
-  ];
+  const skills = ["HTML", "CSS", "JavaScript", "React", "TypeScript", "Python", "Swift", "Scratch"];
 
   const stats = [
     { value: "10+", label: "Projects Built" },
@@ -200,7 +185,7 @@ export default function Home() {
           <div className="flex items-center justify-between h-16">
             <button
               onClick={() => scrollToSection("hero")}
-              className="text-xl font-display font-bold bg-gradient-to-r from-violet-600 to-pink-500 bg-clip-text text-transparent hover-elevate active-elevate-2 px-3 py-2 rounded-md"
+              className="text-xl font-display font-bold text-primary hover-elevate active-elevate-2 px-3 py-2 rounded-md"
               data-testid="link-logo"
             >
               MoyinAMG
@@ -239,24 +224,28 @@ export default function Home() {
         <div
           className="absolute inset-0 z-0"
           style={{
-            backgroundImage: `linear-gradient(135deg, rgba(109,40,217,0.6) 0%, rgba(0,0,0,0.55) 50%, rgba(219,39,119,0.4) 100%), url(${heroImage})`,
+            backgroundImage: `
+              radial-gradient(circle at 16% 20%, rgba(255, 92, 92, 0.48), transparent 27%),
+              radial-gradient(circle at 86% 72%, rgba(255, 255, 255, 0.14), transparent 25%),
+              linear-gradient(135deg, #8f152b 0%, #4b0a19 48%, #18070b 100%)
+            `,
             backgroundSize: "cover",
             backgroundPosition: "center",
           }}
         />
         {/* decorative blobs */}
-        <div className="absolute top-1/4 left-10 w-64 h-64 bg-pink-500/20 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-1/4 right-10 w-64 h-64 bg-violet-500/20 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute top-1/4 left-10 w-64 h-64 bg-red-700/20 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute bottom-1/4 right-10 w-64 h-64 bg-red-950/20 rounded-full blur-3xl pointer-events-none" />
 
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           {/* Redesigned opportunity badge */}
-          <div className="inline-flex items-center gap-3 mb-8 px-5 py-3 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 shadow-xl shadow-purple-900/30">
+          <div className="inline-flex items-center gap-3 mb-8 px-5 py-3 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 shadow-xl shadow-red-950/30">
             <div className="relative flex h-3 w-3">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-pink-400 opacity-75" />
-              <span className="relative inline-flex rounded-full h-3 w-3 bg-pink-500" />
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-300 opacity-75" />
+              <span className="relative inline-flex rounded-full h-3 w-3 bg-red-500" />
             </div>
             <span className="text-white/95 text-sm font-semibold tracking-wide">Open to Opportunities</span>
-            <Sparkles className="w-4 h-4 text-yellow-300" />
+            <span className="text-red-200 text-xs font-mono">AVAILABLE</span>
           </div>
 
           <h1
@@ -276,7 +265,7 @@ export default function Home() {
             <Button
               size="lg"
               onClick={() => scrollToSection("projects")}
-              className="bg-gradient-to-r from-violet-600 to-pink-600 border-0 text-white shadow-lg shadow-purple-900/40"
+              className="red-sheen border-0 text-white shadow-lg shadow-red-950/40"
               data-testid="button-view-work"
             >
               View My Work
@@ -303,21 +292,21 @@ export default function Home() {
 
       {/* ABOUT */}
       <section id="about" className="relative py-16 md:py-24 lg:py-32 bg-background overflow-hidden" data-testid="section-about">
-        <div className="absolute top-0 right-0 w-80 h-80 bg-pink-400/8 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 left-0 w-80 h-80 bg-violet-400/8 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute top-0 right-0 w-80 h-80 bg-red-300/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute bottom-0 left-0 w-80 h-80 bg-red-900/10 rounded-full blur-3xl pointer-events-none" />
         <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
 
           <h2
             className="text-3xl sm:text-4xl md:text-5xl font-display font-semibold mb-8 text-center"
             data-testid="text-about-title"
           >
-            <span className="bg-gradient-to-r from-violet-600 via-fuchsia-500 to-pink-500 bg-clip-text text-transparent">
+            <span className="text-primary">
               About Me
             </span>
           </h2>
 
           {/* Opening hook banner */}
-          <Card className="mb-10 p-6 sm:p-8 bg-gradient-to-r from-violet-50 via-fuchsia-50 to-pink-50 border-violet-200/60 text-center" data-testid="text-bio-intro">
+          <Card className="mb-10 p-6 sm:p-8 bg-gradient-to-r from-red-50 via-white to-red-50 border-red-200/60 text-center" data-testid="text-bio-intro">
             <p className="text-xl sm:text-2xl font-bold text-foreground mb-2">Wait... Wait... Wait... Hold up! 👀</p>
             <p className="text-base text-muted-foreground max-w-2xl mx-auto">
               Don't scroll just yet. Give me about 60 seconds. If you don't think I'm someone worth remembering by the end of this, you have full permission to keep scrolling. Deal? 🤝
@@ -330,7 +319,7 @@ export default function Home() {
             {/* Left: photo card */}
             <div className="md:col-span-2 flex flex-col items-center gap-4">
               <div className="relative w-full max-w-xs mx-auto">
-                <div className="absolute -inset-3 bg-gradient-to-br from-violet-400/25 to-pink-400/25 rounded-2xl blur-xl" />
+                <div className="absolute -inset-3 bg-gradient-to-br from-red-400/25 to-red-900/20 rounded-2xl blur-xl" />
                 <img
                   src={profileImage}
                   alt="MoyinAMG"
@@ -341,7 +330,7 @@ export default function Home() {
               <div className="text-center space-y-2">
                 <p className="font-display font-bold text-lg text-foreground">Moyinoluwa Ajibade</p>
                 <p className="text-sm text-muted-foreground">Also known as</p>
-                <Badge className="bg-gradient-to-r from-violet-600 to-pink-600 text-white border-0 px-4 py-1 text-sm">
+                <Badge className="bg-primary text-primary-foreground border-0 px-4 py-1 text-sm">
                   MoyinAMG
                 </Badge>
               </div>
@@ -358,7 +347,7 @@ export default function Home() {
               <p className="text-base text-muted-foreground leading-relaxed">
                 I don't just build apps. Every project begins with a question that follows me everywhere:
               </p>
-              <blockquote className="border-l-2 border-violet-400 pl-4 py-1" data-testid="text-bio-philosophy">
+              <blockquote className="border-l-2 border-primary pl-4 py-1" data-testid="text-bio-philosophy">
                 <p className="text-base text-foreground font-medium italic leading-relaxed">
                   "What if the impossible is just waiting for someone stubborn enough to build it?"
                 </p>
@@ -373,7 +362,7 @@ export default function Home() {
           </div>
 
           {/* Vision + closing */}
-          <Card className="mb-10 p-6 sm:p-8 border-violet-200/60 bg-gradient-to-br from-violet-50/80 to-pink-50/80">
+          <Card className="mb-10 p-6 sm:p-8 border-red-200/60 bg-gradient-to-br from-red-50/80 to-white/80">
             <p className="text-base sm:text-lg font-semibold text-foreground leading-relaxed mb-4" data-testid="text-bio-vision">
               One day, someone will ask who inspired the next generation of innovators. I plan to make sure my name belongs in that conversation.
             </p>
@@ -394,8 +383,8 @@ export default function Home() {
                 className="p-8 text-center hover-elevate relative overflow-hidden"
                 data-testid={`card-stat-${index}`}
               >
-                <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-violet-500 via-fuchsia-500 to-pink-500" />
-                <div className="text-4xl font-display font-bold bg-gradient-to-r from-violet-600 to-pink-500 bg-clip-text text-transparent mb-2" data-testid={`text-stat-value-${index}`}>
+                <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-red-800 via-red-500 to-red-300" />
+                <div className="text-4xl font-display font-bold text-primary mb-2" data-testid={`text-stat-value-${index}`}>
                   {stat.value}
                 </div>
                 <div className="text-sm text-muted-foreground" data-testid={`text-stat-label-${index}`}>
@@ -409,15 +398,15 @@ export default function Home() {
       </section>
 
       {/* FEATURED PROJECTS */}
-      <section id="projects" className="relative py-16 md:py-24 lg:py-32 overflow-hidden" style={{background: "linear-gradient(135deg, rgba(245,243,255,1) 0%, rgba(253,242,248,1) 50%, rgba(245,243,255,1) 100%)"}} data-testid="section-projects">
-        <div className="absolute top-10 right-10 w-96 h-96 bg-pink-300/15 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-10 left-10 w-96 h-96 bg-violet-300/15 rounded-full blur-3xl pointer-events-none" />
+      <section id="projects" className="relative py-16 md:py-24 lg:py-32 overflow-hidden" style={{background: "linear-gradient(135deg, rgba(255,248,248,1) 0%, rgba(255,255,255,1) 50%, rgba(255,244,244,1) 100%)"}} data-testid="section-projects">
+        <div className="absolute top-10 right-10 w-96 h-96 bg-red-300/15 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute bottom-10 left-10 w-96 h-96 bg-red-900/10 rounded-full blur-3xl pointer-events-none" />
         <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2
             className="text-3xl sm:text-4xl md:text-5xl font-display font-semibold mb-3 text-center"
             data-testid="text-projects-title"
           >
-            <span className="bg-gradient-to-r from-violet-600 via-fuchsia-500 to-pink-500 bg-clip-text text-transparent">
+            <span className="text-primary">
               Featured Projects
             </span>
           </h2>
@@ -426,7 +415,7 @@ export default function Home() {
           </p>
 
           {/* Everbite hero card */}
-          <Card className="mb-8 overflow-hidden hover-elevate border-violet-200/50 shadow-lg shadow-violet-100" data-testid="card-project-everbite">
+          <Card className="mb-8 overflow-hidden motion-lift border-red-200/60 shadow-lg shadow-red-100" data-testid="card-project-everbite">
             <div className="grid md:grid-cols-2 gap-0">
               <div className="relative h-64 md:h-auto">
                 <img
@@ -439,7 +428,7 @@ export default function Home() {
               <div className="p-6 sm:p-8 lg:p-10 flex flex-col justify-center">
                 <div className="flex items-center gap-2 mb-4">
                   <Badge className="w-fit bg-amber-50 text-amber-700 border border-amber-300 flex items-center gap-1.5" data-testid="badge-award">
-                    <Trophy className="w-3 h-3" />
+                    <span className="font-mono text-[10px] tracking-widest">AWARD</span>
                     {mainProjects[0].award}
                   </Badge>
                 </div>
@@ -455,8 +444,8 @@ export default function Home() {
                   ))}
                 </div>
                 <a href={mainProjects[0].link!} target="_blank" rel="noopener noreferrer" className="w-fit">
-                  <Button className="bg-gradient-to-r from-violet-600 to-pink-600 border-0 text-white" data-testid="button-view-project-everbite">
-                    View Project <ExternalLink className="ml-2 h-4 w-4" />
+                  <Button className="red-sheen border-0 text-white" data-testid="button-view-project-everbite">
+                    View Project <span className="ml-2 text-xs">↗</span>
                   </Button>
                 </a>
               </div>
@@ -466,7 +455,7 @@ export default function Home() {
           {/* Girls-In-Tech + Personality Quiz */}
           <div className="grid sm:grid-cols-2 gap-6 mb-16">
             {mainProjects.slice(1).map((project) => (
-              <Card key={project.id} className="overflow-hidden hover-elevate flex flex-col border-pink-200/40 shadow-md shadow-pink-50" data-testid={`card-project-${project.id}`}>
+              <Card key={project.id} className="overflow-hidden motion-lift flex flex-col border-red-200/40 shadow-md shadow-red-50" data-testid={`card-project-${project.id}`}>
                 <div className="relative h-48 bg-muted/10">
                   <img
                     src={project.image!}
@@ -489,8 +478,8 @@ export default function Home() {
                   </div>
                   {project.link ? (
                     <a href={project.link} target="_blank" rel="noopener noreferrer" className="w-fit">
-                      <Button variant="outline" size="sm" className="border-violet-300 text-violet-700 hover:bg-violet-50" data-testid={`button-view-project-${project.id}`}>
-                        View Project <ExternalLink className="ml-2 h-3 w-3" />
+                      <Button variant="outline" size="sm" className="border-red-300 text-red-800 hover:bg-red-50" data-testid={`button-view-project-${project.id}`}>
+                        View Project <span className="ml-2 text-xs">↗</span>
                       </Button>
                     </a>
                   ) : (
@@ -544,11 +533,11 @@ export default function Home() {
 
       {/* CREATIVE WORK */}
       <section id="creative" className="relative py-16 md:py-24 lg:py-32 bg-background overflow-hidden" data-testid="section-creative">
-        <div className="absolute -top-10 left-0 w-72 h-72 bg-pink-400/8 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-10 right-0 w-72 h-72 bg-violet-400/8 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -top-10 left-0 w-72 h-72 bg-red-400/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-10 right-0 w-72 h-72 bg-red-900/10 rounded-full blur-3xl pointer-events-none" />
         <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-display font-semibold mb-3 text-center" data-testid="text-creative-title">
-            <span className="bg-gradient-to-r from-violet-600 via-fuchsia-500 to-pink-500 bg-clip-text text-transparent">
+            <span className="text-primary">
               Creative Work
             </span>
           </h2>
@@ -558,22 +547,22 @@ export default function Home() {
 
           {/* Skill badges row */}
           <div className="flex flex-wrap gap-3 justify-center mb-10">
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-violet-100 to-pink-100 border border-violet-200/60 text-sm font-medium text-violet-700">
-              <Wand2 className="w-4 h-4" /> AI Video Creation
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-red-50 border border-red-200/60 text-sm font-medium text-red-800">
+              <span className="font-mono text-[10px] tracking-widest">01</span> AI Video Creation
             </div>
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-pink-100 to-fuchsia-100 border border-pink-200/60 text-sm font-medium text-pink-700">
-              <Scissors className="w-4 h-4" /> Video Editing
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-red-200/60 text-sm font-medium text-red-800">
+              <span className="font-mono text-[10px] tracking-widest">02</span> Video Editing
             </div>
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-fuchsia-100 to-violet-100 border border-fuchsia-200/60 text-sm font-medium text-fuchsia-700">
-              <Film className="w-4 h-4" /> Visual Storytelling
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-red-50 border border-red-200/60 text-sm font-medium text-red-800">
+              <span className="font-mono text-[10px] tracking-widest">03</span> Visual Storytelling
             </div>
           </div>
 
           {/* Video cards grid */}
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {creativeVideos.map((video) => (
-              <Card key={video.id} className="overflow-hidden hover-elevate border-violet-100/60 flex flex-col" data-testid={`card-video-${video.id}`}>
-                <div className="relative bg-gradient-to-br from-violet-900 to-pink-900 aspect-video flex items-center justify-center group">
+              <Card key={video.id} className="overflow-hidden motion-lift border-red-100/60 flex flex-col" data-testid={`card-video-${video.id}`}>
+                <div className="relative bg-gradient-to-br from-red-950 to-red-700 aspect-video flex items-center justify-center group">
                   <video
                     src={video.src}
                     controls
@@ -592,19 +581,15 @@ export default function Home() {
                     style={{display: "none"}}
                     data-testid={`placeholder-video-${video.id}`}
                   >
-                    <div className="w-14 h-14 rounded-full bg-white/10 flex items-center justify-center border border-white/20">
-                      <Play className="w-6 h-6 text-white/80 ml-1" />
+                      <div className="w-14 h-14 rounded-full bg-white/10 flex items-center justify-center border border-white/20">
+                        <span className="text-white/80 text-xs font-mono">PLAY</span>
                     </div>
                     <p className="text-xs text-white/50 text-center px-4">Video coming soon</p>
                   </div>
                 </div>
                 <div className="p-5 flex flex-col flex-1">
                   <div className="flex items-center gap-2 mb-2">
-                    {video.type === "ai" ? (
-                      <Wand2 className="w-4 h-4 text-violet-500 flex-shrink-0" />
-                    ) : (
-                      <Scissors className="w-4 h-4 text-pink-500 flex-shrink-0" />
-                    )}
+                    <span className="eyebrow">{video.type === "ai" ? "AI / VIDEO" : "EDIT / VIDEO"}</span>
                     <h4 className="text-base font-display font-semibold text-foreground" data-testid={`text-video-title-${video.id}`}>
                       {video.title}
                     </h4>
@@ -626,15 +611,15 @@ export default function Home() {
 
       {/* SKILLS */}
       <section id="skills" className="relative py-16 md:py-24 lg:py-32 bg-background overflow-hidden" data-testid="section-skills">
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-px bg-gradient-to-r from-transparent via-pink-300/50 to-transparent" />
-        <div className="absolute -top-10 right-0 w-72 h-72 bg-fuchsia-400/8 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-10 left-0 w-72 h-72 bg-violet-400/8 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-px red-rule" />
+        <div className="absolute -top-10 right-0 w-72 h-72 bg-red-400/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-10 left-0 w-72 h-72 bg-red-900/10 rounded-full blur-3xl pointer-events-none" />
         <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2
             className="text-3xl sm:text-4xl md:text-5xl font-display font-semibold mb-4 sm:mb-6 text-center"
             data-testid="text-skills-title"
           >
-            <span className="bg-gradient-to-r from-violet-600 via-fuchsia-500 to-pink-500 bg-clip-text text-transparent">
+            <span className="text-primary">
               Skills & Technologies
             </span>
           </h2>
@@ -644,16 +629,17 @@ export default function Home() {
 
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 sm:gap-6 mb-12">
             {skills.map((skill, index) => {
-              const Icon = skill.icon;
               return (
                 <Card
                   key={index}
-                  className="p-5 sm:p-6 flex flex-col items-center justify-center gap-3 hover-elevate active-elevate-2 border-violet-100/60"
+                  className="p-5 sm:p-6 flex flex-col items-center justify-center gap-3 motion-lift border-red-100/60"
                   data-testid={`card-skill-${index}`}
                 >
-                  <Icon className={`w-10 h-10 sm:w-12 sm:h-12 ${skill.color}`} data-testid={`icon-skill-${index}`} />
+                  <span className="text-3xl sm:text-4xl font-display font-bold text-red-700/80" data-testid={`icon-skill-${index}`}>
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
                   <span className="text-sm font-medium text-foreground text-center" data-testid={`text-skill-${index}`}>
-                    {skill.name}
+                    {skill}
                   </span>
                 </Card>
               );
@@ -662,14 +648,14 @@ export default function Home() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
             {[
-              { icon: Code2, title: "Web Development", sub: "Creating Interactive Websites", id: "card-category-frontend" },
-              { icon: Rocket, title: "App Design", sub: "Building Mobile Solutions", id: "card-category-backend" },
-              { icon: Palette, title: "Robotics", sub: "Hardware Meets Software", id: "card-category-design" },
-              { icon: Users, title: "Tech Education", sub: "Empowering Through Learning", id: "card-category-collaboration" },
-            ].map(({ icon: Icon, title, sub, id }) => (
-              <Card key={id} className="p-6 text-center hover-elevate relative overflow-hidden border-pink-100/60" data-testid={id}>
-                <div className="absolute inset-x-0 bottom-0 h-0.5 bg-gradient-to-r from-violet-400 to-pink-400 opacity-50" />
-                <Icon className="w-8 h-8 text-primary mx-auto mb-3" />
+              { title: "Web Development", sub: "Creating Interactive Websites", id: "card-category-frontend" },
+              { title: "App Design", sub: "Building Mobile Solutions", id: "card-category-backend" },
+              { title: "Robotics", sub: "Hardware Meets Software", id: "card-category-design" },
+              { title: "Tech Education", sub: "Empowering Through Learning", id: "card-category-collaboration" },
+            ].map(({ title, sub, id }, index) => (
+              <Card key={id} className="p-6 text-center motion-lift relative overflow-hidden border-red-100/60" data-testid={id}>
+                <div className="absolute inset-x-0 bottom-0 h-0.5 bg-gradient-to-r from-red-800 to-red-300 opacity-70" />
+                <div className="eyebrow mb-3">0{index + 1}</div>
                 <h4 className="font-semibold text-foreground mb-1">{title}</h4>
                 <p className="text-xs text-muted-foreground">{sub}</p>
               </Card>
@@ -679,15 +665,15 @@ export default function Home() {
       </section>
 
       {/* CONTACT */}
-      <section id="contact" className="relative py-16 md:py-24 lg:py-32 overflow-hidden" style={{background: "linear-gradient(135deg, rgba(245,243,255,1) 0%, rgba(253,242,248,1) 50%, rgba(245,243,255,1) 100%)"}} data-testid="section-contact">
-        <div className="absolute top-10 left-10 w-64 h-64 bg-pink-300/15 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-10 right-10 w-64 h-64 bg-violet-300/15 rounded-full blur-3xl pointer-events-none" />
+      <section id="contact" className="relative py-16 md:py-24 lg:py-32 overflow-hidden" style={{background: "linear-gradient(135deg, rgba(255,249,249,1) 0%, rgba(255,255,255,1) 50%, rgba(255,246,246,1) 100%)"}} data-testid="section-contact">
+        <div className="absolute top-10 left-10 w-64 h-64 bg-red-300/15 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute bottom-10 right-10 w-64 h-64 bg-red-900/10 rounded-full blur-3xl pointer-events-none" />
         <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2
             className="text-3xl sm:text-4xl md:text-5xl font-display font-semibold mb-4 sm:mb-6 text-center"
             data-testid="text-contact-title"
           >
-            <span className="bg-gradient-to-r from-violet-600 via-fuchsia-500 to-pink-500 bg-clip-text text-transparent">
+            <span className="text-primary">
               Get In Touch
             </span>
           </h2>
@@ -695,7 +681,7 @@ export default function Home() {
             Have a project in mind or just want to chat? I'd love to hear from you!
           </p>
           <div className="max-w-2xl mx-auto">
-            <Card className="p-5 sm:p-8 border-violet-200/50 shadow-lg shadow-violet-100/50">
+            <Card className="p-5 sm:p-8 border-red-200/50 shadow-lg shadow-red-100/50">
               <h3 className="text-2xl font-display font-semibold text-foreground mb-6" data-testid="text-form-title">
                 Send a Message
               </h3>
@@ -742,7 +728,7 @@ export default function Home() {
                   />
                   <Button
                     type="submit"
-                    className="w-full bg-gradient-to-r from-violet-600 to-pink-600 border-0 text-white"
+                    className="w-full red-sheen border-0 text-white"
                     disabled={contactMutation.isPending}
                     data-testid="button-submit"
                   >
@@ -757,25 +743,19 @@ export default function Home() {
                 <h3 className="text-xl font-display font-semibold text-foreground mb-4" data-testid="text-social-title">
                   Connect With Me
                 </h3>
-                <div className="flex gap-4 justify-center">
-                  <Button size="icon" variant="outline" asChild className="border-violet-300 hover:border-violet-400" data-testid="button-github">
-                    <a href="https://github.com" target="_blank" rel="noopener noreferrer">
-                      <Github className="w-5 h-5" />
-                    </a>
+                <div className="flex flex-wrap gap-3 justify-center">
+                  <Button variant="outline" asChild className="border-red-300 hover:border-red-500" data-testid="button-github">
+                    <a href="https://github.com" target="_blank" rel="noopener noreferrer">GitHub</a>
                   </Button>
-                  <Button size="icon" variant="outline" asChild className="border-violet-300 hover:border-violet-400" data-testid="button-linkedin">
-                    <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer">
-                      <Linkedin className="w-5 h-5" />
-                    </a>
+                  <Button variant="outline" asChild className="border-red-300 hover:border-red-500" data-testid="button-linkedin">
+                    <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer">LinkedIn</a>
                   </Button>
-                  <Button size="icon" variant="outline" asChild className="border-violet-300 hover:border-violet-400" data-testid="button-email">
-                    <a href="mailto:contact@example.com">
-                      <Mail className="w-5 h-5" />
-                    </a>
+                  <Button variant="outline" asChild className="border-red-300 hover:border-red-500" data-testid="button-email">
+                    <a href="mailto:contact@example.com">Email</a>
                   </Button>
                 </div>
               </div>
-              <Card className="p-6 bg-gradient-to-r from-violet-50 to-pink-50 border-violet-200/50 max-w-lg mx-auto">
+              <Card className="p-6 bg-gradient-to-r from-red-50 to-white border-red-200/50 max-w-lg mx-auto">
                 <h4 className="font-semibold text-foreground mb-2">Open to Opportunities</h4>
                 <p className="text-sm text-muted-foreground">
                   I'm actively seeking internships, mentorship opportunities, and collaborative projects.
@@ -837,7 +817,7 @@ export default function Home() {
           </div>
           <div className="pt-8 border-t border-border text-center text-sm text-muted-foreground">
             <p data-testid="text-copyright">
-              <span className="bg-gradient-to-r from-violet-500 to-pink-500 bg-clip-text text-transparent font-semibold">MoyinAMG</span> &copy; 2025. All rights reserved.
+              <span className="text-primary font-semibold">MoyinAMG</span> &copy; 2025. All rights reserved.
             </p>
             <p className="mt-2 text-xs" data-testid="text-tech-stack">Built with HTML, JavaScript, and CSS</p>
           </div>
