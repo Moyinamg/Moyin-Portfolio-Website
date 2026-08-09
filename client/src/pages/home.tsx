@@ -193,6 +193,7 @@ export default function Home() {
       src: socialHubVideo,
       tags: ["Video Edit", "Social Media Hub"],
       type: "edit",
+      note: "Quality note: This is a long video, so the preview quality may appear lower.",
     },
     {
       id: "video-edit-ad",
@@ -671,6 +672,11 @@ export default function Home() {
                   <p className="text-sm text-muted-foreground mb-4 leading-relaxed flex-1" data-testid={`text-video-description-${video.id}`}>
                     {video.description}
                   </p>
+                  {video.note && (
+                    <p className="text-xs text-red-700/80 italic mb-4" data-testid={`text-video-note-${video.id}`}>
+                      {video.note}
+                    </p>
+                  )}
                   <div className="flex flex-wrap gap-1.5">
                     {video.tags.map((tag, i) => (
                       <Badge key={i} variant="secondary" className="text-xs" data-testid={`badge-video-${video.id}-${i}`}>{tag}</Badge>
