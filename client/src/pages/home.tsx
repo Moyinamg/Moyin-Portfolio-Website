@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
@@ -28,6 +28,8 @@ import moyinedVideo from "@assets/MoyinED_1786242639968.mp4";
 
 export default function Home() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [playingVideoId, setPlayingVideoId] = useState<string | null>(null);
+  const videoRefs = useRef<Record<string, HTMLVideoElement | null>>({});
   const { toast } = useToast();
 
   const form = useForm<InsertContactSubmission>({
@@ -58,6 +60,31 @@ export default function Home() {
 
   const onSubmit = async (data: InsertContactSubmission) => {
     contactMutation.mutate(data);
+  };
+
+  const toggleVideo = async (videoId: string) => {
+    const video = videoRefs.current[videoId];
+    if (!video) return;
+
+    if (!video.paused) {
+      video.pause();
+      return;
+    }
+
+    if (playingVideoId && playingVideoId !== videoId) {
+      videoRefs.current[playingVideoId]?.pause();
+    }
+
+    try {
+      await video.play();
+      setPlayingVideoId(videoId);
+    } catch {
+      toast({
+        title: "Video could not play",
+        description: "Use the video controls to try again.",
+        variant: "destructive",
+      });
+    }
   };
 
   const mainProjects = [
@@ -569,17 +596,39 @@ export default function Home() {
               <Card key={video.id} className="overflow-hidden motion-lift border-red-100/60 flex flex-col" data-testid={`card-video-${video.id}`}>
                 <div className="relative bg-gradient-to-br from-red-950 to-red-700 aspect-video flex items-center justify-center group">
                   <video
+                    ref={(element) => {
+                      videoRefs.current[video.id] = element;
+                    }}
                     src={video.src}
                     controls
+                    playsInline
                     preload="metadata"
                     className="w-full h-full object-cover"
                     data-testid={`video-${video.id}`}
+                    onPlay={() => setPlayingVideoId(video.id)}
+                    onPause={() => {
+                      if (playingVideoId === video.id) setPlayingVideoId(null);
+                    }}
+                    onEnded={() => {
+                      if (playingVideoId === video.id) setPlayingVideoId(null);
+                    }}
                     onError={(e) => {
                       (e.currentTarget as HTMLVideoElement).style.display = "none";
                       const placeholder = e.currentTarget.nextElementSibling as HTMLElement;
                       if (placeholder) placeholder.style.display = "flex";
                     }}
                   />
+                  <button
+                    type="button"
+                    onClick={() => toggleVideo(video.id)}
+                    className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/40 bg-black/55 px-5 py-3 text-xs font-mono tracking-widest text-white backdrop-blur-sm transition-all duration-300 hover:bg-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
+                      playingVideoId === video.id ? "opacity-0 group-hover:opacity-100" : "opacity-100"
+                    }`}
+                    aria-label={`${playingVideoId === video.id ? "Pause" : "Play"} ${video.title}`}
+                    data-testid={`button-play-video-${video.id}`}
+                  >
+                    {playingVideoId === video.id ? "PAUSE" : "PLAY"}
+                  </button>
                   {/* Placeholder shown when video file isn't uploaded yet */}
                   <div
                     className="absolute inset-0 flex-col items-center justify-center gap-3 text-white/70 hidden"
