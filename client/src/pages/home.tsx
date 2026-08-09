@@ -25,6 +25,10 @@ import moyinedFlyerVideo from "@assets/MoyinED_Flyer_Commercial_1786242639961.mp
 import moyinedAiTwoVideo from "@assets/MoyinED_AI_Commercial_2_1786242639966.mp4";
 import socialHubVideo from "@assets/Social_Media_Hub_Video_1786242639967.mp4";
 import moyinedVideo from "@assets/MoyinED_1786242639968.mp4";
+import videoEditProjectVideo from "@assets/Video_Edit_Project_1786243749922.mp4";
+import everbitePresentationVideo from "@assets/Everbite_App_Presentation_1786243750110.mp4";
+import everbiteAiVideo from "@assets/Everbite_AI_Video_1786243750119.mp4";
+import videoEditAdvertisementVideo from "@assets/Video_Edit_Advertisement_1786243750120.mp4";
 
 export default function Home() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -154,7 +158,7 @@ export default function Home() {
       id: "everbite-presentation",
       title: "Everbite App Presentation",
       description: "A video presentation for the Everbite app, showcasing its mission to fight food deserts and connect communities with affordable food resources.",
-      src: "/videos/everbite-presentation.mp4",
+      src: everbitePresentationVideo,
       tags: ["Video Edit", "Presentation", "Storytelling"],
       type: "edit",
     },
@@ -194,9 +198,25 @@ export default function Home() {
       id: "video-edit-ad",
       title: "Video Edit Advertisement",
       description: "A fully edited advertisement demonstrating my post-production skills including cuts, transitions, color grading, and pacing.",
-      src: "/videos/video-edit-ad.mp4",
+      src: videoEditAdvertisementVideo,
       tags: ["Video Editing", "Advertisement", "Post-Production"],
       type: "edit",
+    },
+    {
+      id: "video-edit-project",
+      title: "Video Edit Project",
+      description: "A long-form video editing project showcasing pacing, transitions, sound design, and polished post-production.",
+      src: videoEditProjectVideo,
+      tags: ["Video Editing", "Post-Production", "Project"],
+      type: "edit",
+    },
+    {
+      id: "everbite-ai-video",
+      title: "Everbite AI Video",
+      description: "A visual story for Everbite that brings the app's community impact and mission to life through AI-assisted video production.",
+      src: everbiteAiVideo,
+      tags: ["AI Video", "Everbite", "Storytelling"],
+      type: "ai",
     },
   ];
 
