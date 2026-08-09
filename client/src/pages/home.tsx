@@ -225,9 +225,9 @@ export default function Home() {
           className="absolute inset-0 z-0"
           style={{
             backgroundImage: `
-              radial-gradient(circle at 16% 20%, rgba(255, 92, 92, 0.48), transparent 27%),
-              radial-gradient(circle at 86% 72%, rgba(255, 255, 255, 0.14), transparent 25%),
-              linear-gradient(135deg, #8f152b 0%, #4b0a19 48%, #18070b 100%)
+              radial-gradient(circle at 16% 20%, rgba(255, 0, 0, 0.54), transparent 27%),
+              radial-gradient(circle at 86% 72%, rgba(255, 255, 255, 0.12), transparent 25%),
+              linear-gradient(135deg, #ff1717 0%, #110606 45%, #000000 100%)
             `,
             backgroundSize: "cover",
             backgroundPosition: "center",
