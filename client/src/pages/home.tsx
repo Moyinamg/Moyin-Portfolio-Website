@@ -20,6 +20,11 @@ import personalityQuizImage from "@assets/image_1782446348662.png";
 import smHubImage from "@assets/image_1762024913949.png";
 import adasJourneyImage from "@assets/image_1762024800682.png";
 import moyinEDImage from "@assets/image_1762024547339.png";
+import animationVideo from "@assets/1st_Ever_Video_Animation_1786242639722.mp4";
+import moyinedFlyerVideo from "@assets/MoyinED_Flyer_Commercial_1786242639961.mp4";
+import moyinedAiTwoVideo from "@assets/MoyinED_AI_Commercial_2_1786242639966.mp4";
+import socialHubVideo from "@assets/Social_Media_Hub_Video_1786242639967.mp4";
+import moyinedVideo from "@assets/MoyinED_1786242639968.mp4";
 
 export default function Home() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -114,7 +119,7 @@ export default function Home() {
       id: "animation",
       title: "1st Ever Video Animation",
       description: "My very first AI-generated video animation. This marks the start of my journey into AI-powered creative content and visual storytelling.",
-      src: "/videos/animation.mp4",
+      src: animationVideo,
       tags: ["AI Video", "Animation", "First Project"],
       type: "ai",
     },
@@ -130,7 +135,7 @@ export default function Home() {
       id: "moyined-ai-1",
       title: "MoyinED AI Commercial",
       description: "An AI-generated commercial for the MoyinED educational platform, blending creative storytelling with cutting-edge AI video tools.",
-      src: "/videos/moyined-ai-1.mp4",
+      src: moyinedVideo,
       tags: ["AI Video", "Commercial", "MoyinED"],
       type: "ai",
     },
@@ -138,7 +143,7 @@ export default function Home() {
       id: "moyined-ai-2",
       title: "MoyinED AI Commercial 2",
       description: "A second AI-generated commercial for MoyinED, exploring different styles and pushing the creative limits of AI video production.",
-      src: "/videos/moyined-ai-2.mp4",
+      src: moyinedAiTwoVideo,
       tags: ["AI Video", "Commercial", "MoyinED"],
       type: "ai",
     },
@@ -146,7 +151,7 @@ export default function Home() {
       id: "moyined-flyer",
       title: "MoyinED Flyer Commercial",
       description: "A dynamic flyer-style commercial for MoyinED, combining motion graphics and AI visuals to bring the brand to life on screen.",
-      src: "/videos/moyined-flyer.mp4",
+      src: moyinedFlyerVideo,
       tags: ["AI Video", "Motion Graphics", "MoyinED"],
       type: "ai",
     },
@@ -154,7 +159,7 @@ export default function Home() {
       id: "social-hub",
       title: "Social Media Hub Video",
       description: "A video showcasing the Social Media Hub project and its vision of consolidating all your favorite social platforms into one seamless experience.",
-      src: "/videos/social-hub.mp4",
+      src: socialHubVideo,
       tags: ["Video Edit", "Social Media Hub"],
       type: "edit",
     },
