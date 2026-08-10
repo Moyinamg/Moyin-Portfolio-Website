@@ -128,8 +128,8 @@ Images used in the portfolio:
 - Clean, modern design with professional aesthetic
 - Single-page layout with smooth scrolling navigation
 - Expressive aqua, yellow, tangerine, cream, navy, and watermelon visual system
-- Use plainspoken, human, build-focused section labels instead of generic portfolio language
-- Prefer playful alternatives such as “Currently accepting plot twists” over “Open to Opportunities”
+- Use plainspoken, human, build-focused language instead of generic portfolio labels
+- Communicate availability with playful but serious wording such as “Open to a good next move”
 - Responsive design that works on all devices
 - Focus on visual quality and user experience
 - Content reflects a high school student's journey in technology

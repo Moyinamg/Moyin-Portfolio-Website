@@ -286,8 +286,8 @@ export default function Home() {
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#ff5d73] opacity-75" />
                 <span className="relative inline-flex h-3 w-3 rounded-full bg-[#ff5d73]" />
               </span>
-              <span className="text-sm font-bold tracking-wide text-[#151a2d]">Currently accepting plot twists</span>
-              <span className="font-mono text-xs tracking-widest text-[#ff5d73]">YES, PLEASE</span>
+              <span className="text-sm font-bold tracking-wide text-[#151a2d]">Open to a good next move</span>
+              <span className="font-mono text-xs tracking-widest text-[#ff5d73]">LET'S TALK</span>
             </div>
 
             <h1 className="portfolio-display mt-10 max-w-5xl font-display font-bold text-[#151a2d]" data-testid="text-hero-title">
@@ -347,14 +347,13 @@ export default function Home() {
       </section>
 
       {/* ABOUT */}
-      <section id="about" className="relative overflow-hidden bg-[#fff9e8] py-20 md:py-28 lg:py-36 portfolio-grid" data-testid="section-about">
+      <section id="about" className="relative overflow-hidden bg-[#fff9e8] py-20 md:py-28 lg:py-36" data-testid="section-about">
         <div className="absolute right-0 top-0 h-80 w-80 rounded-full bg-[#ffd84d]/40 blur-3xl pointer-events-none" />
         <div className="absolute bottom-0 left-0 h-80 w-80 rounded-full bg-[#20e6d6]/25 blur-3xl pointer-events-none" />
         <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
 
           <div className="mb-10 flex items-end justify-between gap-4">
             <div>
-              <span className="portfolio-section-label text-[#ff5d73]">02 / The human behind the work</span>
               <h2 className="mt-5 font-display text-5xl font-bold tracking-tight text-[#151a2d] sm:text-7xl" data-testid="text-about-title">About Me</h2>
             </div>
             <span className="hidden rotate-3 border-2 border-[#151a2d] bg-[#ffd84d] px-3 py-2 font-mono text-xs font-bold uppercase sm:block">Keep scrolling →</span>
@@ -457,7 +456,6 @@ export default function Home() {
         <div className="absolute right-10 top-10 h-96 w-96 rounded-full bg-[#20e6d6]/15 blur-3xl pointer-events-none" />
         <div className="absolute bottom-10 left-10 h-96 w-96 rounded-full bg-[#ff5d73]/15 blur-3xl pointer-events-none" />
         <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <span className="portfolio-section-label text-[#20e6d6]">03 / Things I built</span>
           <h2 className="mt-5 max-w-3xl font-display text-5xl font-bold tracking-tight text-[#fff9e8] sm:text-7xl" data-testid="text-projects-title">
             Featured Projects
           </h2>
@@ -587,7 +585,6 @@ export default function Home() {
         <div className="absolute -left-20 top-20 h-80 w-80 rounded-full border-[18px] border-[#151a2d]/10" />
         <div className="absolute -bottom-24 right-0 h-80 w-80 rounded-full border-[28px] border-[#ffd84d]/50" />
         <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <span className="portfolio-section-label text-[#151a2d]">04 / Things I made move</span>
           <h2 className="mt-5 font-display text-5xl font-bold tracking-tight text-[#151a2d] sm:text-7xl" data-testid="text-creative-title">
             Creative Work
           </h2>
@@ -692,7 +689,6 @@ export default function Home() {
         <div className="absolute -top-10 right-0 w-72 h-72 bg-red-400/10 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute -bottom-10 left-0 w-72 h-72 bg-red-900/10 rounded-full blur-3xl pointer-events-none" />
         <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <span className="portfolio-section-label text-[#ff5d73]">05 / What I build with</span>
           <h2 className="mt-5 font-display text-5xl font-bold tracking-tight text-[#151a2d] sm:text-7xl" data-testid="text-skills-title">
             Skills & Technologies
           </h2>
@@ -741,7 +737,6 @@ export default function Home() {
         <div className="absolute left-10 top-10 h-64 w-64 rounded-full bg-[#ffd84d]/50 blur-3xl pointer-events-none" />
         <div className="absolute bottom-10 right-10 h-64 w-64 rounded-full bg-[#ff5d73]/30 blur-3xl pointer-events-none" />
         <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <span className="portfolio-section-label text-[#151a2d]">06 / Let's build something</span>
           <h2 className="mt-5 text-center font-display text-5xl font-bold tracking-tight text-[#151a2d] sm:text-7xl" data-testid="text-contact-title">
             Get In Touch
           </h2>
@@ -824,7 +819,7 @@ export default function Home() {
                 </div>
               </div>
                <Card className="mx-auto max-w-lg border-2 border-[#151a2d] bg-[#ffd84d] p-6 shadow-[6px_6px_0_#151a2d]">
-                 <h4 className="mb-2 font-semibold text-[#151a2d]">Accepting interesting plot twists</h4>
+                 <h4 className="mb-2 font-semibold text-[#151a2d]">Open to a good next move</h4>
                  <p className="text-sm text-[#151a2d]/70">
                   I'm actively seeking internships, mentorship opportunities, and collaborative projects.
                   Let's build something amazing together!
