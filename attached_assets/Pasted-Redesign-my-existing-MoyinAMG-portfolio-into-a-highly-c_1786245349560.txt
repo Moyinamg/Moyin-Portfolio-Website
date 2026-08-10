@@ -1,0 +1,315 @@
+Redesign my existing MoyinAMG portfolio into a highly creative, interactive, playful, and memorable portfolio experience while preserving EVERYTHING that currently exists on the website.
+
+CRITICAL CONTENT RULE: Do not delete, remove, shorten, summarize, replace, hide, or omit any existing content. Every current section, paragraph, project, image, video, statistic, skill, technology, button, link, contact element, navigation item, project description, achievement, and piece of information must remain somewhere in the redesigned site. You may reorganize the presentation and improve the layout, but the actual portfolio content must stay intact.
+
+Before making changes, inspect the entire existing portfolio from top to bottom and create an internal checklist of everything currently present. After redesigning, verify that every item from the original portfolio still exists.
+
+I do NOT want the website filled with emojis, generic icons, floating code symbols, excessive stickers, or decorative objects that make it look AI-generated. Avoid the common AI website aesthetic.
+
+The personality should come primarily from:
+
+unusual layouts
+expressive typography
+creative motion
+scroll choreography
+cursor interactions
+shape transformations
+depth and layering
+animated borders
+interesting transitions
+playful button behavior
+unexpected but polished interactions
+custom visual components
+
+Use icons only when they genuinely improve usability. Do not decorate every section with icons or emojis. Keep emojis that already exist in my original written content if they are part of my personality, but do not randomly add new emojis throughout the design.
+
+The overall feeling should be similar to the level of personality and interaction found in products such as Duolingo, where objects feel responsive and alive, but do not copy Duolingo's visual identity, mascot, illustrations, colors, or UI.
+
+I want the website to feel like a creative digital experience rather than a normal portfolio template.
+
+Avoid the typical developer portfolio structure where every section is simply:
+centered heading → subtitle → rectangular cards → next section.
+
+Break that pattern.
+
+Use asymmetrical compositions, layered sections, horizontal movement where appropriate, oversized typography, interactive panels, creative section transitions, overlapping elements, changing layouts, and visual rhythm.
+
+The design should still be easy to navigate and professional enough to send to recruiters, internship programs, hackathons, scholarship committees, collaborators, and other professional opportunities.
+
+COLOR DIRECTION
+
+Remove the current red-heavy visual identity.
+
+I want something feminine and energetic, but I specifically do NOT want the typical pink-and-purple combination.
+
+Build the palette around:
+
+Electric aqua: #20E6D6
+Sunny yellow: #FFD84D
+Tangerine: #FF8A3D
+Warm cream: #FFF9E8
+Deep ink navy: #151A2D
+Watermelon accent: #FF5D73
+
+Do not use all colors equally everywhere. Create a sophisticated system where cream and deep navy ground the design and brighter colors appear strategically.
+
+Different sections can emphasize different accent colors while still feeling like the same website.
+
+Avoid excessive gradients. Flat colors, layered shapes, texture, borders, and motion are preferred when they look better.
+
+HERO SECTION
+
+Completely reinvent the current hero while preserving:
+
+MoyinAMG branding
+Open to Opportunities
+AVAILABLE status
+the main MoyinAMG title
+my developer/builder/problem-solver statement
+View My Work
+Get In Touch
+navigation
+
+Do not remove any of these.
+
+Make “MoyinAMG” itself part of the interaction. The typography can animate on entrance using individual letters, subtle squash-and-stretch motion, shifting weight, controlled distortion, or responsive cursor movement.
+
+Avoid random floating tech icons.
+
+Instead, use abstract custom shapes, typography fragments, lines, animated blobs, panels, geometry, or visual elements created specifically for the MoyinAMG identity.
+
+Make the hero feel alive even when the user is not actively scrolling, but keep idle animations subtle.
+
+ABOUT SECTION
+
+Keep every piece of my existing About Me content, including my photo, introduction, Nigeria story, quote, personality, humor, final notice, statistics, and all existing text.
+
+Do not rewrite or shorten my story.
+
+Redesign the section so reading it feels like progressing through a story rather than looking at one long conventional About section.
+
+Keep the existing:
+
+“Wait... Wait... Wait... Hold up!”
+
+concept because it reflects my personality.
+
+Turn the section into a visually interesting scroll experience using typography, panels, movement, framing, and progressively revealed content.
+
+My photo should remain clearly visible and important.
+
+The statistics:
+
+10+ Projects Built
+6+ Years Coding
+8 Technologies Learned
+
+must remain.
+
+They can be visually redesigned, animated when they enter the viewport, or presented as milestones, but do not alter the factual wording unless the original wording is displayed somewhere too.
+
+FEATURED PROJECTS
+
+Preserve ALL current featured projects, screenshots, descriptions, technologies, awards, links, buttons, and information.
+
+This includes Everbite, Girls-In-Tech Empowerment, Personality Quiz, and every project currently displayed.
+
+Do not remove projects because they appear less important.
+
+Make the project experience less like a basic card grid.
+
+Experiment with layouts such as:
+
+project spotlights
+alternating large/small compositions
+horizontal project showcases
+expanding project panels
+scroll-controlled reveals
+interactive case-study previews
+project screenshots that respond to cursor movement
+
+Everbite should still receive its featured emphasis and its Amazon Hackathon Best Community Impact achievement must remain clearly visible.
+
+OTHER PROJECTS
+
+Preserve every project currently under Other Projects, including Social Media Hub App, Ada's Journey, MoyinED, and anything else already present.
+
+The heading “Other Projects” may stay or be creatively styled, but do not make these projects feel unimportant or remove any information.
+
+CREATIVE WORK
+
+Preserve the entire Creative Work section.
+
+Every current video must remain available and playable.
+
+Every title, description, category, and supporting information currently attached to those videos must remain.
+
+Do not replace my videos with placeholder graphics.
+
+Improve how the gallery behaves and looks.
+
+Explore creative layouts such as variable card sizes, cinematic hover states, horizontal browsing, layered video frames, animated masks, or scroll-driven reveals.
+
+Keep the section clearly related to my AI video creation, editing, and visual storytelling work.
+
+SKILLS & TECHNOLOGIES
+
+Preserve every current skill and technology:
+
+HTML
+CSS
+JavaScript
+React
+TypeScript
+Python
+Swift
+Scratch
+
+Preserve my current skill categories including:
+
+Web Development
+App Design
+Robotics
+Tech Education
+
+Do not remove them or replace them with a smaller selection.
+
+Redesign the section so it does not look like a simple numbered grid.
+
+Create something more interactive and visually distinctive using typography, movement, connections between skills, hover states, animated grouping, or a creative layout.
+
+Avoid turning the skills section into a cloud of technology logos.
+
+CONTACT SECTION
+
+Keep the complete contact section.
+
+Preserve:
+
+Get In Touch heading
+current introductory text
+Name field
+Email field
+Message field
+Send Message
+GitHub
+LinkedIn
+Email
+Open to Opportunities section
+footer navigation
+footer links
+every existing footer item
+
+Do not simplify this section by removing the form.
+
+Redesign it visually so the end of the portfolio still feels exciting rather than becoming a plain form page.
+
+ANIMATION SYSTEM
+
+Create a coherent animation language across the whole site.
+
+I want much more than basic fade-ins.
+
+Use techniques such as:
+
+squash and stretch
+spring-based movement
+text reveals
+masked transitions
+interactive card tilt
+magnetic buttons
+animated underline behavior
+scroll-linked movement
+subtle parallax
+elastic hover effects
+responsive cursor states
+panels that shift or unfold
+elements that gently react when the cursor approaches
+creative section-to-section transitions
+
+Animations should feel playful and polished, not random.
+
+Avoid making every object bounce continuously.
+
+Motion should support hierarchy and personality.
+
+INTERACTIVITY
+
+Add small moments that make visitors want to explore.
+
+These should be subtle and original rather than relying on emojis or obvious gimmicks.
+
+Examples:
+
+text that changes slightly when hovered
+unexpected button reactions
+draggable visual elements
+cards with layered depth
+custom cursor states in specific areas
+subtle hidden interactions
+visual responses to scrolling direction
+project images that shift perspective
+typography that reacts to movement
+
+If Easter eggs are added, keep them sophisticated and minimal. Do not fill the website with hidden emojis or gaming badges.
+
+VISUAL STYLE
+
+I want the finished website to feel:
+
+playful
+feminine
+experimental
+youthful
+confident
+polished
+creative
+technically impressive
+slightly unexpected
+
+It should NOT feel:
+
+corporate
+childish
+cluttered
+overly cute
+emoji-heavy
+AI-generated
+template-based
+like a generic SaaS landing page
+like a standard developer portfolio
+
+TECHNICAL REQUIREMENTS
+
+Preserve the existing functionality of all buttons, links, videos, navigation, and the contact form.
+
+Maintain responsive behavior for desktop, tablet, and mobile.
+
+Make animations performant.
+
+Respect prefers-reduced-motion.
+
+Maintain good contrast and readability.
+
+Keep keyboard navigation and accessibility.
+
+Do not introduce animations that prevent visitors from quickly accessing information.
+
+Use the existing technology stack where possible. If the current React project supports it, Framer Motion may be used for advanced interaction and animation.
+
+FINAL VERIFICATION
+
+Before considering the redesign complete:
+
+Compare the redesigned site against the original site section by section.
+Verify that EVERY piece of original content remains.
+Verify that every project remains.
+Verify that every video remains.
+Verify that every skill remains.
+Verify that every contact link and form element remains.
+Verify that navigation still works.
+Verify mobile responsiveness.
+Check that the design does not rely excessively on emojis or icons.
+Make sure the result looks intentionally designed rather than AI-generated.
+
+Do not sacrifice content for aesthetics. I want the same complete portfolio transformed into a much more creative experience, not a smaller portfolio.

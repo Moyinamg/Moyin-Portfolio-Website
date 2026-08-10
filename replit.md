@@ -30,7 +30,7 @@ A modern, professional personal portfolio website for MoyinAMG, a high school st
 
 ### Design System
 - **Typography**: Inter (sans-serif), Space Grotesk (display headings)
-- **Color Scheme**: Purple primary (#263 70% 50%), neutral backgrounds
+- **Color Scheme**: Warm cream and deep ink navy foundations with electric aqua, sunny yellow, tangerine, and watermelon accents
 - **Components**: Following universal design guidelines with proper spacing, hover states, and accessibility
 - **Responsive**: Mobile-first approach with breakpoints at sm, md, lg, xl
 
@@ -127,7 +127,7 @@ Images used in the portfolio:
 ## User Preferences
 - Clean, modern design with professional aesthetic
 - Single-page layout with smooth scrolling navigation
-- Purple/violet color scheme for primary actions
+- Expressive aqua, yellow, tangerine, cream, navy, and watermelon visual system
 - Responsive design that works on all devices
 - Focus on visual quality and user experience
 - Content reflects a high school student's journey in technology

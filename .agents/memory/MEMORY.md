@@ -1,0 +1,1 @@
+- [Portfolio redesign constraints](portfolio-redesign.md) — preserve the complete portfolio inventory while allowing expressive visual reorganization.

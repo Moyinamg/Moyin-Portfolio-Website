@@ -230,29 +230,29 @@ export default function Home() {
   ];
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="portfolio-shell min-h-screen overflow-x-hidden">
 
       {/* NAV */}
-      <nav className="fixed top-0 left-0 right-0 z-50 backdrop-blur-md bg-background/80 border-b border-border">
+      <nav className="fixed top-0 left-0 right-0 z-50 bg-[#fff9e8]/90 backdrop-blur-md border-b-2 border-[#151a2d]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             <button
               onClick={() => scrollToSection("hero")}
-              className="text-xl font-display font-bold text-primary hover-elevate active-elevate-2 px-3 py-2 rounded-md"
+              className="text-xl font-display font-bold text-[#151a2d] hover:text-[#ff5d73] transition-colors px-3 py-2 rounded-md"
               data-testid="link-logo"
             >
               MoyinAMG
             </button>
             <div className="hidden md:flex items-center gap-1">
               {["about", "projects", "creative", "skills", "contact"].map(s => (
-                <Button key={s} variant="ghost" onClick={() => scrollToSection(s)} data-testid={`link-${s}`}>
+                  <Button key={s} variant="ghost" onClick={() => scrollToSection(s)} className="text-[#151a2d] hover:bg-[#20e6d6] hover:text-[#151a2d]" data-testid={`link-${s}`}>
                   {s.charAt(0).toUpperCase() + s.slice(1)}
                 </Button>
               ))}
             </div>
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden p-2 hover-elevate active-elevate-2 rounded-md"
+               className="md:hidden p-2 text-[#151a2d] hover:bg-[#20e6d6] rounded-md"
               data-testid="button-mobile-menu"
             >
               {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
@@ -260,10 +260,10 @@ export default function Home() {
           </div>
         </div>
         {mobileMenuOpen && (
-          <div className="md:hidden border-t border-border bg-background" data-testid="mobile-menu">
+           <div className="md:hidden border-t-2 border-[#151a2d] bg-[#fff9e8]" data-testid="mobile-menu">
             <div className="px-4 py-4 space-y-1">
               {["about", "projects", "creative", "skills", "contact"].map(s => (
-                <Button key={s} variant="ghost" className="w-full justify-start" onClick={() => scrollToSection(s)} data-testid={`mobile-link-${s}`}>
+                <Button key={s} variant="ghost" className="w-full justify-start text-[#151a2d] hover:bg-[#20e6d6]" onClick={() => scrollToSection(s)} data-testid={`mobile-link-${s}`}>
                   {s.charAt(0).toUpperCase() + s.slice(1)}
                 </Button>
               ))}
@@ -273,52 +273,37 @@ export default function Home() {
       </nav>
 
       {/* HERO */}
-      <section id="hero" className="relative min-h-screen flex items-center justify-center overflow-hidden" data-testid="section-hero">
-        <div
-          className="absolute inset-0 z-0"
-          style={{
-            backgroundImage: `
-              radial-gradient(circle at 16% 20%, rgba(255, 0, 0, 0.54), transparent 27%),
-              radial-gradient(circle at 86% 72%, rgba(255, 255, 255, 0.12), transparent 25%),
-              linear-gradient(135deg, #ff1717 0%, #110606 45%, #000000 100%)
-            `,
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-          }}
-        />
-        {/* decorative blobs */}
-        <div className="absolute top-1/4 left-10 w-64 h-64 bg-red-700/20 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-1/4 right-10 w-64 h-64 bg-red-950/20 rounded-full blur-3xl pointer-events-none" />
+      <section id="hero" className="relative min-h-screen flex items-center overflow-hidden portfolio-grid bg-[#20e6d6]" data-testid="section-hero">
+        <div className="absolute inset-0 bg-[#20e6d6]" />
+        <div className="absolute -right-20 top-20 h-72 w-72 rounded-full border-[24px] border-[#ff8a3d] bg-[#ffd84d] sm:h-96 sm:w-96" />
+        <div className="absolute -bottom-24 -left-24 h-72 w-72 rounded-full border-[18px] border-[#ff5d73] bg-[#fff9e8]" />
+        <div className="absolute right-[12%] bottom-[18%] hidden h-20 w-20 rotate-12 border-4 border-[#151a2d] bg-[#ff8a3d] lg:block" />
 
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          {/* Redesigned opportunity badge */}
-          <div className="inline-flex items-center gap-3 mb-8 px-5 py-3 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 shadow-xl shadow-red-950/30">
-            <div className="relative flex h-3 w-3">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-300 opacity-75" />
-              <span className="relative inline-flex rounded-full h-3 w-3 bg-red-500" />
+        <div className="relative z-10 mx-auto grid w-full max-w-7xl items-end gap-10 px-4 pb-28 pt-32 sm:px-6 lg:grid-cols-[1.15fr_.85fr] lg:px-8 lg:pb-24">
+          <div>
+            <div className="inline-flex items-center gap-3 border-2 border-[#151a2d] bg-[#fff9e8] px-4 py-3 shadow-[6px_6px_0_#151a2d]">
+              <span className="relative flex h-3 w-3">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#ff5d73] opacity-75" />
+                <span className="relative inline-flex h-3 w-3 rounded-full bg-[#ff5d73]" />
+              </span>
+              <span className="text-sm font-bold tracking-wide text-[#151a2d]">Open to Opportunities</span>
+              <span className="font-mono text-xs tracking-widest text-[#ff5d73]">AVAILABLE</span>
             </div>
-            <span className="text-white/95 text-sm font-semibold tracking-wide">Open to Opportunities</span>
-            <span className="text-red-200 text-xs font-mono">AVAILABLE</span>
-          </div>
 
-          <h1
-            className="text-4xl sm:text-6xl lg:text-8xl font-display font-bold text-white mb-5 tracking-tight"
-            data-testid="text-hero-title"
-          >
-            MoyinAMG
-          </h1>
-          <p
-            className="text-base sm:text-xl md:text-2xl text-white/85 mb-10 max-w-3xl mx-auto leading-relaxed"
-            data-testid="text-hero-subtitle"
-          >
-            Developer. Builder. Problem-solver. Turning creative ideas into
-            real digital experiences that make a difference.
-          </p>
-          <div className="flex flex-wrap gap-3 justify-center">
+            <h1 className="portfolio-display mt-10 max-w-5xl font-display font-bold text-[#151a2d]" data-testid="text-hero-title">
+              {"MoyinAMG".split("").map((letter, index) => (
+                <span key={`${letter}-${index}`} className="hero-letter">{letter}</span>
+              ))}
+            </h1>
+            <p className="mt-8 max-w-2xl text-lg leading-relaxed text-[#151a2d] sm:text-2xl" data-testid="text-hero-subtitle">
+              Developer. Builder. Problem-solver. Turning creative ideas into
+              real digital experiences that make a difference.
+            </p>
+            <div className="mt-10 flex flex-wrap gap-4">
             <Button
               size="lg"
               onClick={() => scrollToSection("projects")}
-              className="red-sheen border-0 text-white shadow-lg shadow-red-950/40"
+              className="red-sheen border-2 border-[#151a2d] text-[#fff9e8] hover:bg-[#ff5d73]"
               data-testid="button-view-work"
             >
               View My Work
@@ -327,41 +312,58 @@ export default function Home() {
               size="lg"
               variant="outline"
               onClick={() => scrollToSection("contact")}
-              className="backdrop-blur-md bg-white/10 border border-white/30 text-white"
+              className="border-2 border-[#151a2d] bg-[#fff9e8] text-[#151a2d] shadow-[5px_5px_0_#151a2d] hover:bg-[#ffd84d]"
               data-testid="button-get-in-touch"
             >
               Get In Touch
             </Button>
           </div>
+          </div>
+          <div className="relative hidden min-h-[24rem] lg:block">
+            <div className="absolute right-8 top-0 w-64 rotate-6 border-2 border-[#151a2d] bg-[#fff9e8] p-6 shadow-[10px_10px_0_#151a2d]">
+              <p className="font-mono text-xs font-bold uppercase tracking-[.2em] text-[#ff5d73]">Currently building</p>
+              <p className="mt-8 font-display text-4xl font-bold leading-none">Ideas with a pulse.</p>
+              <div className="mt-8 h-3 w-24 bg-[#20e6d6]" />
+            </div>
+            <div className="absolute bottom-0 left-10 w-60 -rotate-6 border-2 border-[#151a2d] bg-[#ffd84d] p-5 shadow-[8px_8px_0_#151a2d]">
+              <p className="font-mono text-xs font-bold uppercase tracking-[.2em]">01 / 05</p>
+              <p className="mt-10 text-sm font-semibold">Scroll for the work, stay for the story.</p>
+            </div>
+          </div>
+        </div>
+        <div className="absolute bottom-0 left-0 w-full overflow-hidden border-y-2 border-[#151a2d] bg-[#151a2d] py-3 text-[#fff9e8]">
+          <div className="portfolio-marquee flex gap-10 font-mono text-xs font-bold uppercase tracking-[.2em]">
+            <span>creative technologist</span><span>•</span><span>builder of useful things</span><span>•</span><span>girls belong in tech</span><span>•</span>
+            <span>creative technologist</span><span>•</span><span>builder of useful things</span><span>•</span><span>girls belong in tech</span><span>•</span>
+          </div>
         </div>
         <button
           onClick={() => scrollToSection("about")}
-          className="absolute bottom-10 left-1/2 -translate-x-1/2 text-white/70 hover:text-white animate-bounce"
+          className="absolute bottom-16 right-5 z-20 border-2 border-[#151a2d] bg-[#ff8a3d] px-3 py-2 font-mono text-xs font-bold text-[#151a2d] transition-transform hover:-translate-y-1 sm:right-10"
           data-testid="button-scroll-down"
         >
-          <ChevronDown size={32} />
+          <ChevronDown size={20} />
         </button>
       </section>
 
       {/* ABOUT */}
-      <section id="about" className="relative py-16 md:py-24 lg:py-32 bg-background overflow-hidden" data-testid="section-about">
-        <div className="absolute top-0 right-0 w-80 h-80 bg-red-300/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 left-0 w-80 h-80 bg-red-900/10 rounded-full blur-3xl pointer-events-none" />
+      <section id="about" className="relative overflow-hidden bg-[#fff9e8] py-20 md:py-28 lg:py-36 portfolio-grid" data-testid="section-about">
+        <div className="absolute right-0 top-0 h-80 w-80 rounded-full bg-[#ffd84d]/40 blur-3xl pointer-events-none" />
+        <div className="absolute bottom-0 left-0 h-80 w-80 rounded-full bg-[#20e6d6]/25 blur-3xl pointer-events-none" />
         <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
 
-          <h2
-            className="text-3xl sm:text-4xl md:text-5xl font-display font-semibold mb-8 text-center"
-            data-testid="text-about-title"
-          >
-            <span className="text-primary">
-              About Me
-            </span>
-          </h2>
+          <div className="mb-10 flex items-end justify-between gap-4">
+            <div>
+              <span className="portfolio-section-label text-[#ff5d73]">02 / The person behind the pixels</span>
+              <h2 className="mt-5 font-display text-5xl font-bold tracking-tight text-[#151a2d] sm:text-7xl" data-testid="text-about-title">About Me</h2>
+            </div>
+            <span className="hidden rotate-3 border-2 border-[#151a2d] bg-[#ffd84d] px-3 py-2 font-mono text-xs font-bold uppercase sm:block">Keep scrolling →</span>
+          </div>
 
           {/* Opening hook banner */}
-          <Card className="mb-10 p-6 sm:p-8 bg-gradient-to-r from-red-50 via-white to-red-50 border-red-200/60 text-center" data-testid="text-bio-intro">
-            <p className="text-xl sm:text-2xl font-bold text-foreground mb-2">Wait... Wait... Wait... Hold up! 👀</p>
-            <p className="text-base text-muted-foreground max-w-2xl mx-auto">
+          <Card className="portfolio-outline mb-10 rotate-[-1deg] bg-[#ff5d73] p-6 text-center sm:p-8" data-testid="text-bio-intro">
+            <p className="mb-2 text-xl font-bold text-[#151a2d] sm:text-2xl">Wait... Wait... Wait... Hold up! 👀</p>
+            <p className="mx-auto max-w-2xl text-base text-[#151a2d]">
               Don't scroll just yet. Give me about 60 seconds. If you don't think I'm someone worth remembering by the end of this, you have full permission to keep scrolling. Deal? 🤝
             </p>
           </Card>
@@ -371,26 +373,26 @@ export default function Home() {
 
             {/* Left: photo card */}
             <div className="md:col-span-2 flex flex-col items-center gap-4">
-              <div className="relative w-full max-w-xs mx-auto">
-                <div className="absolute -inset-3 bg-gradient-to-br from-red-400/25 to-red-900/20 rounded-2xl blur-xl" />
+              <div className="relative mx-auto w-full max-w-xs">
+                <div className="absolute -inset-3 rotate-3 bg-[#20e6d6] shadow-[8px_8px_0_#151a2d]" />
                 <img
                   src={profileImage}
                   alt="MoyinAMG"
-                  className="relative w-full rounded-xl shadow-xl object-cover"
+                   className="relative w-full rotate-[-3deg] border-2 border-[#151a2d] bg-[#fff9e8] p-2 object-cover"
                   data-testid="img-profile"
                 />
               </div>
               <div className="text-center space-y-2">
-                <p className="font-display font-bold text-lg text-foreground">Moyinoluwa Ajibade</p>
-                <p className="text-sm text-muted-foreground">Also known as</p>
-                <Badge className="bg-primary text-primary-foreground border-0 px-4 py-1 text-sm">
+                 <p className="font-display text-lg font-bold text-[#151a2d]">Moyinoluwa Ajibade</p>
+                 <p className="text-sm text-[#151a2d]/70">Also known as</p>
+                 <Badge className="bg-[#151a2d] px-4 py-1 text-sm text-[#fff9e8]">
                   MoyinAMG
                 </Badge>
               </div>
             </div>
 
             {/* Right: bio text */}
-            <div className="md:col-span-3 space-y-4" data-testid="text-bio-detail">
+             <div className="md:col-span-3 space-y-4 border-l-4 border-[#ff8a3d] pl-6" data-testid="text-bio-detail">
               <p className="text-base text-foreground leading-relaxed">
                 <strong>Hi, I'm Moyinoluwa Ajibade, also known as MoyinAMG.</strong> And no... the <strong>AMG</strong> doesn't stand for <strong>Mercedes-AMG</strong>. I get that one a lot. 😄
               </p>
@@ -415,7 +417,7 @@ export default function Home() {
           </div>
 
           {/* Vision + closing */}
-          <Card className="mb-10 p-6 sm:p-8 border-red-200/60 bg-gradient-to-br from-red-50/80 to-white/80">
+           <Card className="portfolio-outline mb-10 bg-[#ffd84d] p-6 sm:p-8">
             <p className="text-base sm:text-lg font-semibold text-foreground leading-relaxed mb-4" data-testid="text-bio-vision">
               One day, someone will ask who inspired the next generation of innovators. I plan to make sure my name belongs in that conversation.
             </p>
@@ -436,8 +438,8 @@ export default function Home() {
                 className="p-8 text-center hover-elevate relative overflow-hidden"
                 data-testid={`card-stat-${index}`}
               >
-                <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-red-800 via-red-500 to-red-300" />
-                <div className="text-4xl font-display font-bold text-primary mb-2" data-testid={`text-stat-value-${index}`}>
+                 <div className={`absolute inset-x-0 top-0 h-2 ${index === 1 ? "bg-[#ff8a3d]" : index === 2 ? "bg-[#ff5d73]" : "bg-[#20e6d6]"}`} />
+                 <div className="mb-2 font-display text-4xl font-bold text-[#151a2d]" data-testid={`text-stat-value-${index}`}>
                   {stat.value}
                 </div>
                 <div className="text-sm text-muted-foreground" data-testid={`text-stat-label-${index}`}>
@@ -451,24 +453,20 @@ export default function Home() {
       </section>
 
       {/* FEATURED PROJECTS */}
-      <section id="projects" className="relative py-16 md:py-24 lg:py-32 overflow-hidden" style={{background: "linear-gradient(135deg, rgba(255,248,248,1) 0%, rgba(255,255,255,1) 50%, rgba(255,244,244,1) 100%)"}} data-testid="section-projects">
-        <div className="absolute top-10 right-10 w-96 h-96 bg-red-300/15 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-10 left-10 w-96 h-96 bg-red-900/10 rounded-full blur-3xl pointer-events-none" />
+      <section id="projects" className="relative overflow-hidden bg-[#151a2d] py-20 text-[#fff9e8] md:py-28 lg:py-36" data-testid="section-projects">
+        <div className="absolute right-10 top-10 h-96 w-96 rounded-full bg-[#20e6d6]/15 blur-3xl pointer-events-none" />
+        <div className="absolute bottom-10 left-10 h-96 w-96 rounded-full bg-[#ff5d73]/15 blur-3xl pointer-events-none" />
         <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2
-            className="text-3xl sm:text-4xl md:text-5xl font-display font-semibold mb-3 text-center"
-            data-testid="text-projects-title"
-          >
-            <span className="text-primary">
-              Featured Projects
-            </span>
+          <span className="portfolio-section-label text-[#20e6d6]">03 / Things I made real</span>
+          <h2 className="mt-5 max-w-3xl font-display text-5xl font-bold tracking-tight text-[#fff9e8] sm:text-7xl" data-testid="text-projects-title">
+            Featured Projects
           </h2>
-          <p className="text-base sm:text-lg text-muted-foreground mb-10 md:mb-14 text-center max-w-2xl mx-auto" data-testid="text-projects-subtitle">
+          <p className="mb-10 mt-5 max-w-2xl text-base text-[#fff9e8]/70 sm:text-lg md:mb-14" data-testid="text-projects-subtitle">
             My main work, built with purpose and shipped with pride
           </p>
 
           {/* Everbite hero card */}
-          <Card className="mb-8 overflow-hidden motion-lift border-red-200/60 shadow-lg shadow-red-100" data-testid="card-project-everbite">
+          <Card className="portfolio-outline mb-8 overflow-hidden motion-lift border-0 bg-[#ffd84d] text-[#151a2d] shadow-none" data-testid="card-project-everbite">
             <div className="grid md:grid-cols-2 gap-0">
               <div className="relative h-64 md:h-auto">
                 <img
@@ -479,25 +477,25 @@ export default function Home() {
                 />
               </div>
               <div className="p-6 sm:p-8 lg:p-10 flex flex-col justify-center">
-                <div className="flex items-center gap-2 mb-4">
-                  <Badge className="w-fit bg-amber-50 text-amber-700 border border-amber-300 flex items-center gap-1.5" data-testid="badge-award">
+                 <div className="mb-4 flex items-center gap-2">
+                   <Badge className="flex w-fit items-center gap-1.5 border-2 border-[#151a2d] bg-[#ff8a3d] text-[#151a2d]" data-testid="badge-award">
                     <span className="font-mono text-[10px] tracking-widest">AWARD</span>
                     {mainProjects[0].award}
                   </Badge>
                 </div>
-                <h3 className="text-2xl sm:text-3xl font-display font-semibold text-foreground mb-3" data-testid="text-project-title-everbite">
+                 <h3 className="mb-3 font-display text-2xl font-semibold text-[#151a2d] sm:text-3xl" data-testid="text-project-title-everbite">
                   {mainProjects[0].title}
                 </h3>
-                <p className="text-sm sm:text-base text-muted-foreground mb-5 leading-relaxed" data-testid="text-project-description-everbite">
+                 <p className="mb-5 text-sm leading-relaxed text-[#151a2d]/75 sm:text-base" data-testid="text-project-description-everbite">
                   {mainProjects[0].description}
                 </p>
                 <div className="flex flex-wrap gap-2 mb-6">
                   {mainProjects[0].tags.map((tag, i) => (
-                    <Badge key={i} variant="secondary" data-testid={`badge-tech-everbite-${i}`}>{tag}</Badge>
+                   <Badge key={i} className="border border-[#151a2d]/20 bg-[#fff9e8]/60 text-[#151a2d]" data-testid={`badge-tech-everbite-${i}`}>{tag}</Badge>
                   ))}
                 </div>
                 <a href={mainProjects[0].link!} target="_blank" rel="noopener noreferrer" className="w-fit">
-                  <Button className="red-sheen border-0 text-white" data-testid="button-view-project-everbite">
+                   <Button className="border-2 border-[#151a2d] bg-[#151a2d] text-[#fff9e8] shadow-[5px_5px_0_#ff5d73] hover:bg-[#ff5d73] hover:text-[#151a2d]" data-testid="button-view-project-everbite">
                     View Project <span className="ml-2 text-xs">↗</span>
                   </Button>
                 </a>
@@ -508,7 +506,7 @@ export default function Home() {
           {/* Girls-In-Tech + Personality Quiz */}
           <div className="grid sm:grid-cols-2 gap-6 mb-16">
             {mainProjects.slice(1).map((project) => (
-              <Card key={project.id} className="overflow-hidden motion-lift flex flex-col border-red-200/40 shadow-md shadow-red-50" data-testid={`card-project-${project.id}`}>
+               <Card key={project.id} className="overflow-hidden motion-lift flex flex-col border-2 border-[#fff9e8]/30 bg-[#fff9e8] text-[#151a2d]" data-testid={`card-project-${project.id}`}>
                 <div className="relative h-48 bg-muted/10">
                   <img
                     src={project.image!}
@@ -518,20 +516,20 @@ export default function Home() {
                   />
                 </div>
                 <div className="p-6 flex flex-col flex-1">
-                  <h3 className="text-xl font-display font-semibold text-foreground mb-2" data-testid={`text-project-title-${project.id}`}>
+                   <h3 className="mb-2 font-display text-xl font-semibold text-[#151a2d]" data-testid={`text-project-title-${project.id}`}>
                     {project.title}
                   </h3>
-                  <p className="text-sm text-muted-foreground mb-4 leading-relaxed flex-1" data-testid={`text-project-description-${project.id}`}>
+                   <p className="mb-4 flex-1 text-sm leading-relaxed text-[#151a2d]/70" data-testid={`text-project-description-${project.id}`}>
                     {project.description}
                   </p>
                   <div className="flex flex-wrap gap-2 mb-5">
                     {project.tags.map((tag, i) => (
-                      <Badge key={i} variant="secondary" data-testid={`badge-tech-${project.id}-${i}`}>{tag}</Badge>
+                     <Badge key={i} className="bg-[#20e6d6] text-[#151a2d]" data-testid={`badge-tech-${project.id}-${i}`}>{tag}</Badge>
                     ))}
                   </div>
                   {project.link ? (
                     <a href={project.link} target="_blank" rel="noopener noreferrer" className="w-fit">
-                      <Button variant="outline" size="sm" className="border-red-300 text-red-800 hover:bg-red-50" data-testid={`button-view-project-${project.id}`}>
+                       <Button variant="outline" size="sm" className="border-2 border-[#151a2d] text-[#151a2d] hover:bg-[#ffd84d]" data-testid={`button-view-project-${project.id}`}>
                         View Project <span className="ml-2 text-xs">↗</span>
                       </Button>
                     </a>
@@ -547,15 +545,15 @@ export default function Home() {
 
           {/* Other Projects */}
           <div>
-            <h3 className="text-2xl sm:text-3xl font-display font-semibold text-foreground mb-2 text-center">
+             <h3 className="mb-2 text-center font-display text-2xl font-semibold text-[#fff9e8] sm:text-3xl">
               Other Projects
             </h3>
-            <p className="text-sm sm:text-base text-muted-foreground text-center mb-8">
+             <p className="mb-8 text-center text-sm text-[#fff9e8]/65 sm:text-base">
               More things I've built along the way
             </p>
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {otherProjects.map((project) => (
-                <Card key={project.id} className="overflow-hidden hover-elevate" data-testid={`card-project-${project.id}`}>
+                 <Card key={project.id} className="overflow-hidden border-2 border-[#fff9e8]/20 bg-[#fff9e8]/10 text-[#fff9e8] hover-elevate" data-testid={`card-project-${project.id}`}>
                   <div className="relative h-40 bg-muted/20">
                     <img
                       src={project.image}
@@ -565,15 +563,15 @@ export default function Home() {
                     />
                   </div>
                   <div className="p-5">
-                    <h4 className="text-base font-display font-semibold text-foreground mb-2" data-testid={`text-project-title-${project.id}`}>
+                     <h4 className="mb-2 font-display text-base font-semibold text-[#fff9e8]" data-testid={`text-project-title-${project.id}`}>
                       {project.title}
                     </h4>
-                    <p className="text-xs text-muted-foreground mb-3 leading-relaxed line-clamp-3" data-testid={`text-project-description-${project.id}`}>
+                     <p className="mb-3 line-clamp-3 text-xs leading-relaxed text-[#fff9e8]/70" data-testid={`text-project-description-${project.id}`}>
                       {project.description}
                     </p>
                     <div className="flex flex-wrap gap-1.5">
                       {project.tags.map((tag, i) => (
-                        <Badge key={i} variant="secondary" className="text-xs" data-testid={`badge-tech-${project.id}-${i}`}>{tag}</Badge>
+                         <Badge key={i} className="bg-[#ff5d73] text-xs text-[#151a2d]" data-testid={`badge-tech-${project.id}-${i}`}>{tag}</Badge>
                       ))}
                     </div>
                   </div>
@@ -585,28 +583,27 @@ export default function Home() {
       </section>
 
       {/* CREATIVE WORK */}
-      <section id="creative" className="relative py-16 md:py-24 lg:py-32 bg-background overflow-hidden" data-testid="section-creative">
-        <div className="absolute -top-10 left-0 w-72 h-72 bg-red-400/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-10 right-0 w-72 h-72 bg-red-900/10 rounded-full blur-3xl pointer-events-none" />
+      <section id="creative" className="relative overflow-hidden bg-[#ff8a3d] py-20 md:py-28 lg:py-36" data-testid="section-creative">
+        <div className="absolute -left-20 top-20 h-80 w-80 rounded-full border-[18px] border-[#151a2d]/10" />
+        <div className="absolute -bottom-24 right-0 h-80 w-80 rounded-full border-[28px] border-[#ffd84d]/50" />
         <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-display font-semibold mb-3 text-center" data-testid="text-creative-title">
-            <span className="text-primary">
-              Creative Work
-            </span>
+          <span className="portfolio-section-label text-[#151a2d]">04 / Motion, sound, story</span>
+          <h2 className="mt-5 font-display text-5xl font-bold tracking-tight text-[#151a2d] sm:text-7xl" data-testid="text-creative-title">
+            Creative Work
           </h2>
-          <p className="text-base sm:text-lg text-muted-foreground mb-10 md:mb-14 text-center max-w-2xl mx-auto" data-testid="text-creative-subtitle">
+          <p className="mb-10 mt-5 max-w-2xl text-base text-[#151a2d]/75 sm:text-lg md:mb-14" data-testid="text-creative-subtitle">
             Beyond code, I also create. AI-generated videos, video editing, and visual storytelling.
           </p>
 
           {/* Skill badges row */}
           <div className="flex flex-wrap gap-3 justify-center mb-10">
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-red-50 border border-red-200/60 text-sm font-medium text-red-800">
+             <div className="inline-flex items-center gap-2 border-2 border-[#151a2d] bg-[#fff9e8] px-4 py-2 text-sm font-medium text-[#151a2d] shadow-[4px_4px_0_#151a2d]">
               <span className="font-mono text-[10px] tracking-widest">01</span> AI Video Creation
             </div>
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-red-200/60 text-sm font-medium text-red-800">
+             <div className="inline-flex items-center gap-2 border-2 border-[#151a2d] bg-[#20e6d6] px-4 py-2 text-sm font-medium text-[#151a2d] shadow-[4px_4px_0_#151a2d]">
               <span className="font-mono text-[10px] tracking-widest">02</span> Video Editing
             </div>
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-red-50 border border-red-200/60 text-sm font-medium text-red-800">
+             <div className="inline-flex items-center gap-2 border-2 border-[#151a2d] bg-[#ffd84d] px-4 py-2 text-sm font-medium text-[#151a2d] shadow-[4px_4px_0_#151a2d]">
               <span className="font-mono text-[10px] tracking-widest">03</span> Visual Storytelling
             </div>
           </div>
@@ -614,8 +611,8 @@ export default function Home() {
           {/* Video cards grid */}
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {creativeVideos.map((video) => (
-              <Card key={video.id} className="overflow-hidden motion-lift border-red-100/60 flex flex-col" data-testid={`card-video-${video.id}`}>
-                <div className="relative bg-gradient-to-br from-red-950 to-red-700 aspect-video flex items-center justify-center group">
+              <Card key={video.id} className="overflow-hidden motion-lift flex flex-col border-2 border-[#151a2d] bg-[#fff9e8]" data-testid={`card-video-${video.id}`}>
+                <div className="group relative flex aspect-video items-center justify-center bg-[#151a2d]">
                   <video
                     ref={(element) => {
                       videoRefs.current[video.id] = element;
@@ -642,7 +639,7 @@ export default function Home() {
                   <button
                     type="button"
                     onClick={() => toggleVideo(video.id)}
-                    className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/40 bg-black/55 px-5 py-3 text-xs font-mono tracking-widest text-white backdrop-blur-sm transition-all duration-300 hover:bg-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
+                    className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 border-2 border-[#fff9e8] bg-[#ff5d73] px-5 py-3 text-xs font-mono font-bold tracking-widest text-[#151a2d] transition-all duration-300 hover:bg-[#20e6d6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
                       playingVideoId === video.id ? "opacity-0 group-hover:opacity-100" : "opacity-100"
                     }`}
                     aria-label={`${playingVideoId === video.id ? "Pause" : "Play"} ${video.title}`}
@@ -662,24 +659,24 @@ export default function Home() {
                     <p className="text-xs text-white/50 text-center px-4">Video coming soon</p>
                   </div>
                 </div>
-                <div className="p-5 flex flex-col flex-1">
+                 <div className="flex flex-1 flex-col p-5">
                   <div className="flex items-center gap-2 mb-2">
                     <span className="eyebrow">{video.type === "ai" ? "AI / VIDEO" : "EDIT / VIDEO"}</span>
-                    <h4 className="text-base font-display font-semibold text-foreground" data-testid={`text-video-title-${video.id}`}>
+                     <h4 className="font-display text-base font-semibold text-[#151a2d]" data-testid={`text-video-title-${video.id}`}>
                       {video.title}
                     </h4>
                   </div>
-                  <p className="text-sm text-muted-foreground mb-4 leading-relaxed flex-1" data-testid={`text-video-description-${video.id}`}>
+                   <p className="mb-4 flex-1 text-sm leading-relaxed text-[#151a2d]/70" data-testid={`text-video-description-${video.id}`}>
                     {video.description}
                   </p>
                   {video.note && (
-                    <p className="text-xs text-red-700/80 italic mb-4" data-testid={`text-video-note-${video.id}`}>
+                     <p className="mb-4 text-xs italic text-[#ff5d73]" data-testid={`text-video-note-${video.id}`}>
                       {video.note}
                     </p>
                   )}
                   <div className="flex flex-wrap gap-1.5">
                     {video.tags.map((tag, i) => (
-                      <Badge key={i} variant="secondary" className="text-xs" data-testid={`badge-video-${video.id}-${i}`}>{tag}</Badge>
+                       <Badge key={i} className="bg-[#20e6d6] text-xs text-[#151a2d]" data-testid={`badge-video-${video.id}-${i}`}>{tag}</Badge>
                     ))}
                   </div>
                 </div>
@@ -690,20 +687,16 @@ export default function Home() {
       </section>
 
       {/* SKILLS */}
-      <section id="skills" className="relative py-16 md:py-24 lg:py-32 bg-background overflow-hidden" data-testid="section-skills">
+      <section id="skills" className="relative overflow-hidden bg-[#fff9e8] py-20 portfolio-grid md:py-28 lg:py-36" data-testid="section-skills">
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-px red-rule" />
         <div className="absolute -top-10 right-0 w-72 h-72 bg-red-400/10 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute -bottom-10 left-0 w-72 h-72 bg-red-900/10 rounded-full blur-3xl pointer-events-none" />
         <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2
-            className="text-3xl sm:text-4xl md:text-5xl font-display font-semibold mb-4 sm:mb-6 text-center"
-            data-testid="text-skills-title"
-          >
-            <span className="text-primary">
-              Skills & Technologies
-            </span>
+          <span className="portfolio-section-label text-[#ff5d73]">05 / Tools in the toolbox</span>
+          <h2 className="mt-5 font-display text-5xl font-bold tracking-tight text-[#151a2d] sm:text-7xl" data-testid="text-skills-title">
+            Skills & Technologies
           </h2>
-          <p className="text-base sm:text-lg text-muted-foreground mb-10 md:mb-14 text-center max-w-2xl mx-auto" data-testid="text-skills-subtitle">
+          <p className="mb-10 mt-5 max-w-2xl text-base text-[#151a2d]/65 sm:text-lg md:mb-14" data-testid="text-skills-subtitle">
             Tools and technologies I work with to bring ideas to life
           </p>
 
@@ -712,13 +705,13 @@ export default function Home() {
               return (
                 <Card
                   key={index}
-                  className="p-5 sm:p-6 flex flex-col items-center justify-center gap-3 motion-lift border-red-100/60"
+                   className={`relative flex flex-col items-center justify-center gap-3 border-2 border-[#151a2d] p-5 motion-lift sm:p-6 ${index % 3 === 0 ? "bg-[#20e6d6]" : index % 3 === 1 ? "bg-[#ffd84d]" : "bg-[#fff9e8]"}`}
                   data-testid={`card-skill-${index}`}
                 >
-                  <span className="text-3xl sm:text-4xl font-display font-bold text-red-700/80" data-testid={`icon-skill-${index}`}>
+                   <span className="font-display text-3xl font-bold text-[#151a2d]/60 sm:text-4xl" data-testid={`icon-skill-${index}`}>
                     {String(index + 1).padStart(2, "0")}
                   </span>
-                  <span className="text-sm font-medium text-foreground text-center" data-testid={`text-skill-${index}`}>
+                   <span className="text-center text-sm font-bold text-[#151a2d]" data-testid={`text-skill-${index}`}>
                     {skill}
                   </span>
                 </Card>
@@ -733,11 +726,10 @@ export default function Home() {
               { title: "Robotics", sub: "Hardware Meets Software", id: "card-category-design" },
               { title: "Tech Education", sub: "Empowering Through Learning", id: "card-category-collaboration" },
             ].map(({ title, sub, id }, index) => (
-              <Card key={id} className="p-6 text-center motion-lift relative overflow-hidden border-red-100/60" data-testid={id}>
-                <div className="absolute inset-x-0 bottom-0 h-0.5 bg-gradient-to-r from-red-800 to-red-300 opacity-70" />
-                <div className="eyebrow mb-3">0{index + 1}</div>
-                <h4 className="font-semibold text-foreground mb-1">{title}</h4>
-                <p className="text-xs text-muted-foreground">{sub}</p>
+               <Card key={id} className={`relative overflow-hidden border-2 border-[#151a2d] p-6 text-center motion-lift ${index % 2 === 0 ? "bg-[#ff8a3d]" : "bg-[#ff5d73]"}`} data-testid={id}>
+                 <div className="eyebrow mb-3 text-[#151a2d]">0{index + 1}</div>
+                 <h4 className="mb-1 font-bold text-[#151a2d]">{title}</h4>
+                 <p className="text-xs text-[#151a2d]/75">{sub}</p>
               </Card>
             ))}
           </div>
@@ -745,24 +737,20 @@ export default function Home() {
       </section>
 
       {/* CONTACT */}
-      <section id="contact" className="relative py-16 md:py-24 lg:py-32 overflow-hidden" style={{background: "linear-gradient(135deg, rgba(255,249,249,1) 0%, rgba(255,255,255,1) 50%, rgba(255,246,246,1) 100%)"}} data-testid="section-contact">
-        <div className="absolute top-10 left-10 w-64 h-64 bg-red-300/15 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-10 right-10 w-64 h-64 bg-red-900/10 rounded-full blur-3xl pointer-events-none" />
+      <section id="contact" className="relative overflow-hidden bg-[#20e6d6] py-20 md:py-28 lg:py-36" data-testid="section-contact">
+        <div className="absolute left-10 top-10 h-64 w-64 rounded-full bg-[#ffd84d]/50 blur-3xl pointer-events-none" />
+        <div className="absolute bottom-10 right-10 h-64 w-64 rounded-full bg-[#ff5d73]/30 blur-3xl pointer-events-none" />
         <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2
-            className="text-3xl sm:text-4xl md:text-5xl font-display font-semibold mb-4 sm:mb-6 text-center"
-            data-testid="text-contact-title"
-          >
-            <span className="text-primary">
-              Get In Touch
-            </span>
+          <span className="portfolio-section-label text-[#151a2d]">06 / Let's make something</span>
+          <h2 className="mt-5 text-center font-display text-5xl font-bold tracking-tight text-[#151a2d] sm:text-7xl" data-testid="text-contact-title">
+            Get In Touch
           </h2>
-          <p className="text-base sm:text-lg text-muted-foreground mb-10 md:mb-14 text-center max-w-2xl mx-auto" data-testid="text-contact-subtitle">
+          <p className="mx-auto mb-10 mt-5 max-w-2xl text-center text-base text-[#151a2d]/70 sm:text-lg md:mb-14" data-testid="text-contact-subtitle">
             Have a project in mind or just want to chat? I'd love to hear from you!
           </p>
           <div className="max-w-2xl mx-auto">
-            <Card className="p-5 sm:p-8 border-red-200/50 shadow-lg shadow-red-100/50">
-              <h3 className="text-2xl font-display font-semibold text-foreground mb-6" data-testid="text-form-title">
+             <Card className="portfolio-outline bg-[#fff9e8] p-5 sm:p-8">
+               <h3 className="mb-6 font-display text-2xl font-semibold text-[#151a2d]" data-testid="text-form-title">
                 Send a Message
               </h3>
               <Form {...form}>
@@ -808,7 +796,7 @@ export default function Home() {
                   />
                   <Button
                     type="submit"
-                    className="w-full red-sheen border-0 text-white"
+                     className="w-full border-2 border-[#151a2d] bg-[#151a2d] text-[#fff9e8] shadow-[5px_5px_0_#ff5d73] hover:bg-[#ff5d73] hover:text-[#151a2d]"
                     disabled={contactMutation.isPending}
                     data-testid="button-submit"
                   >
@@ -824,20 +812,20 @@ export default function Home() {
                   Connect With Me
                 </h3>
                 <div className="flex flex-wrap gap-3 justify-center">
-                  <Button variant="outline" asChild className="border-red-300 hover:border-red-500" data-testid="button-github">
+                   <Button variant="outline" asChild className="border-2 border-[#151a2d] text-[#151a2d] hover:bg-[#ffd84d]" data-testid="button-github">
                     <a href="https://github.com" target="_blank" rel="noopener noreferrer">GitHub</a>
                   </Button>
-                  <Button variant="outline" asChild className="border-red-300 hover:border-red-500" data-testid="button-linkedin">
+                   <Button variant="outline" asChild className="border-2 border-[#151a2d] text-[#151a2d] hover:bg-[#ffd84d]" data-testid="button-linkedin">
                     <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer">LinkedIn</a>
                   </Button>
-                  <Button variant="outline" asChild className="border-red-300 hover:border-red-500" data-testid="button-email">
+                   <Button variant="outline" asChild className="border-2 border-[#151a2d] text-[#151a2d] hover:bg-[#ffd84d]" data-testid="button-email">
                     <a href="mailto:contact@example.com">Email</a>
                   </Button>
                 </div>
               </div>
-              <Card className="p-6 bg-gradient-to-r from-red-50 to-white border-red-200/50 max-w-lg mx-auto">
-                <h4 className="font-semibold text-foreground mb-2">Open to Opportunities</h4>
-                <p className="text-sm text-muted-foreground">
+               <Card className="mx-auto max-w-lg border-2 border-[#151a2d] bg-[#ffd84d] p-6 shadow-[6px_6px_0_#151a2d]">
+                 <h4 className="mb-2 font-semibold text-[#151a2d]">Open to Opportunities</h4>
+                 <p className="text-sm text-[#151a2d]/70">
                   I'm actively seeking internships, mentorship opportunities, and collaborative projects.
                   Let's build something amazing together!
                 </p>
@@ -848,17 +836,17 @@ export default function Home() {
       </section>
 
       {/* FOOTER */}
-      <footer className="py-10 md:py-12 bg-background border-t border-border" data-testid="footer">
+      <footer className="border-t-2 border-[#fff9e8]/20 bg-[#151a2d] py-10 text-[#fff9e8] md:py-12" data-testid="footer">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-8 mb-8">
             <div>
-              <h4 className="font-display font-semibold text-foreground mb-4">Navigation</h4>
+               <h4 className="mb-4 font-display font-semibold text-[#fff9e8]">Navigation</h4>
               <div className="space-y-2">
                 {["about", "projects", "skills", "contact"].map(s => (
                   <button
                     key={s}
                     onClick={() => scrollToSection(s)}
-                    className="block text-sm text-muted-foreground hover:text-primary transition-colors"
+                     className="block text-sm text-[#fff9e8]/65 transition-colors hover:text-[#20e6d6]"
                     data-testid={`footer-link-${s}`}
                   >
                     {s.charAt(0).toUpperCase() + s.slice(1)}
@@ -867,7 +855,7 @@ export default function Home() {
               </div>
             </div>
             <div>
-              <h4 className="font-display font-semibold text-foreground mb-4">Connect</h4>
+               <h4 className="mb-4 font-display font-semibold text-[#fff9e8]">Connect</h4>
               <div className="space-y-2">
                 <a href="https://github.com" target="_blank" rel="noopener noreferrer" className="block text-sm text-muted-foreground hover:text-primary transition-colors" data-testid="footer-link-github">GitHub</a>
                 <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" className="block text-sm text-muted-foreground hover:text-primary transition-colors" data-testid="footer-link-linkedin">LinkedIn</a>
@@ -875,19 +863,19 @@ export default function Home() {
               </div>
             </div>
             <div>
-              <h4 className="font-display font-semibold text-foreground mb-4">Services</h4>
+               <h4 className="mb-4 font-display font-semibold text-[#fff9e8]">Services</h4>
               <div className="space-y-2">
-                <div className="text-sm text-muted-foreground">Web Development</div>
-                <div className="text-sm text-muted-foreground">UI/UX Design</div>
-                <div className="text-sm text-muted-foreground">Consulting</div>
+                 <div className="text-sm text-[#fff9e8]/65">Web Development</div>
+                 <div className="text-sm text-[#fff9e8]/65">UI/UX Design</div>
+                 <div className="text-sm text-[#fff9e8]/65">Consulting</div>
               </div>
             </div>
             <div>
-              <h4 className="font-display font-semibold text-foreground mb-4">Quick Links</h4>
+               <h4 className="mb-4 font-display font-semibold text-[#fff9e8]">Quick Links</h4>
               <div className="space-y-2">
                 <button
                   onClick={() => scrollToSection("hero")}
-                  className="block text-sm text-muted-foreground hover:text-primary transition-colors"
+                   className="block text-sm text-[#fff9e8]/65 transition-colors hover:text-[#20e6d6]"
                   data-testid="footer-link-top"
                 >
                   Back to Top
@@ -895,9 +883,9 @@ export default function Home() {
               </div>
             </div>
           </div>
-          <div className="pt-8 border-t border-border text-center text-sm text-muted-foreground">
+           <div className="border-t border-[#fff9e8]/20 pt-8 text-center text-sm text-[#fff9e8]/65">
             <p data-testid="text-copyright">
-              <span className="text-primary font-semibold">MoyinAMG</span> &copy; 2025. All rights reserved.
+               <span className="font-semibold text-[#20e6d6]">MoyinAMG</span> &copy; 2025. All rights reserved.
             </p>
             <p className="mt-2 text-xs" data-testid="text-tech-stack">Built with HTML, JavaScript, and CSS</p>
           </div>
