@@ -44,7 +44,7 @@ A modern, professional personal portfolio website for MoyinAMG, a high school st
 
 ### 2. About Section  
 - Two-column layout with professional photo and bio
-- Three achievement stats: 10+ Projects Built, 6+ Years Coding, 6 Technologies Learned
+- Three achievement stats: 10+ Projects Built, 2+ Years Coding, 8 Technologies Learned
 - Bio highlighting student journey in technology
 - Responsive grid layout
 
@@ -128,6 +128,8 @@ Images used in the portfolio:
 - Clean, modern design with professional aesthetic
 - Single-page layout with smooth scrolling navigation
 - Expressive aqua, yellow, tangerine, cream, navy, and watermelon visual system
+- Use plainspoken, human, build-focused section labels instead of generic portfolio language
+- Prefer playful alternatives such as “Currently accepting plot twists” over “Open to Opportunities”
 - Responsive design that works on all devices
 - Focus on visual quality and user experience
 - Content reflects a high school student's journey in technology
