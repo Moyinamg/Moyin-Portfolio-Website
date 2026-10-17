@@ -814,7 +814,13 @@ export default function Home() {
                     <a href="https://www.linkedin.com/in/moyinoluwa-ajibade-627b45340/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
                   </Button>
                    <Button variant="outline" asChild className="border-2 border-[#151a2d] text-[#151a2d] hover:bg-[#ffd84d]" data-testid="button-email">
-                    <a href="mailto:moyin817@gmail.com">Email</a>
+                    <a
+                      href="https://mail.google.com/mail/?view=cm&fs=1&to=moyin817%40gmail.com"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Email
+                    </a>
                   </Button>
                 </div>
               </div>
@@ -854,7 +860,15 @@ export default function Home() {
               <div className="space-y-2">
                 <a href="https://github.com/Moyinamg/Moyinamg" target="_blank" rel="noopener noreferrer" className="block text-sm text-muted-foreground hover:text-primary transition-colors" data-testid="footer-link-github">GitHub</a>
                 <a href="https://www.linkedin.com/in/moyinoluwa-ajibade-627b45340/" target="_blank" rel="noopener noreferrer" className="block text-sm text-muted-foreground hover:text-primary transition-colors" data-testid="footer-link-linkedin">LinkedIn</a>
-                <a href="mailto:moyin817@gmail.com" className="block text-sm text-muted-foreground hover:text-primary transition-colors" data-testid="footer-link-email-footer">Email</a>
+                <a
+                  href="https://mail.google.com/mail/?view=cm&fs=1&to=moyin817%40gmail.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block text-sm text-muted-foreground hover:text-primary transition-colors"
+                  data-testid="footer-link-email-footer"
+                >
+                  Email
+                </a>
               </div>
             </div>
             <div>
