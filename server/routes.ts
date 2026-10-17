@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertContactSubmissionSchema } from "@shared/schema";
 import { fromZodError } from "zod-validation-error";
+import { sendContactEmail } from "./email";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/contact", async (req, res) => {
@@ -17,13 +18,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      const submission = await storage.createContactSubmission(validationResult.data);
-      return res.status(201).json(submission);
+      await sendContactEmail(validationResult.data);
+      await storage.createContactSubmission(validationResult.data);
+      return res.status(201).json({ message: "Message sent" });
     } catch (error) {
-      console.error("Error creating contact submission:", error);
-      return res.status(500).json({ 
-        error: "Internal server error", 
-        message: "Failed to process contact form submission" 
+      console.error("Error processing contact form submission:", error);
+      return res.status(502).json({
+        error: "Email delivery failed",
+        message: "Your message could not be delivered right now. Please try again or use the Email link.",
       });
     }
   });
