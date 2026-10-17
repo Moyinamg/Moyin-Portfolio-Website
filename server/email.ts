@@ -4,8 +4,10 @@ import type { InsertContactSubmission } from "@shared/schema";
 const recipient = "moyin817@gmail.com";
 const sender = "MoyinAMG Portfolio <onboarding@resend.dev>";
 
-export async function sendContactEmail(submission: InsertContactSubmission): Promise<void> {
-  const connectors = new ReplitConnectors();
+export async function sendContactEmail(
+  submission: InsertContactSubmission,
+  connectors: Pick<ReplitConnectors, "proxy"> = new ReplitConnectors(),
+): Promise<void> {
   const safeName = submission.name.replace(/[\r\n\t]+/g, " ").trim().slice(0, 100);
   const response = await connectors.proxy("resend", "/emails", {
     method: "POST",

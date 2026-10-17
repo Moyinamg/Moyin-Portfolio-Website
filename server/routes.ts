@@ -5,7 +5,10 @@ import { insertContactSubmissionSchema } from "@shared/schema";
 import { fromZodError } from "zod-validation-error";
 import { sendContactEmail } from "./email";
 
-export async function registerRoutes(app: Express): Promise<Server> {
+export async function registerRoutes(
+  app: Express,
+  emailSender: typeof sendContactEmail = sendContactEmail,
+): Promise<Server> {
   app.post("/api/contact", async (req, res) => {
     try {
       const validationResult = insertContactSubmissionSchema.safeParse(req.body);
@@ -18,7 +21,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      await sendContactEmail(validationResult.data);
+      await emailSender(validationResult.data);
       await storage.createContactSubmission(validationResult.data);
       return res.status(201).json({ message: "Message sent" });
     } catch (error) {
