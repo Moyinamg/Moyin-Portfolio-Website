@@ -37,6 +37,7 @@ async function startContactServer(
   emailSender: typeof sendContactEmail,
 ) {
   const app = express();
+  app.set("trust proxy", 1);
   app.use(express.json());
   const server = await registerRoutes(app, emailSender);
 
@@ -56,11 +57,15 @@ async function startContactServer(
   };
 }
 
-async function postContact(url: string) {
+async function postContact(
+  url: string,
+  body: unknown = submission,
+  headers: Record<string, string> = {},
+) {
   return fetch(url, {
     method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(submission),
+    headers: { "content-type": "application/json", ...headers },
+    body: JSON.stringify(body),
   });
 }
 
@@ -89,6 +94,57 @@ describe("POST /api/contact email delivery", () => {
     assert.deepEqual(mock.calls, [
       { connectorName: "resend", path: "/emails", method: "POST" },
     ]);
+  });
+
+  it("silently accepts honeypot submissions without sending or storing them", async () => {
+    const mock = makeConnector(202);
+    contactServer = await startContactServer((data) =>
+      sendContactEmail(data, mock.connector),
+    );
+    const before = await storage.getContactSubmissions();
+
+    const response = await postContact(contactServer.url, {
+      ...submission,
+      website: "https://spam.example",
+    });
+    const body = await response.json();
+    const after = await storage.getContactSubmissions();
+
+    assert.equal(response.status, 201);
+    assert.deepEqual(body, { message: "Message sent" });
+    assert.deepEqual(mock.calls, []);
+    assert.equal(after.length, before.length);
+  });
+
+  it("limits each IP to five contact submissions per 15 minutes", async () => {
+    const mock = makeConnector(202);
+    contactServer = await startContactServer((data) =>
+      sendContactEmail(data, mock.connector),
+    );
+
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      const response = await postContact(contactServer.url);
+      assert.equal(response.status, 201);
+    }
+
+    const limitedResponse = await postContact(contactServer.url);
+    const limitedBody = await limitedResponse.json();
+
+    assert.equal(limitedResponse.status, 429);
+    assert.equal(limitedResponse.headers.get("retry-after"), "900");
+    assert.deepEqual(limitedBody, {
+      error: "Too many contact submissions",
+      message: "Too many messages have been sent from your network. Please wait a few minutes before trying again.",
+    });
+    assert.equal(mock.calls.length, 5);
+
+    const otherIpResponse = await postContact(
+      contactServer.url,
+      submission,
+      { "x-forwarded-for": "203.0.113.10" },
+    );
+    assert.equal(otherIpResponse.status, 201);
+    assert.equal(mock.calls.length, 6);
   });
 
   for (const [scenario, connector] of [

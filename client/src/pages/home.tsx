@@ -34,6 +34,7 @@ export default function Home() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [playingVideoId, setPlayingVideoId] = useState<string | null>(null);
   const videoRefs = useRef<Record<string, HTMLVideoElement | null>>({});
+  const honeypotRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
   const form = useForm<InsertContactSubmission>({
@@ -42,15 +43,31 @@ export default function Home() {
   });
 
   const contactMutation = useMutation({
-    mutationFn: async (data: InsertContactSubmission) => {
+    mutationFn: async (data: InsertContactSubmission & { website: string }) => {
       return await apiRequest("POST", "/api/contact", data);
     },
     onSuccess: () => {
       toast({ title: "Message sent!", description: "Thank you for reaching out. I'll get back to you soon." });
       form.reset();
+      if (honeypotRef.current) honeypotRef.current.value = "";
     },
     onError: (error: any) => {
-      toast({ title: "Error", description: error.message || "Failed to send message. Please try again.", variant: "destructive" });
+      const responseBody = error.message?.startsWith("429: ")
+        ? error.message.slice(5)
+        : undefined;
+      let description = error.message || "Failed to send message. Please try again.";
+      if (responseBody) {
+        try {
+          description = JSON.parse(responseBody).message || description;
+        } catch {
+          // Keep the original request error if the response was not valid JSON.
+        }
+      }
+      toast({
+        title: responseBody ? "Please wait before sending again" : "Error",
+        description,
+        variant: "destructive",
+      });
     },
   });
 
@@ -63,7 +80,7 @@ export default function Home() {
   };
 
   const onSubmit = async (data: InsertContactSubmission) => {
-    contactMutation.mutate(data);
+    contactMutation.mutate({ ...data, website: honeypotRef.current?.value ?? "" });
   };
 
   const toggleVideo = async (videoId: string) => {
@@ -750,6 +767,17 @@ export default function Home() {
               </h3>
               <Form {...form}>
                 <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
+                  <div aria-hidden="true" className="sr-only">
+                    <label htmlFor="contact-website">Leave this field empty</label>
+                    <input
+                      ref={honeypotRef}
+                      id="contact-website"
+                      name="website"
+                      type="text"
+                      autoComplete="off"
+                      tabIndex={-1}
+                    />
+                  </div>
                   <FormField
                     control={form.control}
                     name="name"
