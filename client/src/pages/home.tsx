@@ -808,13 +808,13 @@ export default function Home() {
                 </h3>
                 <div className="flex flex-wrap gap-3 justify-center">
                    <Button variant="outline" asChild className="border-2 border-[#151a2d] text-[#151a2d] hover:bg-[#ffd84d]" data-testid="button-github">
-                    <a href="https://github.com" target="_blank" rel="noopener noreferrer">GitHub</a>
+                    <a href="https://github.com/Moyinamg/Moyinamg" target="_blank" rel="noopener noreferrer">GitHub</a>
                   </Button>
                    <Button variant="outline" asChild className="border-2 border-[#151a2d] text-[#151a2d] hover:bg-[#ffd84d]" data-testid="button-linkedin">
-                    <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+                    <a href="https://www.linkedin.com/in/moyinoluwa-ajibade-627b45340/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
                   </Button>
                    <Button variant="outline" asChild className="border-2 border-[#151a2d] text-[#151a2d] hover:bg-[#ffd84d]" data-testid="button-email">
-                    <a href="mailto:contact@example.com">Email</a>
+                    <a href="mailto:moyin817@gmail.com">Email</a>
                   </Button>
                 </div>
               </div>
@@ -852,9 +852,9 @@ export default function Home() {
             <div>
                <h4 className="mb-4 font-display font-semibold text-[#fff9e8]">Connect</h4>
               <div className="space-y-2">
-                <a href="https://github.com" target="_blank" rel="noopener noreferrer" className="block text-sm text-muted-foreground hover:text-primary transition-colors" data-testid="footer-link-github">GitHub</a>
-                <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" className="block text-sm text-muted-foreground hover:text-primary transition-colors" data-testid="footer-link-linkedin">LinkedIn</a>
-                <a href="mailto:contact@example.com" className="block text-sm text-muted-foreground hover:text-primary transition-colors" data-testid="footer-link-email-footer">Email</a>
+                <a href="https://github.com/Moyinamg/Moyinamg" target="_blank" rel="noopener noreferrer" className="block text-sm text-muted-foreground hover:text-primary transition-colors" data-testid="footer-link-github">GitHub</a>
+                <a href="https://www.linkedin.com/in/moyinoluwa-ajibade-627b45340/" target="_blank" rel="noopener noreferrer" className="block text-sm text-muted-foreground hover:text-primary transition-colors" data-testid="footer-link-linkedin">LinkedIn</a>
+                <a href="mailto:moyin817@gmail.com" className="block text-sm text-muted-foreground hover:text-primary transition-colors" data-testid="footer-link-email-footer">Email</a>
               </div>
             </div>
             <div>
