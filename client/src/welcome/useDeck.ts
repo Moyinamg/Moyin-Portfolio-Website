@@ -1,4 +1,4 @@
-import type { Player } from "./embeds";
+import { queueKey, type Player } from "./embeds";
 import { useLayoutEffect, useEffect, useRef, useState } from "react";
 import { originals, source, type Track } from "./catalog";
 
@@ -103,6 +103,10 @@ export function useDeck() {
     waiting(false);
     playingNow(false);
   }
+  // Only runtime-created queue entries can open a frame. Never accept iframe
+  // sources from persisted preferences or from a user-supplied Track object.
+  const players = useRef(new Map<string, Player>());
+  const fallbacks = useRef(new Map<string, Player>());
   const [embed, setEmbed] = useState<Player | null>(null);
   function closeEmbed() {
     setEmbed(null);
@@ -114,7 +118,12 @@ export function useDeck() {
     }
     pause();
     report("");
-    setEmbed(player);
+    const id = queueKey(player);
+    setEmbed(
+      !player.queueId && queue.some((t) => t.id === id)
+        ? { ...player, queueId: id }
+        : player,
+    );
   }
   function off() {
     closeEmbed();
@@ -127,10 +136,17 @@ export function useDeck() {
       report("Pause the video first.");
       return;
     }
+    const queued = players.current.get(track.id);
+    if (queued) {
+      openEmbed(queued);
+      return;
+    }
     const el = audio.current!;
     closeEmbed();
     const token = ++request.current;
-    alternative.current = fallback ?? null;
+    if (fallback)
+      fallbacks.current.set(track.id, { ...fallback, queueId: track.id });
+    alternative.current = fallbacks.current.get(track.id) ?? null;
     markInterruption(false);
     report("");
     update({ track, enabled: true });
@@ -153,8 +169,26 @@ export function useDeck() {
       report("Playback unavailable. Try another record or press play again.");
     });
   }
+  function queueEmbed(item: Player) {
+    const id = queueKey(item);
+    players.current.set(id, { ...item, queueId: id });
+    enqueue({
+      id,
+      title: item.title,
+      artist: item.provider,
+      genre: "Embedded",
+      art: "",
+    });
+  }
+  const currentId = embed?.queueId ?? prefs.track.id;
+  function finishEmbed() {
+    if (!embed?.queueId || !queue.some((t) => t.id === embed.queueId)) return;
+    if (prefs.repeat === "One") return; // Replay is controlled by the provider.
+    if (prefs.repeat === "All" || queue.at(-1)?.id !== embed.queueId) move(1);
+  }
   function move(dir: number) {
-    const i = queue.findIndex((t) => t.id === prefs.track.id);
+    if (!queue.length) return;
+    const i = queue.findIndex((t) => t.id === currentId);
     play(queue[(i + dir + queue.length) % queue.length]);
   }
   function mix(list: Track[], first: Track) {
@@ -166,7 +200,10 @@ export function useDeck() {
     return [first, ...rest];
   }
   function shuffle() {
-    if (!prefs.shuffle) setQueue(mix(queue, prefs.track));
+    if (!prefs.shuffle)
+      setQueue(
+        mix(queue, queue.find((t) => t.id === currentId) ?? prefs.track),
+      );
     else setQueue(order.current);
     update({ shuffle: !prefs.shuffle });
   }
@@ -178,12 +215,12 @@ export function useDeck() {
     });
   }
   function enqueue(t: Track) {
-    if (t.id === prefs.track.id) return;
+    if (t.id === currentId) return;
     order.current = [...order.current.filter((item) => item.id !== t.id), t];
     setQueue((prev) => [...prev.filter((item) => item.id !== t.id), t]);
   }
   function remove(t: Track) {
-    if (t.id === prefs.track.id) return;
+    if (t.id === currentId) return;
     order.current = order.current.filter((item) => item.id !== t.id);
     setQueue((prev) => prev.filter((item) => item.id !== t.id));
   }
@@ -233,6 +270,8 @@ export function useDeck() {
     audio.current?.removeAttribute("src");
     audio.current?.load();
     set(defaults);
+    players.current.clear();
+    fallbacks.current.clear();
     order.current = originals;
     setQueue(originals);
     try {
@@ -279,6 +318,9 @@ export function useDeck() {
   };
   return {
     audio,
+    queueEmbed,
+    currentId,
+    finishEmbed,
     embed,
     openEmbed,
     closeEmbed,

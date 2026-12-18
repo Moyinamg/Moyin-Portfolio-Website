@@ -1,3 +1,6 @@
+import { useEffect, useRef } from "react";
+import { observePlayer } from "./providerEvents";
+import { nextSource } from "./embeds";
 import type { Deck } from "./useDeck";
 import type { Provider } from "./embeds";
 
@@ -17,9 +20,32 @@ export function ProviderPlayer({
   enter?: () => void;
 }) {
   const item = deck.embed;
+  const frame = useRef<HTMLIFrameElement>(null);
+  const latest = useRef(deck);
+  latest.current = deck;
+  const src = item?.urls[item.provider];
+  useEffect(() => {
+    const node = frame.current;
+    if (!node || !item) return;
+    return observePlayer(
+      node,
+      item.provider,
+      () => {
+        if (latest.current.embed === item) latest.current.finishEmbed();
+      },
+      () => {
+        const next = nextSource(item);
+        if (next && latest.current.embed === item)
+          latest.current.openEmbed(next);
+      },
+    );
+  }, [item]);
   if (!item) return null;
   const { provider, urls, title } = item;
-  const url = urls[provider];
+  const url =
+    provider === "YouTube"
+      ? src + "&enablejsapi=1&origin=" + encodeURIComponent(location.origin)
+      : src;
   return (
     <aside
       id="provider-player"
@@ -57,6 +83,7 @@ export function ProviderPlayer({
             : "SoundCloud · Full track or preview set by uploader"}
       </small>
       <iframe
+        ref={frame}
         key={url}
         title={provider + " — " + title}
         src={url}
@@ -86,6 +113,9 @@ export function ProviderPlayer({
                 Try {p}
               </button>
             ))}
+          {item.queueId && deck.queue.length > 1 && (
+            <button onClick={() => deck.move(1)}>Next</button>
+          )}
           <button onClick={deck.closeEmbed}>Stop</button>
         </div>
       )}

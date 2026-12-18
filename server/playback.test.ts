@@ -77,3 +77,26 @@ test("Aliases, accents and technical suffixes preserve the title and length cons
     undefined,
   );
 });
+
+test("Filename separators preserve guest credits and exact editions", () => {
+  const duet = {
+    artist: "Mayorkun",
+    name: "True (feat. Kizz Daniel)",
+    seconds: 217,
+  };
+  for (const title of [
+    "Mayorkun-Ft.-Kizz-Daniel-True",
+    "Mayorkun x Kizz Daniel - True",
+    "Mayorkun_True_ft_Kizz_Daniel",
+  ])
+    assert.ok(bestMatch(duet, [{ ...upload, title, duration: 217 }]));
+  for (const title of [
+    "Mayorkun True",
+    "Mayorkun ft Kizz Daniel True (Cover)",
+    "Mayorkun feat Kizz Daniel True Sped Up",
+  ])
+    assert.equal(
+      bestMatch(duet, [{ ...upload, title, duration: 217 }]),
+      undefined,
+    );
+});

@@ -85,9 +85,16 @@ type Upload = {
 export async function search(
   term: string,
   signal: AbortSignal,
+  limit = 24,
 ): Promise<Track[]> {
   const response = await fetch(
-    api + "search?" + app + "&limit=24&query=" + encodeURIComponent(term),
+    api +
+      "search?" +
+      app +
+      "&limit=" +
+      limit +
+      "&query=" +
+      encodeURIComponent(term),
     { signal, credentials: "omit" },
   );
   if (!response.ok) throw Error("Search unavailable");

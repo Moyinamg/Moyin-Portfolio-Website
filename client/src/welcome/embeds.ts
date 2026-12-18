@@ -4,6 +4,7 @@ import { regions } from "@shared/music";
 export type Provider = "Apple Music" | "YouTube" | "SoundCloud";
 export type Player = {
   title: string;
+  queueId?: string;
   provider: Provider;
   urls: Partial<Record<Provider, string>>;
 };
@@ -25,6 +26,33 @@ const videos = new Map([
   ["ed sheeran/perfect", "2Vv-BfVoq4g"],
 ]);
 
+// These public track widgets returned the artist and title in the player.
+// Availability, preview limits and playback rights remain provider-controlled.
+const soundcloud = new Map([
+  ["burna boy/last last", "burnaboy/last-last"],
+  ["burna boy/on the low", "burnaboy/on-the-low"],
+  ["burna boy/alone", "burnaboy/alone"],
+  ["burna boy/ye", "burnaboy/ye"],
+  ["ayra starr/rush", "ayrastarr/rush"],
+  ["fireboy dml/peru", "fireboydml/peru"],
+  ["rema/dumebi", "heisrema/dumebi"],
+  ["rema/bad commando", "heisrema/bad-commando"],
+  ["rema/calm down", "heisrema/calm-down"],
+]);
+
+export function nextSource(player: Player): Player | undefined {
+  const order: Provider[] = ["YouTube", "SoundCloud", "Apple Music"];
+  const provider = order
+    .slice(order.indexOf(player.provider) + 1)
+    .find((p) => player.urls[p]);
+  if (provider) return { ...player, provider };
+}
+export function queueKey(player: Player) {
+  return (
+    "embed:" + (player.urls["Apple Music"] ?? player.urls[player.provider])
+  );
+}
+
 function youtube(id: string) {
   return "https://www.youtube-nocookie.com/embed/" + id + "?playsinline=1";
 }
@@ -38,7 +66,10 @@ export function forSong(
     song.id < 1
   )
     throw Error("Invalid catalog item");
-  const key = normalize(artistQuery(song.artist)) + "/" + normalize(song.name);
+  const key =
+    normalize(artistQuery(song.artist)) +
+    "/" +
+    normalize(song.name).replace(/\b(?:featuring|ft) /g, "feat ");
   const video = videos.get(key);
   const urls: Player["urls"] = {
     "Apple Music":
@@ -48,9 +79,17 @@ export function forSong(
       song.id,
   };
   if (video) urls.YouTube = youtube(video);
+  const path = soundcloud.get(key);
+  if (path)
+    urls.SoundCloud = fromPublicLink("https://soundcloud.com/" + path)?.urls
+      .SoundCloud;
   return {
     title: song.artist + " · " + song.name,
-    provider: video ? "YouTube" : "Apple Music",
+    provider: video
+      ? "YouTube"
+      : urls.SoundCloud
+        ? "SoundCloud"
+        : "Apple Music",
     urls,
   };
 }
@@ -74,7 +113,8 @@ export function fromPublicLink(input: string): Player | undefined {
       urls: {
         SoundCloud:
           "https://w.soundcloud.com/player/?auto_play=false&url=" +
-          encodeURIComponent(track),
+          encodeURIComponent(track) +
+          "&single_active=true&show_reposts=false",
       },
     };
   }

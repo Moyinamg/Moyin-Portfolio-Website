@@ -16,10 +16,12 @@ function parts(song: Song) {
   const split = song.name.split(/\s*[(\[]?(?:\bfeat(?:uring)?|\bft)\.?\s+/i);
   return {
     title: normalize(split[0]),
-    names: [
-      ...credits(song.artist),
-      ...credits(split.slice(1).join(",")).map((s) => s.trim()),
-    ],
+    names: Array.from(
+      new Set([
+        ...credits(song.artist),
+        ...credits(split.slice(1).join(",")).map((s) => s.trim()),
+      ]),
+    ),
   };
 }
 
@@ -37,6 +39,17 @@ function rank(song: Song, candidates: Track[]) {
     title + " " + reversed,
     [names[0], title, ...names.slice(1)].join(" "),
   ]);
+  // Uploaders put guests before or after the title. Match complete credits
+  // without dropping version labels, guest names or changing the title.
+  for (const separator of [" x ", " and "]) {
+    const group = names.join(separator);
+    expected.add(group + " " + title);
+    expected.add(title + " " + group);
+    if (names.length > 1)
+      expected.add(
+        names[0] + " " + title + " " + names.slice(1).join(separator),
+      );
+  }
   return candidates
     .flatMap((t) => {
       if (!t.duration || isPreview(t.title) || t.derivative) return [];
@@ -46,9 +59,9 @@ function rank(song: Song, candidates: Track[]) {
         /\s*\((?:320(?:kbps)?|official audio|lyrics?)\)\s*$/i,
         "",
       );
-      const name = normalize(
-        raw.replace(/\b(?:feat(?:uring)?|ft)\.?\s+/gi, " "),
-      );
+      const name = normalize(raw)
+        .replace(/(?:^| )(?:feat(?:uring)?|ft) /g, " ")
+        .trim();
       const direct = credits(t.artist).join(" ") === artists;
       if (
         !(direct && title === name) &&
@@ -91,7 +104,7 @@ const cache = new Map<string, { until: number; tracks: Track[] }>();
 async function lookup(q: string, signal: AbortSignal) {
   const hit = cache.get(q);
   if (hit && hit.until > Date.now()) return hit.tracks;
-  const tracks = await search(q, signal);
+  const tracks = await search(q, signal, 75);
   if (cache.size >= 60) cache.delete(cache.keys().next().value!);
   cache.set(q, { until: Date.now() + 120000, tracks });
   return tracks;
@@ -130,9 +143,17 @@ export async function resolveSong(song: Song, signal: AbortSignal) {
   const local = bestMatch(song, originals);
   if (local && (await canLoad(local, signal))) return local;
   const tried = new Set<string>();
+  let successes = 0;
   for (const q of queries(song)) {
     signal.throwIfAborted();
-    const tracks = await lookup(q, signal);
+    let tracks: Track[];
+    try {
+      tracks = await lookup(q, signal);
+      successes++;
+    } catch {
+      signal.throwIfAborted();
+      continue;
+    }
     for (const track of rank(song, tracks)) {
       if (tried.has(track.id)) continue;
       tried.add(track.id);
@@ -141,5 +162,6 @@ export async function resolveSong(song: Song, signal: AbortSignal) {
     }
   }
   signal.throwIfAborted();
+  if (!successes) throw Error("Search unavailable");
   return undefined;
 }

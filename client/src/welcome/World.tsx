@@ -1,4 +1,4 @@
-import { forSong, fromPublicLink, type Player } from "./embeds";
+import { queueKey, forSong, fromPublicLink, type Player } from "./embeds";
 import { usePlayable } from "./Availability";
 import { useState, useEffect, useRef, type ReactNode } from "react";
 import { destinations, directory } from "./providers";
@@ -22,6 +22,14 @@ export function World({
   write: (v: string) => void;
 }) {
   const { country, clean } = d.prefs;
+  function queueButton(item: Player) {
+    const queued = d.queue.some((t) => t.id === queueKey(item));
+    return (
+      <button disabled={queued} onClick={() => d.queueEmbed(item)}>
+        {queued ? "Queued" : "Queue " + item.provider}
+      </button>
+    );
+  }
   const [only, setOnly] = useState(false);
   const [history, visit] = useState<View[]>([]);
   const [mode, setMode] = useState<Mode>("artists");
@@ -39,6 +47,14 @@ export function World({
     track?: Track;
   }>();
   const active = useRef<AbortController | null>(null);
+  // An explicitly selected player supersedes a slower catalog lookup.
+  useEffect(() => {
+    if (d.embed) {
+      active.current?.abort();
+      active.current = null;
+      select(undefined);
+    }
+  }, [d.embed]);
   const latest = useRef(d);
   latest.current = d;
   function playMatch(track: Track, fallback?: Player) {
@@ -79,7 +95,7 @@ export function World({
         id: row.id,
         track,
         message: track.link
-          ? "Full-length Audius match · Recording unverified"
+          ? "Full-duration Audius match · Recording unverified"
           : "Original recording",
       });
       playMatch(track, alternative);
@@ -213,9 +229,12 @@ export function World({
       {isLink ? (
         <div className="bins">
           {linked ? (
-            <button onClick={() => d.openEmbed(linked)}>
-              Open {linked.provider} player here
-            </button>
+            <>
+              <button onClick={() => d.openEmbed(linked)}>
+                Open {linked.provider} player here
+              </button>
+              {queueButton(linked)}
+            </>
           ) : (
             <small>
               Enter a public YouTube video or SoundCloud track link.
@@ -273,8 +292,8 @@ export function World({
           ) : (
             <>
               <small className="rights">
-                Full streams first, then available video or Apple preview. You
-                can also paste a YouTube or SoundCloud track link.{" "}
+                Full streams first, then YouTube or SoundCloud where available.
+                Apple previews are a fallback. You can also paste a player link.{" "}
                 {clean ? "Marked explicit releases hidden." : ""}
               </small>
               <div className="bins world" key={[country, term, kind].join("-")}>
@@ -339,6 +358,18 @@ export function World({
                                 YouTube video
                               </button>
                             )}
+                            {forSong(r, country).urls.SoundCloud && (
+                              <button
+                                onClick={() =>
+                                  d.openEmbed({
+                                    ...forSong(r, country),
+                                    provider: "SoundCloud",
+                                  })
+                                }
+                              >
+                                SoundCloud · Length varies
+                              </button>
+                            )}
                             <button
                               onClick={() =>
                                 d.openEmbed({
@@ -359,6 +390,9 @@ export function World({
                         songs &&
                           forSong(r, country).urls.YouTube &&
                           "YouTube video",
+                        songs &&
+                          forSong(r, country).urls.SoundCloud &&
+                          "SoundCloud · Length varies",
                         songs &&
                           selection?.id !== r.id &&
                           (r.preview
@@ -392,6 +426,9 @@ export function World({
                         </>
                       ) : (
                         <>
+                          {songs &&
+                            forSong(r, country).provider !== "Apple Music" &&
+                            queueButton(forSong(r, country))}
                           {kind !== "tracks" && r.albumId && (
                             <button
                               onClick={() => open("tracks", r.albumId!, r.name)}

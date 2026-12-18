@@ -198,7 +198,8 @@ function Cuts({
   return (
     <>
       {items.map((t) => {
-        const selected = t.id === d.prefs.track.id;
+        const selected = t.id === d.currentId;
+        const embedded = t.id.startsWith("embed:");
         const active = selected && (d.playing || d.pending || d.interrupted);
         const saved = d.prefs.favorites.some((r) => r.id === t.id);
         const queued = d.queue.some((r) => r.id === t.id);
@@ -222,11 +223,13 @@ function Cuts({
                     t.genre,
                     t.mood,
                     time(t.duration),
-                    !t.link
-                      ? "Full"
-                      : isPreview(t.title)
-                        ? "Preview"
-                        : "Audius stream",
+                    embedded
+                      ? "Player controls"
+                      : !t.link
+                        ? "Full"
+                        : isPreview(t.title)
+                          ? "Preview"
+                          : "Audius stream",
                   ]
                     .filter(Boolean)
                     .join(" · ")}
@@ -245,9 +248,11 @@ function Cuts({
             <details className="options">
               <summary aria-label={"Options for " + t.title}>•••</summary>
               <div>
-                <button aria-pressed={saved} onClick={() => d.favorite(t)}>
-                  {saved ? "Unfavorite" : "Favorite"}
-                </button>
+                {!embedded && (
+                  <button aria-pressed={saved} onClick={() => d.favorite(t)}>
+                    {saved ? "Unfavorite" : "Favorite"}
+                  </button>
+                )}
                 {!selected && (
                   <button
                     onClick={() =>
