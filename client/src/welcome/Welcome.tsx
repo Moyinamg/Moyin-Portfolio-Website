@@ -1,6 +1,8 @@
+import "./welcome.css";
+import { useDeck, preferences } from "./useDeck";
+import { Booth, Counter } from "./Studio";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Home from "@/pages/home";
-import "./welcome.css";
 
 const memory = "moyin.welcome.completed";
 const scenes = ["eclipse", "look", "curiosity", "sound"];
@@ -8,10 +10,10 @@ const actions = [
   "Whatever you do, don't click this.",
   "Let's pretend you didn't do that.",
   "Set the mood.",
-  "Continue without music",
 ];
 function shouldShow() {
   if (location.hash) return false;
+  if (preferences().show) return true;
   if (new URLSearchParams(location.search).get("intro") === "replay")
     return true;
   try {
@@ -127,20 +129,13 @@ function Frame({ scene }: { scene: string }) {
               <div />
             </div>
           </div>
-          <div className="script">
-            <h1 tabIndex={-1}>
-              Soundtrack
-              <br />
-              <em>coming soon.</em>
-            </h1>
-            <p>For now, step inside in silence.</p>
-          </div>
         </>
       );
   }
 }
 
 export default function Welcome() {
+  const deck = useDeck();
   const [step, setStep] = useState(() => (shouldShow() ? 0 : -1));
   const [leaving, setLeaving] = useState(false);
   const stage = useRef<HTMLElement>(null);
@@ -155,6 +150,15 @@ export default function Welcome() {
     entered.current = true;
     setStep(-1);
     setLeaving(false);
+  }
+  function transition() {
+    if (leaving) return;
+    if (
+      deck.prefs.reduce ||
+      matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+      advance();
+    else setLeaving(true);
   }
   function advance() {
     if (step === scenes.length - 1) finish();
@@ -199,6 +203,8 @@ export default function Welcome() {
 
   return (
     <>
+      <audio ref={deck.audio} {...deck.events} preload="none" />
+      {step === -1 && <Booth deck={deck} />}
       {(step === -1 || (leaving && scene === "sound")) && (
         <div
           style={{ display: "contents" }}
@@ -218,6 +224,7 @@ export default function Welcome() {
           onPointerMove={(e) => {
             if (
               e.pointerType !== "mouse" ||
+              deck.prefs.reduce ||
               matchMedia("(prefers-reduced-motion: reduce)").matches
             )
               return;
@@ -234,7 +241,7 @@ export default function Welcome() {
               advance();
           }}
         >
-          <div className="canvas" key={scene}>
+          <div className="canvas" data-playing={deck.playing} key={scene}>
             <header>
               <strong>
                 <svg viewBox="0 0 40 40" aria-hidden>
@@ -255,21 +262,17 @@ export default function Welcome() {
             <div className="art" aria-live="polite">
               <Frame scene={scene} />
             </div>
-            <button
-              className="trigger"
-              onClick={() => {
-                if (leaving) return;
-                if (matchMedia("(prefers-reduced-motion: reduce)").matches)
-                  advance();
-                else setLeaving(true);
-              }}
-            >
-              <span>{actions[step]}</span>
-              <i aria-hidden>
-                <Arrow />
-              </i>
-              {!step && <small>Seriously. I mean it.</small>}
-            </button>
+            {scene === "sound" ? (
+              <Counter deck={deck} enter={transition} />
+            ) : (
+              <button className="trigger" onClick={transition}>
+                <span>{actions[step]}</span>
+                <i aria-hidden>
+                  <Arrow />
+                </i>
+                {!step && <small>Seriously. I mean it.</small>}
+              </button>
+            )}
           </div>
         </main>
       )}

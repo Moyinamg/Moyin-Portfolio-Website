@@ -72,7 +72,9 @@ export default function Home() {
   const scrollToSection = (sectionId: string) => {
     const element = document.getElementById(sectionId);
     if (element) {
-      element.scrollIntoView({ behavior: "smooth" });
+      const reduced = document.documentElement.classList.contains("moyin-still") ||
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      element.scrollIntoView({ behavior: reduced ? "instant" : "smooth" });
       setMobileMenuOpen(false);
     }
   };
