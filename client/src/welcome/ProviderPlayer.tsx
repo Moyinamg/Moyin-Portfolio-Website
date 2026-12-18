@@ -5,11 +5,13 @@ export function ProviderPlayer({
   deck,
   enter,
   expanded,
+  inline,
   expand,
   browse,
 }: {
   deck: Deck;
   expanded: boolean;
+  inline: boolean;
   expand: (value: boolean) => void;
   browse: (name: "Music" | "Settings") => void;
   enter?: () => void;
@@ -20,25 +22,34 @@ export function ProviderPlayer({
   const url = urls[provider];
   return (
     <aside
+      id="provider-player"
       aria-label="Embedded music player"
       className={"provider-player" + (expanded ? " expanded" : "")}
     >
       <div className="provider-head">
-        <button aria-expanded={expanded} onClick={() => expand(!expanded)}>
-          {expanded ? "Minimize" : "Expand"}
-        </button>
-        {enter ? (
+        {inline ? (
+          <b>{title}</b>
+        ) : enter ? (
           <button className="accent" onClick={enter}>
             Enter portfolio
           </button>
         ) : (
           <>
-            <button onClick={() => browse("Music")}>Music</button>
+            <button aria-expanded={expanded} onClick={() => expand(!expanded)}>
+              {expanded ? (
+                <>
+                  <span aria-hidden="true">⌄</span> Collapse
+                </>
+              ) : (
+                "Music"
+              )}
+            </button>
+            <button onClick={() => browse("Music")}>Browse</button>
             <button onClick={() => browse("Settings")}>Settings</button>
           </>
         )}
       </div>
-      <small hidden={!expanded}>
+      <small hidden={!expanded && !inline}>
         {provider === "Apple Music"
           ? "Apple Music · Preview unless authorized for full playback"
           : provider === "YouTube"
@@ -57,9 +68,7 @@ export function ProviderPlayer({
               : 200
             : provider === "SoundCloud"
               ? 166
-              : expanded
-                ? 175
-                : 160
+              : 175
         }
         allow="encrypted-media; fullscreen; picture-in-picture"
         referrerPolicy="strict-origin-when-cross-origin"

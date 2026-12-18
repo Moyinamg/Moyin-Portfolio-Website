@@ -204,7 +204,6 @@ export default function Welcome() {
   return (
     <>
       <audio ref={deck.audio} {...deck.events} preload="none" />
-      <Booth deck={deck} enter={step === -1 ? undefined : transition} />
       {(step === -1 || (leaving && scene === "sound")) && (
         <div
           style={{ display: "contents" }}
@@ -215,6 +214,7 @@ export default function Welcome() {
           <Home />
         </div>
       )}
+      <Booth deck={deck} enter={step === -1 ? undefined : transition} />
       {step !== -1 && (
         <main
           ref={stage}

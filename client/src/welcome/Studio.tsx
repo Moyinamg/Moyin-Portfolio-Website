@@ -466,6 +466,10 @@ export function Counter({ deck: d, enter }: { deck: Deck; enter: () => void }) {
 export function Booth({ deck: d, enter }: { deck: Deck; enter?: () => void }) {
   const [expanded, expand] = useState(true);
   const intro = !!enter;
+  // Keep audio widgets in normal document flow while the floating dock is collapsed.
+  // YouTube requires a visible video player during playback.
+  const inline =
+    !!d.embed && d.embed.provider !== "YouTube" && !intro && !expanded;
   useEffect(() => {
     if (!intro) expand(false);
   }, [intro]);
@@ -477,7 +481,7 @@ export function Booth({ deck: d, enter }: { deck: Deck; enter?: () => void }) {
     let frame = 0;
     function position() {
       frame = 0;
-      if (node.classList.contains("provider-dock")) {
+      if (!node.offsetWidth) {
         node.classList.remove("raised");
         return;
       }
@@ -537,20 +541,22 @@ export function Booth({ deck: d, enter }: { deck: Deck; enter?: () => void }) {
     <div className="studio booth">
       <div
         ref={dock}
-        className={d.embed ? "dock provider-dock" : "dock"}
-        style={intro && !d.embed ? { display: "none" } : undefined}
+        className="dock"
+        style={inline || (!intro && !d.embed) ? undefined : { display: "none" }}
       >
         {d.embed ? (
-          <ProviderPlayer
-            deck={d}
-            enter={enter}
-            expanded={expanded}
-            expand={expand}
-            browse={(name) => {
-              expand(false);
-              open(name);
-            }}
-          />
+          inline && (
+            <>
+              <button
+                onClick={() => expand(true)}
+                aria-expanded={false}
+                aria-controls="provider-player"
+              >
+                Music
+              </button>
+              <button onClick={() => open("Settings")}>Settings</button>
+            </>
+          )
         ) : (
           <>
             <button
@@ -600,6 +606,21 @@ export function Booth({ deck: d, enter }: { deck: Deck; enter?: () => void }) {
           </>
         )}
       </div>
+      {d.embed && (
+        <div className={inline ? "inline-audio" : "dock provider-dock"}>
+          <ProviderPlayer
+            deck={d}
+            enter={enter}
+            expanded={expanded}
+            inline={inline}
+            expand={expand}
+            browse={(name) => {
+              expand(false);
+              open(name);
+            }}
+          />
+        </div>
+      )}
       <dialog
         ref={dialog}
         aria-labelledby="boothTitle"
@@ -624,7 +645,9 @@ export function Booth({ deck: d, enter }: { deck: Deck; enter?: () => void }) {
                 {name}
               </button>
             ))}
-            <button onClick={() => open(null)}>Minimize</button>
+            <button onClick={() => open(null)}>
+              <span aria-hidden="true">⌄</span> Minimize
+            </button>
           </nav>
           <h2 id="boothTitle" tabIndex={-1}>
             {page === "Settings"

@@ -766,3 +766,16 @@
     max-height: calc(100dvh - 280px - env(safe-area-inset-bottom));
   }
 }
+
+/* An ordinary, scrollable listening area. No overlay or hidden iframe. */
+.booth .inline-audio {
+  background: #151a2d;
+  padding: 16px 12px calc(76px + env(safe-area-inset-bottom));
+}
+.inline-audio .provider-player {
+  width: min(100%, 435px);
+  margin: auto;
+}
+.inline-audio .provider-head {
+  padding-bottom: 6px;
+}
