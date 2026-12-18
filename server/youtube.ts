@@ -42,7 +42,20 @@ function seconds(value: string) {
 
 // Require a complete edition and credit match. A channel name is a signal,
 // never proof of artist ownership. Do not label results as verified.
-export function matchVideo(song: Song, country: string, videos: Video[]) {
+type Stage =
+  | "catalog"
+  | "search"
+  | "eligibility"
+  | "region"
+  | "channel"
+  | "credits"
+  | "duration";
+export function matchVideo(
+  song: Song,
+  country: string,
+  videos: Video[],
+  progress?: (stage: Stage) => void,
+) {
   const [base, ...guests] = song.trackName.split(
     /\s*[(\[]?\b(?:feat(?:uring)?|ft)\.?\s+/i,
   );
@@ -75,16 +88,19 @@ export function matchVideo(song: Song, country: string, videos: Video[]) {
       c.contentRating?.ytRating === "ytAgeRestricted"
     )
       continue;
+    progress?.("region");
     const region = c.regionRestriction;
     if (
       region?.blocked?.includes(country) ||
       (region?.allowed && !region.allowed.includes(country))
     )
       continue;
+    progress?.("channel");
     const channel = normalize(s.channelTitle)
       .replace(/(?: *vevo| topic| official)$/, "")
       .replaceAll(" ", "");
     if (channel !== artists[0].replaceAll(" ", "")) continue;
+    progress?.("credits");
     const raw = normalize(s.title);
     const cleaned = raw
       .replace(
@@ -98,6 +114,7 @@ export function matchVideo(song: Song, country: string, videos: Video[]) {
       cleaned !== [title, ...artists.slice(1)].join(" ")
     )
       continue;
+    progress?.("duration");
     const length = seconds(c.duration);
     const delta = Math.abs(length - duration);
     if (!length || delta > Math.min(10, duration * 0.05) || delta >= difference)
@@ -111,6 +128,7 @@ export function matchVideo(song: Song, country: string, videos: Video[]) {
 type Result = {
   state: "match" | "none" | "limit" | "unavailable" | "disabled";
   videoId?: string;
+  stage?: Stage;
 };
 const dailyLimit = 80;
 const pacific = new Intl.DateTimeFormat("en-US", {
@@ -203,7 +221,7 @@ export function createDiscovery(request = fetch, now = Date.now) {
           (song.trackExplicitness === "explicit" ||
             song.collectionExplicitness === "explicit"))
       )
-        return { state: "none" };
+        return { state: "none", stage: "catalog" };
       if (searches >= dailyLimit || blockedUntil > now())
         return { state: "limit" };
       searches++;
@@ -215,26 +233,40 @@ export function createDiscovery(request = fetch, now = Date.now) {
         videoSyndicated: "true",
         regionCode: country,
         safeSearch: clean ? "strict" : "moderate",
-        maxResults: "8",
+        maxResults: "20",
         fields: "items(id/videoId)",
         q: song.artistName + " " + song.trackName,
       });
       const ids: string[] = rows
         .map((r: { id: { videoId: string } }) => r.id.videoId)
         .filter((id: string) => /^[\w-]{11}$/.test(id));
-      if (!ids.length) return { state: "none" };
+      if (!ids.length) return { state: "none", stage: "search" };
       const videos = await google("videos", {
         part: "snippet,status,contentDetails",
         id: ids.join(","),
         fields:
           "items(id,snippet(title,channelTitle,categoryId,liveBroadcastContent),status(embeddable,privacyStatus,uploadStatus),contentDetails(duration,regionRestriction,contentRating/ytRating))",
       });
+      // Retain only a coarse rejection reason, never response bodies or request credentials.
+      const stages: Stage[] = [
+        "eligibility",
+        "region",
+        "channel",
+        "credits",
+        "duration",
+      ];
+      let index = 0;
       const videoId = matchVideo(
         song,
         country,
         videos.filter((v: Video) => ids.includes(v.id)),
+        (stage) => {
+          index = Math.max(index, stages.indexOf(stage));
+        },
       );
-      return videoId ? { state: "match", videoId } : { state: "none" };
+      return videoId
+        ? { state: "match", videoId }
+        : { state: "none", stage: stages[index] };
     }
     const work = resolve()
       .catch((): Result => ({
