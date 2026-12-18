@@ -1,3 +1,4 @@
+import { isPreview } from "./playback";
 import { vocalReleases } from "./vocals";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -29,6 +30,49 @@ function art(t: Track) {
     />
   );
 }
+function Timeline({
+  deck: d,
+  compact = false,
+}: {
+  deck: Deck;
+  compact?: boolean;
+}) {
+  const [position, setPosition] = useState({ elapsed: 0, total: 0 });
+  useEffect(() => {
+    const el = d.audio.current!;
+    function sync() {
+      setPosition({
+        elapsed: Math.floor(el.currentTime || 0),
+        total: Number.isFinite(el.duration) ? Math.floor(el.duration) : 0,
+      });
+    }
+    const events = ["timeupdate", "durationchange", "emptied", "seeked"];
+    sync();
+    events.forEach((name) => el.addEventListener(name, sync));
+    return () => events.forEach((name) => el.removeEventListener(name, sync));
+  }, [d.audio]);
+  const { elapsed, total } = position;
+  const duration = total || d.prefs.track.duration || 0;
+  const stamp = (time(elapsed) || "0:00") + " / " + (time(duration) || "–:––");
+  if (compact) return <small className="clock">{stamp}</small>;
+  return (
+    <label>
+      {stamp}
+      <input
+        type="range"
+        aria-label="Seek"
+        aria-valuetext={stamp}
+        min={0}
+        max={duration}
+        disabled={!total}
+        value={elapsed}
+        onChange={(e) => {
+          d.audio.current!.currentTime = Number(e.target.value);
+        }}
+      />
+    </label>
+  );
+}
 function Volume({ deck: d }: { deck: Deck }) {
   return d.volumeSupported ? (
     <label>
@@ -56,6 +100,7 @@ function Transport({ deck: d }: { deck: Deck }) {
         <div>
           <b>{t.title}</b>
           <small>
+            {t.catalogArtist && t.catalogArtist + " · "}
             {t.link && "Uploaded by "}
             {t.artist}
           </small>
@@ -93,6 +138,7 @@ function Transport({ deck: d }: { deck: Deck }) {
           <p style={{ whiteSpace: "pre-line" }}>{vocal.lyrics}</p>
         </details>
       )}
+      <Timeline deck={d} />
       <Volume deck={d} />
       <Modes deck={d} />
       <Feedback deck={d} />
@@ -141,10 +187,12 @@ function Cuts({
   deck: d,
   items,
   queue = false,
+  start,
 }: {
   deck: Deck;
   items: Track[];
   queue?: boolean;
+  start?: (track: Track) => void;
 }) {
   return (
     <>
@@ -155,11 +203,16 @@ function Cuts({
         const queued = d.queue.some((r) => r.id === t.id);
         return (
           <div className="cut" key={t.id}>
-            <button onClick={() => (active ? d.toggle() : d.play(t, items))}>
+            <button
+              onClick={() =>
+                active ? d.toggle() : start ? start(t) : d.play(t, items)
+              }
+            >
               {art(t)}
               <span>
                 <b>{t.title}</b>
                 <small>
+                  {t.catalogArtist && t.catalogArtist + " · "}
                   {t.link && "Uploaded by "}
                   {t.artist}
                 </small>
@@ -170,7 +223,7 @@ function Cuts({
                     time(t.duration),
                     !t.link
                       ? "Full"
-                      : /\b(preview|snippet|teaser)\b/i.test(t.title)
+                      : isPreview(t.title)
                         ? "Preview"
                         : "Audius stream",
                   ]
@@ -313,7 +366,14 @@ function Browse({ deck: d }: { deck: Deck }) {
           </div>
         </>
       ) : section === "Worldwide" ? (
-        <World deck={d} text={text} write={write} />
+        <World
+          deck={d}
+          text={text}
+          write={write}
+          renderMatch={(track, start) => (
+            <Cuts deck={d} items={[track]} start={start} />
+          )}
+        />
       ) : (
         <>
           <div className="finder">
@@ -460,7 +520,7 @@ export function Booth({ deck: d }: { deck: Deck }) {
               ? "Expand music player, " +
                 p.track.title +
                 " by " +
-                p.track.artist
+                (p.track.catalogArtist ?? p.track.artist)
               : "Find music"
           }
           onClick={() => open(p.enabled ? "Player" : "Music")}
@@ -469,8 +529,13 @@ export function Booth({ deck: d }: { deck: Deck }) {
           <span>
             {p.enabled ? p.track.title : "Music"}
             {p.enabled && (
-              <small>{d.error ? "Playback unavailable" : p.track.artist}</small>
+              <small>
+                {d.error
+                  ? "Playback unavailable"
+                  : (p.track.catalogArtist ?? p.track.artist)}
+              </small>
             )}
+            {p.enabled && <Timeline deck={d} compact />}
           </span>
         </button>
         {p.enabled && (

@@ -1,7 +1,8 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, type ReactNode } from "react";
 import { destinations, directory } from "./providers";
 import { modes, regions, type Mode } from "@shared/music";
-import { time } from "./catalog";
+import { resolveSong } from "./playback";
+import { time, type Track } from "./catalog";
 import type { Deck } from "./useDeck";
 
 type View = { term: string; mode: Mode; label: string };
@@ -9,8 +10,10 @@ export function World({
   deck: d,
   text,
   write,
+  renderMatch,
 }: {
   deck: Deck;
+  renderMatch: (track: Track, start: (track: Track) => void) => ReactNode;
   text: string;
   write: (v: string) => void;
 }) {
@@ -25,6 +28,69 @@ export function World({
   const [results, setResults] = useState<Awaited<ReturnType<typeof directory>>>(
     [],
   );
+  const [selection, select] = useState<{
+    id: number;
+    message: string;
+    track?: Track;
+  }>();
+  const active = useRef<AbortController | null>(null);
+  const latest = useRef(d);
+  latest.current = d;
+  function playMatch(track: Track) {
+    const deck = latest.current;
+    if (
+      deck.prefs.track.id === track.id &&
+      deck.prefs.track.catalogArtist === track.catalogArtist
+    ) {
+      deck.play(track);
+      return;
+    }
+    const tracks = deck.queue.filter((item) => item.id !== track.id);
+    deck.play(track, [...tracks, track]);
+  }
+  async function listen(row: (typeof results)[number]) {
+    active.current?.abort();
+    if (selection?.id === row.id && selection.track) {
+      playMatch(selection.track);
+      return;
+    }
+    const controller = new AbortController();
+    active.current = controller;
+    select({ id: row.id, message: "Checking playback…" });
+    const timer = setTimeout(() => controller.abort(), 12000);
+    try {
+      const track = await resolveSong(row, controller.signal);
+      if (controller.signal.aborted) return;
+      if (!track) {
+        select({ id: row.id, message: "No matching stream available here." });
+        return;
+      }
+      select({
+        id: row.id,
+        track,
+        message: track.link
+          ? "Audius match · Recording unverified"
+          : "Original recording",
+      });
+      playMatch(track);
+    } catch {
+      if (active.current === controller)
+        select({
+          id: row.id,
+          message: "Couldn’t check playback. Tap the title to retry.",
+        });
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  useEffect(() => {
+    select(undefined);
+    return () => {
+      const request = active.current;
+      active.current = null;
+      request?.abort();
+    };
+  }, [view.term, view.mode, country, clean]);
   const [message, status] = useState("");
   const [retry, again] = useState(0);
   const { term, mode: kind, label } = view;
@@ -140,8 +206,9 @@ export function World({
         )}
       </div>
       <small className="rights">
-        Apple Music · Opens externally. Full listening may require a
-        subscription. {clean ? "Marked explicit releases hidden." : ""}
+        Select a song to check for in-site playback. Apple Music links open
+        separately and may require a subscription.{" "}
+        {clean ? "Marked explicit releases hidden." : ""}
       </small>
       <div className="bins world" key={[country, term, kind].join("-")}>
         <div role="status">{message}</div>
@@ -167,9 +234,23 @@ export function World({
         )}
         {results.map((r) => (
           <article key={r.id}>
-            <a href={r.link} target="_blank" rel="noreferrer" onClick={d.pause}>
+            <button
+              className="catalog-title"
+              onClick={() => {
+                if (kind === "artists") open("releases", r.id, r.name);
+                else if (kind === "albums" || kind === "releases")
+                  open("tracks", r.id, r.name);
+                else void listen(r);
+              }}
+            >
               {r.name}
-            </a>
+            </button>
+            {selection?.id === r.id && (
+              <>
+                <small role="status">{selection.message}</small>
+                {selection.track && renderMatch(selection.track, playMatch)}
+              </>
+            )}
             <small>
               {[
                 kind !== "artists" && r.artist,
@@ -210,6 +291,14 @@ export function World({
                   )}
                 </>
               )}
+              <a
+                href={r.link}
+                target="_blank"
+                rel="noreferrer"
+                onClick={d.pause}
+              >
+                Apple Music ↗
+              </a>
             </div>
           </article>
         ))}

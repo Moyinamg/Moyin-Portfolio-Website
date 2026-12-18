@@ -616,7 +616,7 @@
     margin: 6px 0 10px;
     line-height: 1.4;
   }
-  .world article > a {
+  .world .catalog-title {
     font-weight: bold;
   }
   .world small {
@@ -696,4 +696,12 @@
 .studio .options[open] div {
   justify-content: flex-start;
   padding-left: 6px;
+}
+.studio .dock .clock {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--red);
+}
+.studio .world .catalog-title {
+  overflow-wrap: anywhere;
 }

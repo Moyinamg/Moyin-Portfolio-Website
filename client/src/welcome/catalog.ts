@@ -6,6 +6,9 @@ export type Track = {
   art: string;
   genre: string;
   link?: string;
+  catalogArtist?: string;
+  verifiedUploader?: boolean;
+  derivative?: boolean;
   mood?: string;
   duration?: number;
 };
@@ -65,7 +68,11 @@ type Upload = {
   mood?: string;
   id: string;
   title: string;
-  user: { name: string };
+  user: { name: string; is_verified?: boolean };
+  is_available?: boolean;
+  remix_of?: { tracks?: unknown[] };
+  cover_original_song_title?: string;
+  is_ai_generated?: boolean;
   genre: string;
   permalink: string;
   artwork?: { "150x150"?: string; "480x480"?: string };
@@ -92,6 +99,7 @@ export async function search(
       !t.access?.stream ||
       t.is_stream_gated ||
       t.is_streamable === false ||
+      t.is_available === false ||
       t.is_unlisted ||
       !t.user?.name ||
       !t.title ||
@@ -104,6 +112,12 @@ export async function search(
         id: t.id,
         title: t.title,
         artist: t.user.name,
+        verifiedUploader: t.user.is_verified,
+        derivative: Boolean(
+          t.remix_of?.tracks?.length ||
+          t.cover_original_song_title ||
+          t.is_ai_generated,
+        ),
         genre: t.genre,
         duration: t.duration,
         mood: t.mood,
