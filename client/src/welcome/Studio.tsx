@@ -1,3 +1,4 @@
+import { ProviderPlayer } from "./ProviderPlayer";
 import { isPreview } from "./playback";
 import { vocalReleases } from "./vocals";
 import { useEffect, useRef, useState } from "react";
@@ -462,7 +463,12 @@ export function Counter({ deck: d, enter }: { deck: Deck; enter: () => void }) {
   );
 }
 
-export function Booth({ deck: d }: { deck: Deck }) {
+export function Booth({ deck: d, enter }: { deck: Deck; enter?: () => void }) {
+  const [expanded, expand] = useState(true);
+  const intro = !!enter;
+  useEffect(() => {
+    if (!intro) expand(false);
+  }, [intro]);
   const [page, open] = useState<"Music" | "Settings" | "Player" | null>(null);
   const dock = useRef<HTMLDivElement>(null);
   // Keep native video controls and portfolio actions reachable as they scroll under the dock.
@@ -471,6 +477,10 @@ export function Booth({ deck: d }: { deck: Deck }) {
     let frame = 0;
     function position() {
       frame = 0;
+      if (node.classList.contains("provider-dock")) {
+        node.classList.remove("raised");
+        return;
+      }
       const { left, right, height } = node.getBoundingClientRect();
       const y = innerHeight - height - 12;
       const blocked = [left + 10, (left + right) / 2, right - 10].some((x) =>
@@ -502,7 +512,10 @@ export function Booth({ deck: d }: { deck: Deck }) {
   }, []);
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
-    if (d.embed) open(null);
+    if (d.embed) {
+      open(null);
+      expand(true);
+    }
   }, [d.embed]);
   const p = d.prefs;
   useEffect(() => {
@@ -522,53 +535,70 @@ export function Booth({ deck: d }: { deck: Deck }) {
   ] as const;
   return (
     <div className="studio booth">
-      <div ref={dock} className="dock">
-        <button
-          aria-label={
-            p.enabled
-              ? "Expand music player, " +
-                p.track.title +
-                " by " +
-                (p.track.catalogArtist ?? p.track.artist)
-              : "Find music"
-          }
-          onClick={() => {
-            d.closeEmbed();
-            open(p.enabled ? "Player" : "Music");
-          }}
-        >
-          {p.enabled && art(p.track)}
-          <span>
-            {p.enabled ? p.track.title : "Music"}
+      <div
+        ref={dock}
+        className={d.embed ? "dock provider-dock" : "dock"}
+        style={intro && !d.embed ? { display: "none" } : undefined}
+      >
+        {d.embed ? (
+          <ProviderPlayer
+            deck={d}
+            enter={enter}
+            expanded={expanded}
+            expand={expand}
+            browse={(name) => {
+              expand(false);
+              open(name);
+            }}
+          />
+        ) : (
+          <>
+            <button
+              aria-label={
+                p.enabled
+                  ? "Expand music player, " +
+                    p.track.title +
+                    " by " +
+                    (p.track.catalogArtist ?? p.track.artist)
+                  : "Find music"
+              }
+              onClick={() => {
+                open(p.enabled ? "Player" : "Music");
+              }}
+            >
+              {p.enabled && art(p.track)}
+              <span>
+                {p.enabled ? p.track.title : "Music"}
+                {p.enabled && (
+                  <small>
+                    {d.error
+                      ? "Playback unavailable"
+                      : (p.track.catalogArtist ?? p.track.artist)}
+                  </small>
+                )}
+                {p.enabled && <Timeline deck={d} compact />}
+              </span>
+            </button>
             {p.enabled && (
-              <small>
-                {d.error
-                  ? "Playback unavailable"
-                  : (p.track.catalogArtist ?? p.track.artist)}
-              </small>
+              <button onClick={d.toggle}>
+                {d.interrupted
+                  ? "Cancel resume"
+                  : d.pending
+                    ? "Cancel"
+                    : d.playing
+                      ? "Pause"
+                      : "Play"}
+              </button>
             )}
-            {p.enabled && <Timeline deck={d} compact />}
-          </span>
-        </button>
-        {p.enabled && (
-          <button onClick={d.toggle}>
-            {d.interrupted
-              ? "Cancel resume"
-              : d.pending
-                ? "Cancel"
-                : d.playing
-                  ? "Pause"
-                  : "Play"}
-          </button>
+            <button
+              onClick={() => {
+                open("Settings");
+              }}
+            >
+              Settings
+            </button>
+          </>
         )}
-        <button
-          onClick={() => {
-            d.closeEmbed();
-            open("Settings");
-          }}
-        >
-          Settings
-        </button>
       </div>
       <dialog
         ref={dialog}
@@ -584,7 +614,12 @@ export function Booth({ deck: d }: { deck: Deck }) {
               <button
                 key={name}
                 aria-pressed={name === page}
-                onClick={() => open(name)}
+                onClick={() => {
+                  if (name === "Player" && d.embed) {
+                    open(null);
+                    expand(true);
+                  } else open(name);
+                }}
               >
                 {name}
               </button>
