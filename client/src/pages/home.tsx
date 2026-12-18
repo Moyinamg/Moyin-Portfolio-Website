@@ -899,6 +899,7 @@ export default function Home() {
                 >
                   Back to Top
                 </button>
+                <a href="/?intro=replay" className="block text-sm text-[#fff9e8]/65 transition-colors hover:text-[#20e6d6]">Replay introduction</a>
               </div>
             </div>
           </div>
