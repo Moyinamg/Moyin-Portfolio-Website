@@ -1,3 +1,4 @@
+import { youtube } from "./youtube";
 import { catalog } from "./music";
 import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
@@ -5,6 +6,7 @@ import { setupVite, serveStatic, log } from "./vite";
 
 const app = express();
 app.get("/api/catalog", catalog);
+app.get("/api/youtube", youtube);
 app.set("trust proxy", 1);
 
 declare module 'http' {

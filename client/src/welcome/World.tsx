@@ -1,4 +1,10 @@
-import { queueKey, forSong, fromPublicLink, type Player } from "./embeds";
+import {
+  discoverVideo,
+  queueKey,
+  forSong,
+  fromPublicLink,
+  type Player,
+} from "./embeds";
 import { usePlayable } from "./Availability";
 import { useState, useEffect, useRef, type ReactNode } from "react";
 import { destinations, directory } from "./providers";
@@ -79,18 +85,13 @@ export function World({
     const controller = new AbortController();
     active.current = controller;
     select({ id: row.id, message: "Checking playback…" });
-    const timer = setTimeout(() => controller.abort(), 12000);
-    try {
-      const track = await resolveSong(row, controller.signal);
-      if (controller.signal.aborted) return;
-      if (!track) {
-        select({
-          id: row.id,
-          message: "Listen here with " + alternative.provider,
-        });
-        latest.current.openEmbed(alternative);
-        return;
-      }
+    const nativeTimeout = AbortSignal.timeout(10000);
+    const track = await resolveSong(
+      row,
+      AbortSignal.any([controller.signal, nativeTimeout]),
+    ).catch(() => undefined);
+    if (controller.signal.aborted) return;
+    if (track) {
       select({
         id: row.id,
         track,
@@ -99,17 +100,18 @@ export function World({
           : "Original recording",
       });
       playMatch(track, alternative);
-    } catch {
-      if (active.current === controller) {
-        select({
-          id: row.id,
-          message: "Native check unavailable. Tap the title to retry.",
-        });
-        latest.current.openEmbed(alternative);
-      }
-    } finally {
-      clearTimeout(timer);
+      return;
     }
+    const player = await discoverVideo(
+      alternative,
+      row.id,
+      country,
+      clean,
+      AbortSignal.any([controller.signal, AbortSignal.timeout(8000)]),
+    );
+    if (controller.signal.aborted) return;
+    select({ id: row.id, message: "Listen here with " + player.provider });
+    latest.current.openEmbed(player);
   }
   useEffect(() => {
     select(undefined);

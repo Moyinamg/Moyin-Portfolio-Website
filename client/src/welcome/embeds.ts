@@ -132,3 +132,34 @@ export function fromPublicLink(input: string): Player | undefined {
       urls: { YouTube: youtube(id) },
     };
 }
+
+// Only selected recordings reach our server. Keep the catalog search and
+// verified native path independent of YouTube quota or SDK availability.
+export async function discoverVideo(
+  player: Player,
+  id: number,
+  country: string,
+  clean: boolean,
+  signal: AbortSignal,
+): Promise<Player> {
+  if (player.urls.YouTube || signal.aborted) return player;
+  try {
+    const query = new URLSearchParams({
+      id: String(id),
+      country,
+      clean: String(clean),
+    });
+    const response = await fetch("/api/youtube?" + query, { signal });
+    if (!response.ok) return player;
+    const { videoId } = await response.json();
+    if (typeof videoId === "string" && /^[\w-]{11}$/.test(videoId))
+      return {
+        ...player,
+        provider: "YouTube",
+        urls: { ...player.urls, YouTube: youtube(videoId) },
+      };
+  } catch {
+    /* A timeout or missing key leaves all prior options intact. */
+  }
+  return player;
+}
