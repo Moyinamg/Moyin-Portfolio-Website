@@ -134,6 +134,20 @@ export function World({
     direct && history.length ? label : term,
     filterRows ? results : null,
   );
+  function search(value: string) {
+    // Cancel a pending selection, never the recording already on the deck.
+    active.current?.abort();
+    active.current = null;
+    select(undefined);
+    if (history.length) {
+      visit([]);
+      setMode("artists");
+      setOnly(false);
+      setResults([]);
+      status("");
+    }
+    write(value);
+  }
   const open = (mode: Mode, id: number | string, label: string) =>
     visit((old) => [...old, { mode, label, term: String(id) }]);
   useEffect(() => {
@@ -208,10 +222,7 @@ export function World({
           aria-label="Search global catalog"
           value={text}
           placeholder="Artist, song or player link"
-          onChange={(e) => {
-            write(e.target.value);
-            visit([]);
-          }}
+          onChange={(e) => search(e.target.value)}
         />
         <select
           value={country}
@@ -322,7 +333,7 @@ export function World({
                       "The Weeknd",
                       "Beyoncé",
                     ].map((name) => (
-                      <button key={name} onClick={() => write(name)}>
+                      <button key={name} onClick={() => search(name)}>
                         {name}
                       </button>
                     ))}
@@ -357,7 +368,7 @@ export function World({
                               <button
                                 onClick={() => d.openEmbed(forSong(r, country))}
                               >
-                                YouTube video
+                                YouTube · Full video
                               </button>
                             )}
                             {forSong(r, country).urls.SoundCloud && (
@@ -380,7 +391,7 @@ export function World({
                                 })
                               }
                             >
-                              Apple preview
+                              Apple Music preview
                             </button>
                           </div>
                         )}
@@ -391,14 +402,14 @@ export function World({
                         kind !== "artists" && r.artist,
                         songs &&
                           forSong(r, country).urls.YouTube &&
-                          "YouTube video",
+                          "YouTube · Full video",
                         songs &&
                           forSong(r, country).urls.SoundCloud &&
                           "SoundCloud · Length varies",
                         songs &&
                           selection?.id !== r.id &&
                           (r.preview
-                            ? "Catalog · Preview listed"
+                            ? "Apple Music · Preview listed"
                             : "Catalog · Check availability"),
                         r.genre,
                         r.year,

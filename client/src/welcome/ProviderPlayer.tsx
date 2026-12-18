@@ -79,7 +79,9 @@ export function ProviderPlayer({
         {provider === "Apple Music"
           ? "Apple Music · Preview unless authorized for full playback"
           : provider === "YouTube"
-            ? "YouTube · Video availability varies"
+            ? urls["Apple Music"]
+              ? "YouTube · Full video where available"
+              : "YouTube · Video length varies"
             : "SoundCloud · Full track or preview set by uploader"}
       </small>
       <iframe
@@ -110,7 +112,7 @@ export function ProviderPlayer({
                 key={p}
                 onClick={() => deck.openEmbed({ ...item, provider: p })}
               >
-                Try {p}
+                Try {p === "Apple Music" ? "Apple Music preview" : p}
               </button>
             ))}
           {item.queueId && deck.queue.length > 1 && (
