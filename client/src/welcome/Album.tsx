@@ -1,3 +1,4 @@
+import { vocalReleases } from "./vocals";
 const songs = [
   ["My Little Universe", "Afro-fusion", "Curious"],
   ["No Ordinary Girl", "Afrobeats", "Defiant"],
@@ -21,7 +22,9 @@ export function Album() {
           <small>Debut album concept · View tracklist</small>
         </span>
       </summary>
-      <p>In development. Vocal recordings are not yet available.</p>
+      {!vocalReleases.length && (
+        <p>In development. Vocal recordings are not yet available.</p>
+      )}
       {songs.map(([title, genre, mood]) => (
         <div key={title}>
           <b>{title}</b>

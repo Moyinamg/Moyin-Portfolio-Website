@@ -1,5 +1,13 @@
+import { vocalReleases } from "./vocals";
 import { useEffect, useRef, useState } from "react";
-import { genres, localMatches, originals, time, type Track } from "./catalog";
+import {
+  fallbackArt,
+  genres,
+  localMatches,
+  originals,
+  time,
+  type Track,
+} from "./catalog";
 import type { Deck } from "./useDeck";
 import "./studio.css";
 import { World } from "./World";
@@ -9,8 +17,12 @@ import { discover } from "./providers";
 function art(t: Track) {
   return (
     <img
-      key={t.id}
-      src={t.art}
+      key={t.id + t.art}
+      src={t.art || fallbackArt}
+      onError={({ currentTarget }) => {
+        if (currentTarget.getAttribute("src") !== fallbackArt)
+          currentTarget.src = fallbackArt;
+      }}
       alt=""
       loading="lazy"
       referrerPolicy="no-referrer"
@@ -36,19 +48,23 @@ function Volume({ deck: d }: { deck: Deck }) {
 }
 function Transport({ deck: d }: { deck: Deck }) {
   const t = d.prefs.track;
+  const vocal = vocalReleases.find((r) => r.id === t.id);
   return (
     <div className="transport">
       <div className="credit">
         {art(t)}
         <div>
           <b>{t.title}</b>
-          <small>{t.artist}</small>
+          <small>
+            {t.link && "Uploaded by "}
+            {t.artist}
+          </small>
           <small>
             {t.genre} · {time(t.duration)}
           </small>
           {t.link && (
             <a href={t.link} target="_blank" rel="noreferrer">
-              Listen on Audius
+              Open Audius ↗
             </a>
           )}
         </div>
@@ -70,6 +86,13 @@ function Transport({ deck: d }: { deck: Deck }) {
           Next
         </button>
       </div>
+      {vocal && (
+        <details className="lineup">
+          <summary>Lyrics & credits</summary>
+          <p>{vocal.credits}</p>
+          <p style={{ whiteSpace: "pre-line" }}>{vocal.lyrics}</p>
+        </details>
+      )}
       <Volume deck={d} />
       <Modes deck={d} />
       <Feedback deck={d} />
@@ -136,13 +159,20 @@ function Cuts({
               {art(t)}
               <span>
                 <b>{t.title}</b>
-                <small>{t.artist}</small>
+                <small>
+                  {t.link && "Uploaded by "}
+                  {t.artist}
+                </small>
                 <small>
                   {[
                     t.genre,
                     t.mood,
                     time(t.duration),
-                    t.link ? "Stream" : "Full",
+                    !t.link
+                      ? "Full"
+                      : /\b(preview|snippet|teaser)\b/i.test(t.title)
+                        ? "Preview"
+                        : "Audius stream",
                   ]
                     .filter(Boolean)
                     .join(" · ")}
@@ -318,6 +348,12 @@ function Browse({ deck: d }: { deck: Deck }) {
           </div>
           <div className="bins" key={q} aria-label="Records">
             {!q && <Album />}
+            {items.some((t) => t.link) && (
+              <small className="rights">
+                Audius plays the available upload here. Versions and credits are
+                unverified.
+              </small>
+            )}
             <Cuts deck={d} items={items} />
             <div role="status">{message}</div>
             {message.includes("unavailable") && (

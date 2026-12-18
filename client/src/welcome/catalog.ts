@@ -1,3 +1,4 @@
+import { vocalReleases } from "./vocals";
 export type Track = {
   id: string;
   title: string;
@@ -40,17 +41,20 @@ export const originals: Track[] = [
     art: "/records/" + id + ".webp",
   };
 });
+originals.push(...vocalReleases);
+export const fallbackArt = "/records/monogram.svg";
 const api = "https://api.audius.co/v1/tracks/";
 const app = "app_name=MoyinAMG";
 export function source(t: Track) {
+  const release = vocalReleases.find((r) => r.id === t.id);
   return t.link
     ? api + encodeURIComponent(t.id) + "/stream?" + app
-    : "/records/" + t.id + ".mp3";
+    : (release?.audio ?? "/records/" + t.id + ".mp3");
 }
 export function localMatches(term: string) {
   const q = term.trim().toLowerCase();
   return originals.filter((t) =>
-    [t.artist, t.title, t.genre, "Instrumentals"]
+    [t.artist, t.title, t.genre, "audio" in t ? "Vocals" : "Instrumentals"]
       .join(" ")
       .toLowerCase()
       .includes(q),
@@ -92,7 +96,7 @@ export async function search(
       !t.user?.name ||
       !t.title ||
       !t.permalink?.startsWith("/") ||
-      !art?.startsWith("https://")
+      !t.id
     )
       return [];
     return [
@@ -103,7 +107,7 @@ export async function search(
         genre: t.genre,
         duration: t.duration,
         mood: t.mood,
-        art,
+        art: art?.startsWith("https://") ? art : fallbackArt,
         link: "https://audius.co" + t.permalink,
       },
     ];

@@ -6,7 +6,7 @@ export const playable = [
 ];
 export async function discover(term: string, signal: AbortSignal) {
   const results = await Promise.allSettled(
-    playable.map((provider) => provider.find(term, signal)),
+    playable.map((provider) => provider.find(artistQuery(term), signal)),
   );
   const seen = new Set<string>();
   const tracks: Track[] = [];
@@ -17,13 +17,21 @@ export async function discover(term: string, signal: AbortSignal) {
       return;
     }
     for (const t of r.value) {
-      const id = normalize(t.artist) + "/" + normalize(t.title);
+      const id = [
+        normalize(t.artist),
+        normalize(t.title),
+        t.duration ?? t.id,
+      ].join("/");
       if (!seen.has(id)) {
         tracks.push(t);
         seen.add(id);
       }
     }
   });
+  tracks.sort(
+    (a, b) =>
+      relevance(term, b.title, b.artist) - relevance(term, a.title, a.artist),
+  );
   return { tracks, failed };
 }
 export function normalize(s: string) {
@@ -34,6 +42,47 @@ export function normalize(s: string) {
     .replace(new RegExp("[^\\p{L}\\p{N}]+", "gu"), " ")
     .trim();
 }
+// Only expand complete artist queries. Leave partial names alone.
+const aliases = new Map([
+  ["wiz kid", "Wizkid"],
+  ["big wiz", "Wizkid"],
+  ["burnaboy", "Burna Boy"],
+  ["ololade asake", "Asake"],
+  ["buju bnxn", "BNXN"],
+  ["bnxn fka buju", "BNXN"],
+  ["ayrastarr", "Ayra Starr"],
+  ["blacksherif", "Black Sherif"],
+  ["unclewaffles", "Uncle Waffles"],
+  ["theweeknd", "The Weeknd"],
+]);
+export function artistQuery(term: string) {
+  return aliases.get(normalize(term)) ?? term.trim();
+}
+
+function relevance(term: string, name: string, credit: string) {
+  const q = normalize(artistQuery(term));
+  const title = normalize(name);
+  const artist = normalize(credit);
+  if (!q) return 0;
+  if (title === q || title.replaceAll(" ", "") === q.replaceAll(" ", ""))
+    return 5;
+  if (artist === q) return 4;
+  if (title.startsWith(q + " ")) return 3;
+  if ((" " + artist + " ").includes(" " + q + " ")) return 2;
+  return title.includes(q) ? 1 : 0;
+}
+
+function matchesCredit(artist: string, title: string, term: string) {
+  const guest = title.match(/\b(?:feat|ft|featuring|with|x)\b(.+)/i)?.[1] ?? "";
+  const q = normalize(artistQuery(term));
+  return (
+    !!q &&
+    [artist, guest].some((value) =>
+      (" " + normalize(value) + " ").includes(" " + q + " "),
+    )
+  );
+}
+
 export const destinations = {
   "Apple Music": (q: string, region: string) =>
     "https://music.apple.com/" + region.toLowerCase() + "/search?term=" + q,
@@ -56,6 +105,7 @@ type Row = {
   collectionViewUrl?: string;
   releaseDate?: string;
   trackNumber?: number;
+  trackCount?: number;
   discNumber?: number;
   trackExplicitness?: string;
   collectionExplicitness?: string;
@@ -67,6 +117,7 @@ export function parseCatalog(rows: Row[], query: Query) {
   const artist = mode === "artists";
   const album = mode === "albums" || mode === "releases";
   const seen = new Set<number>();
+  const editions = new Set<string>();
   const sorted = rows.flatMap((r) => {
     if (r.wrapperType !== (artist ? "artist" : album ? "collection" : "track"))
       return [];
@@ -94,12 +145,32 @@ export function parseCatalog(rows: Row[], query: Query) {
       return [];
     if (
       mode === "features" &&
-      (!normalize(r.trackName + " " + r.artistName).includes(normalize(term)) ||
+      (!matchesCredit(r.artistName, name, term) ||
         !/(?:\b(?:feat|ft|featuring|with|x)\b|&|,| × )/i.test(
           r.artistName + " " + r.trackName,
         ))
     )
       return [];
+    // Preserve separate profiles, editions and tracklist positions.
+    if (
+      !artist &&
+      mode !== "tracks" &&
+      r.collectionId &&
+      !album &&
+      r.trackTimeMillis
+    ) {
+      const key = JSON.stringify([
+        r.collectionId,
+        r.artistId,
+        normalize(r.artistName),
+        normalize(name),
+        r.trackTimeMillis,
+        r.trackExplicitness,
+        r.trackNumber,
+      ]);
+      if (editions.has(key)) return [];
+      editions.add(key);
+    }
     seen.add(id);
     return [
       {
@@ -109,6 +180,7 @@ export function parseCatalog(rows: Row[], query: Query) {
         artist: r.artistName,
         artistId: r.artistId,
         genre: r.primaryGenreName,
+        count: album ? r.trackCount : undefined,
         albumId: r.collectionId,
         year: r.releaseDate?.slice(0, 4),
         date: r.releaseDate || "",
@@ -119,15 +191,16 @@ export function parseCatalog(rows: Row[], query: Query) {
   });
   if (mode === "releases") sorted.sort((a, b) => b.date.localeCompare(a.date));
   if (mode === "tracks") sorted.sort((a, b) => a.order - b.order);
-  if (artist)
+  if (artist || mode === "songs" || mode === "albums")
     sorted.sort(
       (a, b) =>
-        Number(normalize(b.name) === normalize(term)) -
-        Number(normalize(a.name) === normalize(term)),
+        relevance(term, b.name, b.artist) - relevance(term, a.name, a.artist),
     );
   return sorted;
 }
 export async function directory(query: Query, signal: AbortSignal) {
+  if (["artists", "features"].includes(query.mode))
+    query = { ...query, term: artistQuery(query.term) };
   const url = appleUrl(query);
   let response: Response;
   try {

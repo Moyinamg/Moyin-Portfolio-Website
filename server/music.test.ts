@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { appleUrl, type Query } from "../shared/music";
-import { parseCatalog } from "../client/src/welcome/providers";
+import { artistQuery, parseCatalog } from "../client/src/welcome/providers";
 import { localMatches, source } from "../client/src/welcome/catalog";
 
 const query: Query = {
@@ -96,4 +96,58 @@ test("Collaborations require a guest or joint credit", () => {
 test("Unreleased album tracks cannot play as original instrumentals", () => {
   assert.equal(localMatches("No Ordinary Girl").length, 0);
   assert.equal(source(localMatches("Afterglow")[0]), "/records/afterglow.mp3");
+});
+
+test("Artist aliases expand only complete queries and distinct profiles survive", () => {
+  assert.equal(artistQuery("Big Wiz"), "Wizkid");
+  assert.equal(artistQuery("BlackSherif"), "Black Sherif");
+  assert.equal(artistQuery("Big Wiz remix"), "Big Wiz remix");
+  const artists = parseCatalog(
+    [
+      { ...row, artistName: "Beyoncé Band" },
+      { ...row, artistName: "Beyoncé", artistId: 2 },
+      { ...row, artistName: "Beyonce", artistId: 3 },
+    ],
+    { ...query, term: "Beyonce" },
+  );
+  assert.deepEqual(
+    artists.map((a) => a.id),
+    [2, 3, 1],
+  );
+});
+
+test("Guest credits match complete names and exclude unrelated title mentions", () => {
+  const results = parseCatalog(
+    [
+      { ...song, artistName: "Other & Another", trackName: "Example" },
+      { ...song, artistName: "Examples & Another", trackId: 6 },
+      {
+        ...song,
+        artistName: "Other",
+        trackId: 7,
+        trackName: "Song (feat. Example)",
+      },
+    ],
+    { ...query, mode: "features" },
+  );
+  assert.deepEqual(
+    results.map((r) => r.id),
+    [7],
+  );
+});
+
+test("Duplicate song metadata is collapsed within a release while versions survive", () => {
+  const record = { ...song, collectionId: 20, trackTimeMillis: 120000 };
+  const results = parseCatalog(
+    [
+      record,
+      { ...record, trackId: 6 },
+      { ...record, trackId: 7, collectionId: 21 },
+    ],
+    { ...query, mode: "songs" },
+  );
+  assert.deepEqual(
+    results.map((r) => r.id),
+    [5, 7],
+  );
 });

@@ -145,6 +145,23 @@ export function World({
       </small>
       <div className="bins world" key={[country, term, kind].join("-")}>
         <div role="status">{message}</div>
+        {!term && mode === "artists" && (
+          <div className="outlets">
+            {[
+              "FOLA",
+              "Qing Madi",
+              "Asake",
+              "Black Sherif",
+              "Tyla",
+              "The Weeknd",
+              "Beyoncé",
+            ].map((name) => (
+              <button key={name} onClick={() => write(name)}>
+                {name}
+              </button>
+            ))}
+          </div>
+        )}
         {message.includes("Retry") && (
           <button onClick={() => again(retry + 1)}>Retry</button>
         )}
@@ -158,6 +175,7 @@ export function World({
                 kind !== "artists" && r.artist,
                 r.genre,
                 r.year,
+                r.count && r.count + (r.count === 1 ? " track" : " tracks"),
                 time(r.seconds),
               ]
                 .filter(Boolean)
