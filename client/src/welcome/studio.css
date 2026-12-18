@@ -705,3 +705,14 @@
 .studio .world .catalog-title {
   overflow-wrap: anywhere;
 }
+.studio .global-modes {
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+}
+.studio .global-modes button {
+  padding-inline: 4px;
+}
+.studio .global-modes button:last-child:not([aria-pressed="true"]) {
+  color: inherit;
+}

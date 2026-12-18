@@ -64,6 +64,7 @@ function relevance(term: string, name: string, credit: string) {
   const title = normalize(name);
   const artist = normalize(credit);
   if (!q) return 0;
+  if (artist + " " + title === q || title + " " + artist === q) return 6;
   if (title === q || title.replaceAll(" ", "") === q.replaceAll(" ", ""))
     return 5;
   if (artist === q) return 4;
@@ -111,6 +112,7 @@ type Row = {
   collectionExplicitness?: string;
   primaryGenreName?: string;
   trackTimeMillis?: number;
+  previewUrl?: string;
 };
 export function parseCatalog(rows: Row[], query: Query) {
   const { mode, clean, term } = query;
@@ -180,6 +182,7 @@ export function parseCatalog(rows: Row[], query: Query) {
         artist: r.artistName,
         artistId: r.artistId,
         genre: r.primaryGenreName,
+        preview: !!r.previewUrl,
         count: album ? r.trackCount : undefined,
         albumId: r.collectionId,
         year: r.releaseDate?.slice(0, 4),

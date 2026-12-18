@@ -1,4 +1,4 @@
-import { originals, search, type Track } from "./catalog";
+import { originals, search, source, type Track } from "./catalog";
 import { artistQuery, normalize } from "./providers";
 
 type Song = { artist: string; name: string; seconds: number };
@@ -6,44 +6,140 @@ export function isPreview(title: string) {
   return /\b(preview|snippet|teaser)\b/i.test(title);
 }
 
-// The directory provides metadata, not a streaming license. Never substitute a
-// fuzzy search hit, shortened clip or a remix for a requested recording.
+function credits(value: string) {
+  return value
+    .split(/\s*(?:,|&|×|\b(?:featuring|feat|ft)\.?\s+|\s+x\s+)\s*/i)
+    .map((s) => normalize(artistQuery(s)))
+    .filter(Boolean);
+}
+function parts(song: Song) {
+  const split = song.name.split(/\s*[(\[]?(?:\bfeat(?:uring)?|\bft)\.?\s+/i);
+  return {
+    title: normalize(split[0]),
+    names: [
+      ...credits(song.artist),
+      ...credits(split.slice(1).join(",")).map((s) => s.trim()),
+    ],
+  };
+}
+
+// Preserve version and guest credits. Only discard technical suffixes, never
+// labels such as cover, live, sped up, instrumental or remix.
+function rank(song: Song, candidates: Track[]) {
+  const { title, names } = parts(song);
+  if (!names.length || !title || !song.seconds) return [];
+  const artists = names.join(" ");
+  const reversed = [...names].reverse().join(" ");
+  const expected = new Set([
+    artists + " " + title,
+    title + " " + artists,
+    reversed + " " + title,
+    title + " " + reversed,
+    [names[0], title, ...names.slice(1)].join(" "),
+  ]);
+  return candidates
+    .flatMap((t) => {
+      if (!t.duration || isPreview(t.title) || t.derivative) return [];
+      const delta = Math.abs(t.duration - song.seconds);
+      if (delta > Math.min(6, song.seconds * 0.05)) return [];
+      const raw = t.title.replace(
+        /\s*\((?:320(?:kbps)?|official audio|lyrics?)\)\s*$/i,
+        "",
+      );
+      const name = normalize(
+        raw.replace(/\b(?:feat(?:uring)?|ft)\.?\s+/gi, " "),
+      );
+      const direct = credits(t.artist).join(" ") === artists;
+      if (
+        !(direct && title === name) &&
+        !expected.has(name) &&
+        !(
+          normalize(artistQuery(t.artist)) === names[0] &&
+          expected.has(names[0] + " " + name)
+        )
+      )
+        return [];
+      const priority =
+        (!t.link ? 40 : direct && t.verifiedUploader ? 30 : direct ? 20 : 10) -
+        delta;
+      return [{ t, priority }];
+    })
+    .sort((a, b) => b.priority - a.priority)
+    .map((x) => x.t);
+}
 export function bestMatch(song: Song, candidates: Track[]) {
-  const artist = normalize(artistQuery(song.artist));
-  const title = normalize(song.name);
-  if (!artist || !title || !song.seconds) return;
-  let best: Track | undefined;
-  let score = -Infinity;
-  for (const t of candidates) {
-    if (!t.duration || isPreview(t.title) || t.derivative) continue;
-    const delta = Math.abs(t.duration - song.seconds);
-    if (delta > Math.min(6, song.seconds * 0.05)) continue;
-    const name = normalize(t.title);
-    const direct = normalize(t.artist) === artist;
-    if (
-      !(direct && title === name) &&
-      name !== artist + " " + title &&
-      name !== title + " " + artist
+  return rank(song, candidates)[0];
+}
+
+export function queries(song: Song) {
+  const { names, title } = parts(song);
+  return Array.from(
+    new Set([
+      artistQuery(song.artist) + " " + song.name,
+      names[0] + " " + title,
+      names[0],
+    ]),
+  )
+    .filter(
+      (q, i) =>
+        i === 0 || normalize(q) !== normalize(song.artist + " " + song.name),
     )
-      continue;
-    const priority =
-      (!t.link ? 40 : direct && t.verifiedUploader ? 30 : direct ? 20 : 10) -
-      delta;
-    if (priority > score) {
-      score = priority;
-      best = t;
+    .slice(0, 3);
+}
+
+const cache = new Map<string, { until: number; tracks: Track[] }>();
+async function lookup(q: string, signal: AbortSignal) {
+  const hit = cache.get(q);
+  if (hit && hit.until > Date.now()) return hit.tracks;
+  const tracks = await search(q, signal);
+  if (cache.size >= 60) cache.delete(cache.keys().next().value!);
+  cache.set(q, { until: Date.now() + 120000, tracks });
+  return tracks;
+}
+
+// Confirm the browser can load media, without starting playback or retaining
+// signed URLs. Metadata alone from the catalog cannot establish this.
+export function canLoad(t: Track, signal: AbortSignal) {
+  if (signal.aborted) return Promise.resolve(false);
+  return new Promise<boolean>((resolve) => {
+    const audio = new Audio();
+    const cancel = () => finish(false);
+    const timer = setTimeout(cancel, 6500);
+    function finish(ok: boolean) {
+      clearTimeout(timer);
+      signal.removeEventListener("abort", cancel);
+      audio.onloadedmetadata = audio.onerror = null;
+      audio.removeAttribute("src");
+      audio.load();
+      resolve(ok);
     }
-  }
-  return best;
+    signal.addEventListener("abort", cancel, { once: true });
+    audio.preload = "metadata";
+    audio.onloadedmetadata = () =>
+      finish(
+        Number.isFinite(audio.duration) &&
+          !!t.duration &&
+          Math.abs(audio.duration - t.duration) < 4,
+      );
+    audio.onerror = cancel;
+    audio.src = source(t);
+  });
 }
 
 export async function resolveSong(song: Song, signal: AbortSignal) {
   const local = bestMatch(song, originals);
-  if (local) return local;
-  const uploads = await search(
-    artistQuery(song.artist) + " " + song.name,
-    signal,
-  );
-  const match = bestMatch(song, uploads);
-  return match && { ...match, catalogArtist: song.artist };
+  if (local && (await canLoad(local, signal))) return local;
+  const tried = new Set<string>();
+  for (const q of queries(song)) {
+    signal.throwIfAborted();
+    const tracks = await lookup(q, signal);
+    for (const track of rank(song, tracks)) {
+      if (tried.has(track.id)) continue;
+      tried.add(track.id);
+      if (await canLoad(track, signal))
+        return { ...track, catalogArtist: song.artist };
+    }
+  }
+  signal.throwIfAborted();
+  return undefined;
 }

@@ -370,6 +370,7 @@ function Browse({ deck: d }: { deck: Deck }) {
           deck={d}
           text={text}
           write={write}
+          renderTracks={(tracks) => <Cuts deck={d} items={tracks} />}
           renderMatch={(track, start) => (
             <Cuts deck={d} items={[track]} start={start} />
           )}

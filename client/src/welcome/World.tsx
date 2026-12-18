@@ -1,8 +1,9 @@
+import { ApplePlayer, usePlayable } from "./Availability";
 import { useState, useEffect, useRef, type ReactNode } from "react";
 import { destinations, directory } from "./providers";
 import { modes, regions, type Mode } from "@shared/music";
 import { resolveSong } from "./playback";
-import { time, type Track } from "./catalog";
+import { originals, time, type Track } from "./catalog";
 import type { Deck } from "./useDeck";
 
 type View = { term: string; mode: Mode; label: string };
@@ -11,13 +12,16 @@ export function World({
   text,
   write,
   renderMatch,
+  renderTracks,
 }: {
   deck: Deck;
+  renderTracks: (tracks: Track[]) => ReactNode;
   renderMatch: (track: Track, start: (track: Track) => void) => ReactNode;
   text: string;
   write: (v: string) => void;
 }) {
   const { country, clean } = d.prefs;
+  const [only, setOnly] = useState(false);
   const [history, visit] = useState<View[]>([]);
   const [mode, setMode] = useState<Mode>("artists");
   const view = history.at(-1) ?? {
@@ -32,6 +36,7 @@ export function World({
     id: number;
     message: string;
     track?: Track;
+    fallback?: boolean;
   }>();
   const active = useRef<AbortController | null>(null);
   const latest = useRef(d);
@@ -62,14 +67,18 @@ export function World({
       const track = await resolveSong(row, controller.signal);
       if (controller.signal.aborted) return;
       if (!track) {
-        select({ id: row.id, message: "No matching stream available here." });
+        select({
+          id: row.id,
+          message: "No native match · Apple controls availability.",
+          fallback: true,
+        });
         return;
       }
       select({
         id: row.id,
         track,
         message: track.link
-          ? "Audius match · Recording unverified"
+          ? "Full-length Audius match · Recording unverified"
           : "Original recording",
       });
       playMatch(track);
@@ -77,7 +86,8 @@ export function World({
       if (active.current === controller)
         select({
           id: row.id,
-          message: "Couldn’t check playback. Tap the title to retry.",
+          message: "Native check unavailable. Tap the title to retry.",
+          fallback: true,
         });
     } finally {
       clearTimeout(timer);
@@ -90,14 +100,26 @@ export function World({
       active.current = null;
       request?.abort();
     };
-  }, [view.term, view.mode, country, clean]);
+  }, [view.term, view.mode, country, clean, only]);
   const [message, status] = useState("");
   const [retry, again] = useState(0);
   const { term, mode: kind, label } = view;
+  const songs = !["artists", "albums", "releases"].includes(kind);
+  const filterRows = history.length > 0 && songs;
+  const direct = only && !filterRows;
+  const available = usePlayable(
+    only,
+    direct && history.length ? label : term,
+    filterRows ? results : null,
+  );
   const open = (mode: Mode, id: number | string, label: string) =>
     visit((old) => [...old, { mode, label, term: String(id) }]);
   useEffect(() => {
     setResults([]);
+    if (direct) {
+      status("");
+      return;
+    }
     if (!term) {
       status("Search an artist, album or song across storefronts.");
       return;
@@ -139,7 +161,7 @@ export function World({
       clearTimeout(delay);
       controller.abort();
     };
-  }, [term, kind, country, clean, retry, history.length]);
+  }, [term, kind, country, clean, retry, history.length, direct]);
   const external = (q: string) => (
     <div className="outlets">
       {Object.entries(destinations).map(([name, url]) => (
@@ -184,133 +206,183 @@ export function World({
           ))}
         </select>
       </div>
-      <div className="shelf">
-        {history.length ? (
-          <>
-            <button onClick={() => visit((old) => old.slice(0, -1))}>
-              Back
-            </button>
-            <b>{label}</b>
-            <small>{modes[kind]}</small>
-          </>
+      <div className="shelf global-modes">
+        <button aria-pressed={only} onClick={() => setOnly(!only)}>
+          Playable only {only ? "✓" : ""}
+        </button>
+        {only ? (
+          <button onClick={() => setOnly(false)}>Browse catalog</button>
         ) : (
-          (["artists", "songs", "albums"] as const).map((m) => (
-            <button
-              key={m}
-              aria-pressed={mode === m}
-              onClick={() => setMode(m)}
-            >
-              {modes[m]}
-            </button>
-          ))
+          <>
+            {history.length ? (
+              <>
+                <button onClick={() => visit((old) => old.slice(0, -1))}>
+                  Back
+                </button>
+                <b>{label}</b>
+                <small>{modes[kind]}</small>
+              </>
+            ) : (
+              (["artists", "songs", "albums"] as const).map((m) => (
+                <button
+                  key={m}
+                  aria-pressed={mode === m}
+                  onClick={() => setMode(m)}
+                >
+                  {modes[m]}
+                </button>
+              ))
+            )}
+          </>
         )}
       </div>
-      <small className="rights">
-        Select a song to check for in-site playback. Apple Music links open
-        separately and may require a subscription.{" "}
-        {clean ? "Marked explicit releases hidden." : ""}
-      </small>
-      <div className="bins world" key={[country, term, kind].join("-")}>
-        <div role="status">{message}</div>
-        {!term && mode === "artists" && (
-          <div className="outlets">
-            {[
-              "FOLA",
-              "Qing Madi",
-              "Asake",
-              "Black Sherif",
-              "Tyla",
-              "The Weeknd",
-              "Beyoncé",
-            ].map((name) => (
-              <button key={name} onClick={() => write(name)}>
-                {name}
-              </button>
-            ))}
+      {only ? (
+        <>
+          <small className="rights">
+            {filterRows
+              ? "Checking this tracklist"
+              : "Originals and matching Audius uploads"}{" "}
+            · Media checked. Uploads may include remixes or covers.
+          </small>
+          <div className="bins">
+            {renderTracks(available.tracks)}
+            <div role="status">{available.message || message}</div>
+            {available.more && (
+              <button onClick={available.more}>Check six more</button>
+            )}
           </div>
-        )}
-        {message.includes("Retry") && (
-          <button onClick={() => again(retry + 1)}>Retry</button>
-        )}
-        {results.map((r) => (
-          <article key={r.id}>
-            <button
-              className="catalog-title"
-              onClick={() => {
-                if (kind === "artists") open("releases", r.id, r.name);
-                else if (kind === "albums" || kind === "releases")
-                  open("tracks", r.id, r.name);
-                else void listen(r);
-              }}
-            >
-              {r.name}
-            </button>
-            {selection?.id === r.id && (
+        </>
+      ) : (
+        <>
+          <small className="rights">
+            Apple catalog · Select a song to check full playback. Embedded
+            listening may require sign-in.{" "}
+            {clean ? "Marked explicit releases hidden." : ""}
+          </small>
+          <div className="bins world" key={[country, term, kind].join("-")}>
+            <div role="status">{message}</div>
+            {!term && (
               <>
-                <small role="status">{selection.message}</small>
-                {selection.track && renderMatch(selection.track, playMatch)}
+                <small>Play now · MOYIN AMG Originals</small>
+                {renderTracks(originals.slice(0, 2))}
               </>
             )}
-            <small>
-              {[
-                kind !== "artists" && r.artist,
-                r.genre,
-                r.year,
-                r.count && r.count + (r.count === 1 ? " track" : " tracks"),
-                time(r.seconds),
-              ]
-                .filter(Boolean)
-                .join(" · ")}
-            </small>
-            <div className="outlets">
-              {kind === "artists" ? (
-                <>
-                  <button onClick={() => open("releases", r.id, r.name)}>
-                    Albums & singles
+            {!term && mode === "artists" && (
+              <div className="outlets">
+                {[
+                  "FOLA",
+                  "Qing Madi",
+                  "Asake",
+                  "Black Sherif",
+                  "Tyla",
+                  "The Weeknd",
+                  "Beyoncé",
+                ].map((name) => (
+                  <button key={name} onClick={() => write(name)}>
+                    {name}
                   </button>
-                  <button onClick={() => open("popular", r.id, r.name)}>
-                    Songs
-                  </button>
-                  <button onClick={() => open("features", r.name, r.name)}>
-                    Collaborations
-                  </button>
-                </>
-              ) : (
-                <>
-                  {kind !== "tracks" && r.albumId && (
-                    <button onClick={() => open("tracks", r.albumId!, r.name)}>
-                      Tracklist
-                    </button>
+                ))}
+              </div>
+            )}
+            {message.includes("Retry") && (
+              <button onClick={() => again(retry + 1)}>Retry</button>
+            )}
+            {results.map((r) => (
+              <article key={r.id}>
+                <button
+                  className="catalog-title"
+                  onClick={() => {
+                    if (kind === "artists") open("releases", r.id, r.name);
+                    else if (kind === "albums" || kind === "releases")
+                      open("tracks", r.id, r.name);
+                    else void listen(r);
+                  }}
+                >
+                  {r.name}
+                </button>
+                {selection?.id === r.id && (
+                  <>
+                    <small role="status">{selection.message}</small>
+                    {selection.track && renderMatch(selection.track, playMatch)}
+                    {selection.message !== "Checking playback…" && (
+                      <ApplePlayer
+                        fallback={selection.fallback}
+                        song={r}
+                        country={country}
+                        deck={d}
+                      />
+                    )}
+                  </>
+                )}
+                <small>
+                  {[
+                    kind !== "artists" && r.artist,
+                    songs &&
+                      selection?.id !== r.id &&
+                      (r.preview
+                        ? "Catalog · Preview listed"
+                        : "Catalog · Check availability"),
+                    r.genre,
+                    r.year,
+                    r.count && r.count + (r.count === 1 ? " track" : " tracks"),
+                    time(r.seconds),
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </small>
+                <div className="outlets">
+                  {kind === "artists" ? (
+                    <>
+                      <button onClick={() => open("releases", r.id, r.name)}>
+                        Albums & singles
+                      </button>
+                      <button onClick={() => open("popular", r.id, r.name)}>
+                        Songs
+                      </button>
+                      <button onClick={() => open("features", r.name, r.name)}>
+                        Collaborations
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      {kind !== "tracks" && r.albumId && (
+                        <button
+                          onClick={() => open("tracks", r.albumId!, r.name)}
+                        >
+                          Tracklist
+                        </button>
+                      )}
+                      {r.artistId && (
+                        <button
+                          onClick={() => open("releases", r.artistId, r.artist)}
+                        >
+                          Artist releases
+                        </button>
+                      )}
+                    </>
                   )}
-                  {r.artistId && (
-                    <button
-                      onClick={() => open("releases", r.artistId, r.artist)}
-                    >
-                      Artist releases
-                    </button>
-                  )}
-                </>
-              )}
-              <a
-                href={r.link}
-                target="_blank"
-                rel="noreferrer"
-                onClick={d.pause}
-              >
-                Apple Music ↗
-              </a>
-            </div>
-          </article>
-        ))}
-        {term && (
-          <>
-            <small className="rights">
-              Search externally · Availability and filters vary
-            </small>
-            {external(label)}
-          </>
-        )}
-      </div>
+                  <a
+                    href={r.link}
+                    target="_blank"
+                    rel="noreferrer"
+                    onClick={d.pause}
+                  >
+                    Apple Music ↗
+                  </a>
+                </div>
+              </article>
+            ))}
+            {term && (
+              <>
+                <small className="rights">
+                  Search externally · Availability and filters vary
+                </small>
+                {external(label)}
+              </>
+            )}
+          </div>
+        </>
+      )}
     </>
   );
 }

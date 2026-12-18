@@ -151,3 +151,23 @@ test("Duplicate song metadata is collapsed within a release while versions survi
     [5, 7],
   );
 });
+
+test("Combined artist and title outrank a cover whose name contains both", () => {
+  const found = parseCatalog(
+    [
+      {
+        ...song,
+        artistName: "Other",
+        trackName: "Adele Set Fire to the Rain Piano Cover",
+      },
+      {
+        ...song,
+        artistName: "Adele",
+        trackName: "Set Fire to the Rain",
+        trackId: 20,
+      },
+    ],
+    { ...query, mode: "songs", term: "Adele Set Fire to the Rain" },
+  );
+  assert.equal(found[0].id, 20);
+});

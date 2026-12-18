@@ -36,3 +36,44 @@ test("Matching excludes marked clips, alternate recordings and ambiguous titles"
     assert.equal(bestMatch(song, [{ ...upload, ...change }]), undefined);
   }
 });
+
+test("Featured artists and reversed joint credits still require the right version", () => {
+  const duet = {
+    artist: "Davido",
+    name: "With You (feat. Omah Lay)",
+    seconds: 136,
+  };
+  const recording = {
+    ...upload,
+    title: "Davido - With You ft Omah Lay",
+    duration: 136,
+  };
+  assert.equal(bestMatch(duet, [recording]), recording);
+  assert.equal(
+    bestMatch(duet, [{ ...recording, title: "Davido With You" }]),
+    undefined,
+  );
+  assert.equal(
+    bestMatch(duet, [
+      { ...recording, title: "Davido With You ft Omah Lay (Cover)" },
+    ]),
+    undefined,
+  );
+  assert.ok(
+    bestMatch({ ...duet, artist: "Omah Lay & Davido", name: "With You" }, [
+      { ...recording, title: "Davido Omah Lay With You" },
+    ]),
+  );
+});
+
+test("Aliases, accents and technical suffixes preserve the title and length constraints", () => {
+  assert.ok(
+    bestMatch({ ...song, artist: "Big Wiz" }, [
+      { ...upload, title: "Wizkid - Féel (320)" },
+    ]),
+  );
+  assert.equal(
+    bestMatch(song, [{ ...upload, title: "Davido Feel (Official Video)" }]),
+    undefined,
+  );
+});
