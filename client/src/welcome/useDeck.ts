@@ -1,3 +1,4 @@
+import type { Player } from "./embeds";
 import { useLayoutEffect, useEffect, useRef, useState } from "react";
 import { originals, source, type Track } from "./catalog";
 
@@ -62,6 +63,7 @@ export function useDeck() {
     setInterrupted(value);
   }
   const request = useRef(0);
+  const alternative = useRef<Player | null>(null);
   const [volumeSupported, canAdjust] = useState(true);
   function update(changes: Partial<Preferences>) {
     set((prev) => ({ ...prev, ...changes }));
@@ -95,23 +97,40 @@ export function useDeck() {
   }
   function pause() {
     ++request.current;
+    alternative.current = null;
     markInterruption(false);
     audio.current?.pause();
     waiting(false);
     playingNow(false);
   }
+  const [embed, setEmbed] = useState<Player | null>(null);
+  function closeEmbed() {
+    setEmbed(null);
+  }
+  function openEmbed(player: Player) {
+    if (videoActive()) {
+      report("Pause the video first.");
+      return;
+    }
+    pause();
+    report("");
+    setEmbed(player);
+  }
   function off() {
+    closeEmbed();
     pause();
     update({ enabled: false });
     report("");
   }
-  function play(track = prefs.track, list = queue) {
+  function play(track = prefs.track, list = queue, fallback?: Player) {
     if (prefs.interrupt && videoActive()) {
       report("Pause the video first.");
       return;
     }
     const el = audio.current!;
+    closeEmbed();
     const token = ++request.current;
+    alternative.current = fallback ?? null;
     markInterruption(false);
     report("");
     update({ track, enabled: true });
@@ -123,8 +142,12 @@ export function useDeck() {
     const url = source(track);
     if (el.getAttribute("src") !== url || el.error) el.src = url;
     waiting(true);
-    el.play().catch(() => {
+    el.play().catch((err) => {
       if (token !== request.current) return;
+      if (alternative.current && err.name === "NotSupportedError") {
+        openEmbed(alternative.current);
+        return;
+      }
       waiting(false);
       playingNow(false);
       report("Playback unavailable. Try another record or press play again.");
@@ -190,8 +213,10 @@ export function useDeck() {
     function changed(e: Event) {
       if (!(e.target instanceof HTMLVideoElement)) return;
       window.clearTimeout(timer);
-      if (e.type === "play") check();
-      else timer = window.setTimeout(check, 180);
+      if (e.type === "play") {
+        closeEmbed();
+        check();
+      } else timer = window.setTimeout(check, 180);
     }
     const events = ["play", "pause", "ended", "emptied", "error"];
     events.forEach((name) => document.addEventListener(name, changed, true));
@@ -233,7 +258,7 @@ export function useDeck() {
     },
     onEnded: () => {
       playingNow(false);
-      if (!prefs.enabled) return;
+      if (!prefs.enabled || embed) return;
       if (prefs.repeat === "One") {
         play();
         return;
@@ -242,6 +267,11 @@ export function useDeck() {
         move(1);
     },
     onError: () => {
+      if (embed) return;
+      if (alternative.current) {
+        openEmbed(alternative.current);
+        return;
+      }
       waiting(false);
       playingNow(false);
       report("This track is unavailable. Try another record.");
@@ -249,6 +279,9 @@ export function useDeck() {
   };
   return {
     audio,
+    embed,
+    openEmbed,
+    closeEmbed,
     events,
     prefs,
     update,

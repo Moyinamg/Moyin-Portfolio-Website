@@ -283,6 +283,11 @@ function Browse({ deck: d }: { deck: Deck }) {
   const q = text.trim();
   useEffect(() => {
     if (section !== "Records") return;
+    if (/^https?:\/\//i.test(q)) {
+      list([]);
+      status("Open public track links in Worldwide.");
+      return;
+    }
     list(localMatches(q));
     if (!q) {
       status("");
@@ -302,7 +307,7 @@ function Browse({ deck: d }: { deck: Deck }) {
             ? "Audius unavailable. Try Originals or Worldwide."
             : tracks.length
               ? ""
-              : "No playable matches. Try Worldwide for external listening.",
+              : "No playable matches. Try Worldwide for other players.",
         );
       } finally {
         clearTimeout(timeout);
@@ -496,6 +501,9 @@ export function Booth({ deck: d }: { deck: Deck }) {
     };
   }, []);
   const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    if (d.embed) open(null);
+  }, [d.embed]);
   const p = d.prefs;
   useEffect(() => {
     if (page) {
@@ -524,7 +532,10 @@ export function Booth({ deck: d }: { deck: Deck }) {
                 (p.track.catalogArtist ?? p.track.artist)
               : "Find music"
           }
-          onClick={() => open(p.enabled ? "Player" : "Music")}
+          onClick={() => {
+            d.closeEmbed();
+            open(p.enabled ? "Player" : "Music");
+          }}
         >
           {p.enabled && art(p.track)}
           <span>
@@ -550,7 +561,14 @@ export function Booth({ deck: d }: { deck: Deck }) {
                   : "Play"}
           </button>
         )}
-        <button onClick={() => open("Settings")}>Settings</button>
+        <button
+          onClick={() => {
+            d.closeEmbed();
+            open("Settings");
+          }}
+        >
+          Settings
+        </button>
       </div>
       <dialog
         ref={dialog}

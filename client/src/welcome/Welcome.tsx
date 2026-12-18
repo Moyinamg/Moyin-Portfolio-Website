@@ -1,3 +1,4 @@
+import { ProviderPlayer } from "./ProviderPlayer";
 import "./welcome.css";
 import { useDeck, preferences } from "./useDeck";
 import { Booth, Counter } from "./Studio";
@@ -204,6 +205,10 @@ export default function Welcome() {
   return (
     <>
       <audio ref={deck.audio} {...deck.events} preload="none" />
+      <ProviderPlayer
+        deck={deck}
+        enter={step === -1 ? undefined : transition}
+      />
       {step === -1 && <Booth deck={deck} />}
       {(step === -1 || (leaving && scene === "sound")) && (
         <div

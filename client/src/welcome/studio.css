@@ -716,3 +716,43 @@
 .studio .global-modes button:last-child:not([aria-pressed="true"]) {
   color: inherit;
 }
+
+.studio.provider-player {
+  position: fixed;
+  z-index: 1010;
+  left: 12px;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  width: min(396px, calc(100vw - 24px));
+  background: var(--ink);
+  border: 1px solid #fff3da70;
+  box-shadow: 3px 3px var(--red);
+  padding: 0 10px 8px;
+  color: var(--paper);
+}
+.provider-player .provider-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.provider-player .provider-head button {
+  flex: none;
+  font-size: 14px;
+}
+.provider-player small {
+  white-space: normal;
+  margin-bottom: 6px;
+}
+.provider-player iframe {
+  display: block;
+  border: none;
+  width: 100%;
+}
+@media (max-width: 740px) {
+  .studio.provider-player {
+    top: max(12px, env(safe-area-inset-top));
+    bottom: auto;
+    max-height: calc(100dvh - 24px);
+    overflow-y: auto;
+  }
+}

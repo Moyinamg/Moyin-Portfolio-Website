@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { canLoad, isPreview, resolveSong } from "./playback";
 import { artistQuery, discover, normalize } from "./providers";
 import { originals, type Track } from "./catalog";
-import type { Deck } from "./useDeck";
 
 type Song = { id: number; artist: string; name: string; seconds: number };
 export function usePlayable(
@@ -86,69 +85,4 @@ export function usePlayable(
     more:
       rows && limit < rows.length ? () => setLimit((n) => n + 6) : undefined,
   };
-}
-
-// Apple owns playback, user authorization and preview limits inside this frame.
-export function ApplePlayer({
-  song,
-  fallback,
-  country,
-  deck,
-}: {
-  song: Song;
-  fallback?: boolean;
-  country: string;
-  deck: Deck;
-}) {
-  const [open, setOpen] = useState(
-    Boolean(
-      fallback &&
-      !deck.playing &&
-      !deck.pending &&
-      !deck.interrupted &&
-      !Array.from(document.querySelectorAll("video")).some((v) => !v.paused),
-    ),
-  );
-  useEffect(() => {
-    if (!open) return;
-    function stop(e: Event) {
-      if (e.target instanceof HTMLMediaElement) setOpen(false);
-    }
-    document.addEventListener("play", stop, true);
-    return () => document.removeEventListener("play", stop, true);
-  }, [open]);
-  return (
-    <>
-      <div className="outlets">
-        <button
-          onClick={() => {
-            if (!open) deck.pause();
-            setOpen(!open);
-          }}
-        >
-          {open ? "Close Apple player" : "Try Apple player here"}
-        </button>
-      </div>
-      {open && (
-        <>
-          <small>
-            Embedded playback · Preview or sign-in may be required. Closing this
-            view stops the Apple player.
-          </small>
-          <iframe
-            title={"Apple Music — " + song.name}
-            width="100%"
-            height="175"
-            allow="encrypted-media; fullscreen"
-            src={
-              "https://embed.music.apple.com/" +
-              country.toLowerCase() +
-              "/song/" +
-              song.id
-            }
-          />
-        </>
-      )}
-    </>
-  );
 }
