@@ -24,8 +24,6 @@ import animationVideo from "@assets/1st_Ever_Video_Animation_1786242639722.mp4";
 import moyinedFlyerVideo from "@assets/MoyinED_Flyer_Commercial_1786242639961.mp4";
 import moyinedAiTwoVideo from "@assets/MoyinED_AI_Commercial_2_1786242639966.mp4";
 import socialHubVideo from "@assets/Social_Media_Hub_Video_1786242639967.mp4";
-import moyinedVideo from "@assets/MoyinED_1786242639968.mp4";
-import videoEditProjectVideo from "@assets/Video_Edit_Project_1786243749922.mp4";
 import everbitePresentationVideo from "@assets/Everbite_App_Presentation_1786243750110.mp4";
 import everbiteAiVideo from "@assets/Everbite_AI_Video_1786243750119.mp4";
 import videoEditAdvertisementVideo from "@assets/Video_Edit_Advertisement_1786243750120.mp4";
@@ -180,14 +178,6 @@ export default function Home() {
       type: "edit",
     },
     {
-      id: "moyined-ai-1",
-      title: "MoyinED AI Commercial",
-      description: "An AI-generated commercial for the MoyinED educational platform, blending creative storytelling with cutting-edge AI video tools.",
-      src: moyinedVideo,
-      tags: ["AI Video", "Commercial", "MoyinED"],
-      type: "ai",
-    },
-    {
       id: "moyined-ai-2",
       title: "MoyinED AI Commercial 2",
       description: "A second AI-generated commercial for MoyinED, exploring different styles and pushing the creative limits of AI video production.",
@@ -218,14 +208,6 @@ export default function Home() {
       description: "A fully edited advertisement demonstrating my post-production skills including cuts, transitions, color grading, and pacing.",
       src: videoEditAdvertisementVideo,
       tags: ["Video Editing", "Advertisement", "Post-Production"],
-      type: "edit",
-    },
-    {
-      id: "video-edit-project",
-      title: "Video Edit Project",
-      description: "A long-form video editing project showcasing pacing, transitions, sound design, and polished post-production.",
-      src: videoEditProjectVideo,
-      tags: ["Video Editing", "Post-Production", "Project"],
       type: "edit",
     },
     {
