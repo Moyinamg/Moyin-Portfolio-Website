@@ -474,3 +474,226 @@
     max-width: 23vw;
   }
 }
+.studio {
+  .sources,
+  .outlets,
+  .debut summary,
+  .options div {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .sources {
+    margin-top: 10px;
+    border-top: 1px solid #fff3da44;
+    font-size: 14px;
+  }
+  .sources select {
+    width: auto;
+    margin-left: auto;
+    padding: 0 4px;
+    max-width: 36%;
+    border: none;
+  }
+  select option {
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .sources + .finder {
+    margin-top: 0;
+  }
+  .sources button[aria-pressed="true"] {
+    box-shadow: inset 0 -2px var(--red);
+  }
+  summary {
+    cursor: pointer;
+    min-height: 44px;
+  }
+  summary:focus-visible,
+  summary:hover {
+    color: var(--red);
+  }
+  .debut summary {
+    padding: 9px 0;
+    gap: 12px;
+    border-bottom: 1px solid #fff3da44;
+  }
+  .debut img {
+    height: 74px;
+    width: 74px;
+  }
+  .debut em {
+    font:
+      italic clamp(19px, 1.65vw, 30px)/1.14 Georgia,
+      serif;
+    color: var(--paper);
+    letter-spacing: -0.045em;
+    display: block;
+    margin: 3px 0;
+  }
+  .debut summary small:first-child {
+    font: bold 10px Arial;
+    letter-spacing: 0.13em;
+    color: var(--red);
+  }
+  .debut summary small:last-child {
+    font-size: 12px;
+    white-space: normal;
+  }
+  .debut[open] summary {
+    flex-direction: column;
+    align-items: start;
+  }
+  .debut[open] img {
+    width: min(82%, 280px);
+    height: auto;
+  }
+  .debut[open] p {
+    margin: 12px 0;
+    color: var(--red);
+  }
+  .debut > div,
+  article {
+    padding: 8px 0;
+    border-bottom: 1px solid #fff3da33;
+  }
+  .cut {
+    flex-wrap: wrap;
+    position: relative;
+    gap: 0;
+    padding-right: 0;
+  }
+  .cut > button {
+    max-width: calc(100% - 42px);
+  }
+  .cut > button span {
+    flex: 1;
+  }
+  .cut strong {
+    font-size: 13px;
+  }
+  .cut small {
+    font-size: 12px;
+  }
+  .options summary {
+    font-size: 13px;
+    display: grid;
+    place-items: center;
+    width: 42px;
+  }
+  .options[open] {
+    width: 100%;
+  }
+  .options[open] summary {
+    position: absolute;
+    right: 0;
+    top: 13px;
+    color: var(--red);
+  }
+  .options div {
+    font-size: 14px;
+    justify-content: flex-end;
+  }
+  .options div button,
+  .options div a {
+    min-height: 44px;
+    padding: 0;
+    flex: none;
+  }
+  .outlets {
+    flex-wrap: wrap;
+    gap: 0 16px;
+  }
+  .outlets a,
+  .outlets button {
+    color: var(--red);
+    font-size: 14px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .rights {
+    white-space: normal;
+    margin: 6px 0 10px;
+    line-height: 1.4;
+  }
+  .world article > a {
+    font-weight: bold;
+  }
+  .world small {
+    white-space: normal;
+  }
+  .lineup {
+    border-top: 1px solid #fff3da55;
+    margin-top: 10px;
+  }
+  .lineup summary {
+    padding: 12px 0;
+  }
+  .buttons label {
+    min-width: 0;
+    border: none;
+    font-size: 14px;
+    gap: 0;
+  }
+  .buttons label select {
+    width: auto;
+    padding: 0 6px;
+    border: 0;
+  }
+  .inner label > select {
+    width: 44%;
+    padding: 0 5px;
+    font-size: 14px;
+  }
+  .inner .buttons select {
+    width: auto;
+  }
+  .buttons {
+    flex-wrap: wrap;
+    font-size: 14px;
+  }
+}
+.universe.sound .canvas {
+  min-height: max(815px, 47vw);
+}
+.universe.sound .counter .options button {
+  min-height: 44px;
+}
+@media (max-width: 1000px), (max-aspect-ratio: 11/10) {
+  .universe.sound .canvas {
+    min-height: 100%;
+  }
+  .universe.sound .counter .bins {
+    height: clamp(185px, 26vh, 285px);
+  }
+}
+@media (max-width: 420px) {
+  .studio .sources {
+    gap: 8px;
+    font-size: 13px;
+  }
+  .studio .debut img {
+    height: 58px;
+    width: 58px;
+  }
+  .studio .debut summary {
+    gap: 8px;
+  }
+  .studio .cut img {
+    height: 36px;
+    width: 36px;
+  }
+  .studio .sources select {
+    max-width: 33%;
+  }
+}
+.studio .cut > button {
+  flex: 0 0 calc(100% - 42px);
+}
+.studio .options[open] {
+  flex: 0 0 100%;
+}
+.studio .options[open] div {
+  justify-content: flex-start;
+  padding-left: 6px;
+}

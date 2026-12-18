@@ -9,6 +9,15 @@ const defaults = {
   resume: true,
   reduce: false,
   show: false,
+  genre: "",
+  preferred: "Records",
+  country: "NG",
+  clean: true,
+  remember: true,
+  shuffle: false,
+  repeat: "All",
+  favorites: [] as Track[],
+  recent: [] as Track[],
   track: originals[0],
 };
 type Preferences = typeof defaults;
@@ -37,8 +46,10 @@ export function preferences(): Preferences {
 }
 export function useDeck() {
   const [prefs, set] = useState(preferences);
+  const initial = prefs.track.link ? [prefs.track] : originals;
+  const order = useRef(initial);
   const [queue, setQueue] = useState(() =>
-    prefs.track.link ? [prefs.track] : originals,
+    prefs.shuffle ? mix(initial, prefs.track) : initial,
   );
   const [playing, playingNow] = useState(false);
   const [pending, waiting] = useState(false);
@@ -57,7 +68,15 @@ export function useDeck() {
   }
   useLayoutEffect(() => {
     try {
-      localStorage.setItem(key, JSON.stringify(prefs));
+      const saved = prefs.remember
+        ? prefs
+        : {
+            ...defaults,
+            remember: false,
+            reduce: prefs.reduce,
+            show: prefs.show,
+          };
+      localStorage.setItem(key, JSON.stringify(saved));
     } catch {}
     const el = audio.current!;
     try {
@@ -96,7 +115,11 @@ export function useDeck() {
     markInterruption(false);
     report("");
     update({ track, enabled: true });
-    setQueue(list.length === 1 && !track.link ? originals : list);
+    if (list !== queue) {
+      const next = list.length === 1 && !track.link ? originals : list;
+      order.current = next;
+      setQueue(prefs.shuffle ? mix(next, track) : next);
+    }
     const url = source(track);
     if (el.getAttribute("src") !== url || el.error) el.src = url;
     waiting(true);
@@ -110,6 +133,36 @@ export function useDeck() {
   function move(dir: number) {
     const i = queue.findIndex((t) => t.id === prefs.track.id);
     play(queue[(i + dir + queue.length) % queue.length]);
+  }
+  function mix(list: Track[], first: Track) {
+    const rest = list.filter((t) => t.id !== first.id);
+    for (let i = rest.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [rest[i], rest[j]] = [rest[j], rest[i]];
+    }
+    return [first, ...rest];
+  }
+  function shuffle() {
+    if (!prefs.shuffle) setQueue(mix(queue, prefs.track));
+    else setQueue(order.current);
+    update({ shuffle: !prefs.shuffle });
+  }
+  function favorite(t: Track) {
+    update({
+      favorites: prefs.favorites.some((item) => item.id === t.id)
+        ? prefs.favorites.filter((item) => item.id !== t.id)
+        : [t, ...prefs.favorites],
+    });
+  }
+  function enqueue(t: Track) {
+    if (t.id === prefs.track.id) return;
+    order.current = [...order.current.filter((item) => item.id !== t.id), t];
+    setQueue((prev) => [...prev.filter((item) => item.id !== t.id), t]);
+  }
+  function remove(t: Track) {
+    if (t.id === prefs.track.id) return;
+    order.current = order.current.filter((item) => item.id !== t.id);
+    setQueue((prev) => prev.filter((item) => item.id !== t.id));
   }
   function toggle() {
     if (playing || pending || resumeAfterVideo.current) pause();
@@ -155,6 +208,7 @@ export function useDeck() {
     audio.current?.removeAttribute("src");
     audio.current?.load();
     set(defaults);
+    order.current = originals;
     setQueue(originals);
     try {
       localStorage.removeItem("moyin.welcome.completed");
@@ -162,6 +216,13 @@ export function useDeck() {
   }
   const events = {
     onPlaying: () => {
+      set((prev) => ({
+        ...prev,
+        recent: [
+          prev.track,
+          ...prev.recent.filter((t) => t.id !== prev.track.id),
+        ].slice(0, 24),
+      }));
       playingNow(true);
       waiting(false);
       report("");
@@ -172,7 +233,13 @@ export function useDeck() {
     },
     onEnded: () => {
       playingNow(false);
-      if (prefs.enabled && queue.length > 1) move(1);
+      if (!prefs.enabled) return;
+      if (prefs.repeat === "One") {
+        play();
+        return;
+      }
+      if (prefs.repeat === "All" || queue.at(-1)?.id !== prefs.track.id)
+        move(1);
     },
     onError: () => {
       waiting(false);
@@ -192,7 +259,12 @@ export function useDeck() {
     queue,
     off,
     move,
+    pause,
     toggle,
+    shuffle,
+    favorite,
+    enqueue,
+    remove,
     reset,
     volumeSupported,
     interrupted,

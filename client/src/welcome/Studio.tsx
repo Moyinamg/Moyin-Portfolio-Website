@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { genres, localMatches, originals, search, type Track } from "./catalog";
+import { genres, localMatches, originals, time, type Track } from "./catalog";
 import type { Deck } from "./useDeck";
 import "./studio.css";
+import { World } from "./World";
+import { Album } from "./Album";
+import { discover } from "./providers";
 
 function art(t: Track) {
   return (
@@ -40,6 +43,9 @@ function Transport({ deck: d }: { deck: Deck }) {
         <div>
           <b>{t.title}</b>
           <small>{t.artist}</small>
+          <small>
+            {t.genre} · {time(t.duration)}
+          </small>
           {t.link && (
             <a href={t.link} target="_blank" rel="noreferrer">
               Listen on Audius
@@ -65,7 +71,12 @@ function Transport({ deck: d }: { deck: Deck }) {
         </button>
       </div>
       <Volume deck={d} />
+      <Modes deck={d} />
       <Feedback deck={d} />
+      <details className="lineup">
+        <summary>Play queue</summary>
+        <Cuts deck={d} items={d.queue} queue />
+      </details>
     </div>
   );
 }
@@ -81,46 +92,154 @@ function Feedback({ deck: d }: { deck: Deck }) {
     </div>
   );
 }
+function Modes({ deck: d }: { deck: Deck }) {
+  const p = d.prefs;
+  return (
+    <div className="buttons">
+      <button aria-pressed={p.shuffle} onClick={d.shuffle}>
+        Shuffle {p.shuffle ? "on" : "off"}
+      </button>
+      <label>
+        Repeat{" "}
+        <select
+          aria-label="Repeat"
+          value={p.repeat}
+          onChange={(e) => d.update({ repeat: e.target.value })}
+        >
+          {["Off", "All", "One"].map((m) => (
+            <option key={m}>{m}</option>
+          ))}
+        </select>
+      </label>
+    </div>
+  );
+}
+function Cuts({
+  deck: d,
+  items,
+  queue = false,
+}: {
+  deck: Deck;
+  items: Track[];
+  queue?: boolean;
+}) {
+  return (
+    <>
+      {items.map((t) => {
+        const selected = t.id === d.prefs.track.id;
+        const active = selected && (d.playing || d.pending || d.interrupted);
+        const saved = d.prefs.favorites.some((r) => r.id === t.id);
+        const queued = d.queue.some((r) => r.id === t.id);
+        return (
+          <div className="cut" key={t.id}>
+            <button onClick={() => (active ? d.toggle() : d.play(t, items))}>
+              {art(t)}
+              <span>
+                <b>{t.title}</b>
+                <small>{t.artist}</small>
+                <small>
+                  {[
+                    t.genre,
+                    t.mood,
+                    time(t.duration),
+                    t.link ? "Stream" : "Full",
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </small>
+              </span>
+              <strong>
+                {active
+                  ? d.interrupted
+                    ? "Cancel resume"
+                    : d.pending
+                      ? "Cancel"
+                      : "Pause"
+                  : "Play"}
+              </strong>
+            </button>
+            <details className="options">
+              <summary aria-label={"Options for " + t.title}>•••</summary>
+              <div>
+                <button aria-pressed={saved} onClick={() => d.favorite(t)}>
+                  {saved ? "Unfavorite" : "Favorite"}
+                </button>
+                {!selected && (
+                  <button
+                    onClick={() =>
+                      queued && queue ? d.remove(t) : d.enqueue(t)
+                    }
+                  >
+                    {queued ? (queue ? "Remove" : "Move to end") : "Queue"}
+                  </button>
+                )}
+                {t.link && (
+                  <a
+                    target="_blank"
+                    rel="noreferrer"
+                    onClick={d.pause}
+                    href={t.link}
+                  >
+                    Audius
+                  </a>
+                )}
+              </div>
+            </details>
+          </div>
+        );
+      })}
+    </>
+  );
+}
 function Browse({ deck: d }: { deck: Deck }) {
-  const [text, write] = useState("");
+  const [section, change] = useState(d.prefs.preferred);
+  const [text, write] = useState(d.prefs.genre);
   const [items, list] = useState(originals);
   const [message, status] = useState("");
   const [retry, refresh] = useState(0);
   const q = text.trim();
   useEffect(() => {
-    const local = localMatches(q);
-    list(local);
+    if (section !== "Records") return;
+    list(localMatches(q));
     if (!q) {
       status("");
       return;
     }
     status("Searching Audius…");
-    let stale = false;
+    let live = true;
     const request = new AbortController();
     const timeout = setTimeout(() => request.abort(), 9000);
     const delay = setTimeout(async () => {
       try {
-        const remote = await search(q, request.signal);
-        if (request.signal.aborted) return;
-        list([...local, ...remote]);
+        const { tracks, failed } = await discover(q, request.signal);
+        if (!live) return;
+        list(tracks);
         status(
-          remote.length || local.length
-            ? ""
-            : "No playable matches. Try another title or artist.",
+          failed.length
+            ? "Audius unavailable. Try Originals or Worldwide."
+            : tracks.length
+              ? ""
+              : "No playable matches. Try Worldwide for external listening.",
         );
-      } catch {
-        if (!stale) status("Audius unavailable. Try the original records.");
       } finally {
         clearTimeout(timeout);
       }
     }, 420);
     return () => {
-      stale = true;
+      live = false;
       clearTimeout(delay);
       clearTimeout(timeout);
       request.abort();
     };
-  }, [q, retry]);
+  }, [q, retry, section]);
+  const library =
+    section === "Favorites"
+      ? d.prefs.favorites
+      : section === "Recent"
+        ? d.prefs.recent
+        : section === "Queue"
+          ? d.queue
+          : null;
   const choices = items.length ? items : originals;
   const pool =
     choices.length > 1
@@ -128,74 +247,85 @@ function Browse({ deck: d }: { deck: Deck }) {
       : choices;
   return (
     <>
-      <div className="finder">
-        <input
-          type="search"
-          aria-label="Search songs and artists"
-          placeholder="Search Audius or originals"
-          value={text}
-          onChange={(e) => write(e.target.value)}
-          maxLength={100}
-        />
+      <div className="sources">
+        {["Records", "Worldwide"].map((name) => (
+          <button
+            key={name}
+            aria-pressed={section === name}
+            onClick={() => change(name)}
+          >
+            {name}
+          </button>
+        ))}
         <select
-          aria-label="Explore genre"
-          value={genres.includes(text) ? text : ""}
-          onChange={(e) => write(e.target.value)}
+          aria-label="Your library"
+          value={library ? section : ""}
+          onChange={(e) => change(e.target.value || "Records")}
         >
-          <option value="">Genres</option>
-          {genres.map((g) => (
-            <option key={g}>{g}</option>
-          ))}
+          <option value="">Library</option>
+          <option>Favorites</option>
+          <option>Recent</option>
+          <option>Queue</option>
         </select>
       </div>
-      <div className="shelf">
-        <button onClick={() => write("")}>Originals</button>
-        <button
-          onClick={() =>
-            d.play(pool[Math.floor(Math.random() * pool.length)], choices)
-          }
-        >
-          Surprise me
-        </button>
-      </div>
-      <div className="bins" key={q} aria-label="Records">
-        {items.map((t) => {
-          const active =
-            t.id === d.prefs.track.id &&
-            (d.playing || d.pending || d.interrupted);
-          return (
-            <div className="cut" key={t.id}>
-              <button onClick={() => (active ? d.toggle() : d.play(t, items))}>
-                {art(t)}
-                <span>
-                  <b>{t.title}</b>
-                  <small>{t.artist}</small>
-                </span>
-                <strong>
-                  {active
-                    ? d.interrupted
-                      ? "Cancel resume"
-                      : d.pending
-                        ? "Cancel"
-                        : "Pause"
-                    : "Play"}
-                </strong>
-              </button>
-              {t.link ? (
-                <a rel="noreferrer" target="_blank" href={t.link}>
-                  Audius
-                </a>
-              ) : (
-                <small>{t.genre}</small>
-              )}
-            </div>
-          );
-        })}
-        <div role="status">{message}</div>
-        {message.includes("unavailable") && (
-          <button onClick={() => refresh((r) => r + 1)}>Try again</button>
-        )}
-      </div>
+      {library ? (
+        <>
+          <Modes deck={d} />
+          <div className="bins">
+            <Cuts deck={d} items={library} queue={section === "Queue"} />
+            {!library.length && (
+              <div role="status">
+                {section === "Favorites"
+                  ? "Use the three dots beside a record to save it."
+                  : "Your listening history will appear here."}
+              </div>
+            )}
+          </div>
+        </>
+      ) : section === "Worldwide" ? (
+        <World deck={d} text={text} write={write} />
+      ) : (
+        <>
+          <div className="finder">
+            <input
+              type="search"
+              aria-label="Search songs and artists"
+              placeholder="Search Audius or originals"
+              value={text}
+              onChange={(e) => write(e.target.value)}
+              maxLength={100}
+            />
+            <select
+              aria-label="Explore genre"
+              value={genres.includes(text) ? text : ""}
+              onChange={(e) => write(e.target.value)}
+            >
+              <option value="">Genres</option>
+              {genres.map((g) => (
+                <option key={g}>{g}</option>
+              ))}
+            </select>
+          </div>
+          <div className="shelf">
+            <button onClick={() => write("")}>Originals</button>
+            <button
+              onClick={() =>
+                d.play(pool[Math.floor(Math.random() * pool.length)], choices)
+              }
+            >
+              Surprise me
+            </button>
+          </div>
+          <div className="bins" key={q} aria-label="Records">
+            {!q && <Album />}
+            <Cuts deck={d} items={items} />
+            <div role="status">{message}</div>
+            {message.includes("unavailable") && (
+              <button onClick={() => refresh((r) => r + 1)}>Try again</button>
+            )}
+          </div>
+        </>
+      )}
       <Feedback deck={d} />
     </>
   );
@@ -278,6 +408,8 @@ export function Booth({ deck: d }: { deck: Deck }) {
   }, [page]);
   const switches = [
     ["enabled", "Background music"],
+    ["remember", "Remember music preferences"],
+    ["clean", "Hide marked explicit releases on Apple Music"],
     ["interrupt", "Pause music during videos"],
     ["resume", "Resume after videos"],
     ["reduce", "Reduce motion"],
@@ -368,7 +500,30 @@ export function Booth({ deck: d }: { deck: Deck }) {
                     />
                   </label>
                 ))}
+                <label>
+                  Preferred genre
+                  <select
+                    value={p.genre}
+                    onChange={(e) => d.update({ genre: e.target.value })}
+                  >
+                    <option value="">Any</option>
+                    {genres.map((g) => (
+                      <option key={g}>{g}</option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  Preferred source
+                  <select
+                    value={p.preferred}
+                    onChange={(e) => d.update({ preferred: e.target.value })}
+                  >
+                    <option>Records</option>
+                    <option>Worldwide</option>
+                  </select>
+                </label>
                 <Volume deck={d} />
+                <Modes deck={d} />
                 <button onClick={() => open("Music")}>
                   Change song or genre
                 </button>

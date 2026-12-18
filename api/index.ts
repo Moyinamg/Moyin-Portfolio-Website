@@ -1,9 +1,11 @@
+import { catalog } from "../server/music";
 import express from "express";
 import { randomUUID } from "crypto";
 import { insertContactSubmissionSchema } from "../shared/schema";
 import { fromZodError } from "zod-validation-error";
 
 const app = express();
+app.get("/api/catalog", catalog);
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 

@@ -5,6 +5,8 @@ export type Track = {
   art: string;
   genre: string;
   link?: string;
+  mood?: string;
+  duration?: number;
 };
 export const genres = [
   "Afrobeats",
@@ -32,6 +34,8 @@ export const originals: Track[] = [
     id,
     title,
     artist: "Moyin AMG Originals",
+    mood: ["Radiant", "Late night", "Dreamy", "Reflective", "Tender"][i],
+    duration: [77, 72, 101, 90, 114][i],
     genre: ["Afrobeats", "Amapiano", "Lo-fi", "Soul", "Instrumentals"][i],
     art: "/records/" + id + ".webp",
   };
@@ -53,6 +57,8 @@ export function localMatches(term: string) {
   );
 }
 type Upload = {
+  duration: number;
+  mood?: string;
   id: string;
   title: string;
   user: { name: string };
@@ -95,9 +101,16 @@ export async function search(
         title: t.title,
         artist: t.user.name,
         genre: t.genre,
+        duration: t.duration,
+        mood: t.mood,
         art,
         link: "https://audius.co" + t.permalink,
       },
     ];
   });
+}
+export function time(seconds = 0) {
+  return seconds
+    ? Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0")
+    : "";
 }
