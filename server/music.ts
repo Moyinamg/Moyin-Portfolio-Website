@@ -1,5 +1,5 @@
 import type { RequestHandler } from "express";
-import { appleUrl, type Mode } from "../shared/music";
+import { appleUrl, type Mode } from "../shared/music.js";
 
 const cache = new Map<string, { until: number; body: unknown }>();
 let calls: number[] = [];

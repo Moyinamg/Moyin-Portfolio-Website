@@ -1,8 +1,8 @@
-import { youtube } from "../server/youtube";
-import { catalog } from "../server/music";
+import { youtube } from "../server/youtube.js";
+import { catalog } from "../server/music.js";
 import express from "express";
 import { randomUUID } from "crypto";
-import { insertContactSubmissionSchema } from "../shared/schema";
+import { insertContactSubmissionSchema } from "../shared/schema.js";
 import { fromZodError } from "zod-validation-error";
 
 const app = express();

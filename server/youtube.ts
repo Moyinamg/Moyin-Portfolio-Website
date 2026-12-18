@@ -1,5 +1,5 @@
 import type { RequestHandler } from "express";
-import { regions } from "../shared/music";
+import { regions } from "../shared/music.js";
 
 type Song = { artistName: string; trackName: string; trackTimeMillis: number };
 type Video = {
