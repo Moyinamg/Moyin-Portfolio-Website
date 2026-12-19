@@ -31,7 +31,7 @@ export function World({
   function selectPlayer(player: Player) {
     latest.current.openEmbed({
       ...player,
-      startOnReady: player.provider === "YouTube" || !!player.soundMatch,
+      startOnReady: player.provider === "YouTube",
     });
   }
   function queueButton(item: Player) {
@@ -429,15 +429,13 @@ export function World({
                           !resolved &&
                             selection?.id !== r.id &&
                             songs &&
-                            (catalog?.soundMatch
-                              ? "SoundCloud · Checking access on selection"
-                              : catalog?.urls.YouTube
-                                ? "YouTube video available"
-                                : catalog?.urls.SoundCloud
-                                  ? "SoundCloud · Length varies"
-                                  : r.preview
-                                    ? "Check full playback · Preview available"
-                                    : "Check playback"),
+                            (catalog?.urls.YouTube
+                              ? "YouTube video available"
+                              : catalog?.urls.SoundCloud
+                                ? "SoundCloud optional · Playback unconfirmed"
+                                : r.preview
+                                  ? "Check full playback · Preview available"
+                                  : "Check playback"),
                           r.genre,
                           r.year,
                           r.count &&

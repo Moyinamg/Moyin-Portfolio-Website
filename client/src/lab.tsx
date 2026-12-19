@@ -21,6 +21,21 @@ const samples: Sample[] = [
   })),
   {
     provider: sc,
+    title: "LAKEY INSPIRED · Chill Day (CC BY-SA)",
+    url: "https://soundcloud.com/lakeyinspired/chill-day",
+  },
+  {
+    provider: sc,
+    title: "Josh Woodward · Coffee (CC BY)",
+    url: "https://soundcloud.com/joshwoodward/coffee",
+  },
+  {
+    provider: sc,
+    title: "Chris Zabriskie · Divider (CC BY)",
+    url: "https://soundcloud.com/chriszabriskie/divider",
+  },
+  {
+    provider: sc,
     title: "Forss · Flickermood (widget control)",
     url: "https://soundcloud.com/forss/flickermood",
   },
@@ -54,6 +69,7 @@ const samples: Sample[] = [
   },
 ];
 type Widget = {
+  pause: () => void;
   bind: (event: string, cb: (data?: unknown) => void) => void;
   getCurrentSound: (cb: (t: Sound) => void) => void;
   getPosition: (cb: (ms: number) => void) => void;
@@ -174,6 +190,7 @@ function Trial({ sample: t }: { sample: Sample }) {
   });
   const [notes, note] = useState<string[]>([]);
   const [heard, confirm] = useState(false);
+  const [protection, setProtection] = useState("");
   const [oembed, meta] = useState("");
   const { provider } = t;
   useEffect(() => {
@@ -263,7 +280,10 @@ function Trial({ sample: t }: { sample: Sample }) {
       const f = document.createElement("iframe");
       f.height = String(h);
       f.title = t.title;
-      f.allow = "encrypted-media; fullscreen";
+      f.allow =
+        provider === sc
+          ? "autoplay; encrypted-media"
+          : "encrypted-media; fullscreen";
       f.referrerPolicy = "strict-origin-when-cross-origin";
       f.src = url;
       el.append(f);
@@ -313,6 +333,9 @@ function Trial({ sample: t }: { sample: Sample }) {
           log("Play event");
           info();
         });
+        w.bind(events.PAUSE, () =>
+          log("Pause event at " + position.toFixed(1) + " s"),
+        );
         w.bind(events.FINISH, () => {
           patch({ ended: true });
           log("Finish event");
@@ -426,6 +449,21 @@ function Trial({ sample: t }: { sample: Sample }) {
       el.replaceChildren();
     };
   }, [t]);
+  async function checkProtectedAudio() {
+    try {
+      await navigator.requestMediaKeySystemAccess("com.widevine.alpha", [
+        {
+          initDataTypes: ["cenc"],
+          audioCapabilities: [{ contentType: 'audio/mp4; codecs="mp4a.40.2"' }],
+        },
+      ]);
+      setProtection(
+        "Widevine audio supported. Track access still depends on SoundCloud.",
+      );
+    } catch (e) {
+      setProtection("Widevine audio check failed · " + String(e));
+    }
+  }
   async function checkMeta() {
     try {
       const r = await fetch(
@@ -500,7 +538,25 @@ function Trial({ sample: t }: { sample: Sample }) {
       <button onClick={() => bottom.current?.scrollIntoView()}>
         Scroll past player ↓
       </button>
-      {provider === sc && <button onClick={checkMeta}>Check oEmbed</button>}
+      {provider === sc && (
+        <>
+          <button onClick={checkMeta}>Check oEmbed</button>
+          <button onClick={checkProtectedAudio}>Check protected audio</button>
+          <p>{protection}</p>
+          <a
+            style={{ color: "#20e6d6" }}
+            href={t.url}
+            target="_blank"
+            rel="noreferrer"
+            onClick={() => {
+              const f = host.current?.querySelector("iframe");
+              if (f && sdk.SC) sdk.SC.Widget(f).pause();
+            }}
+          >
+            Compare on SoundCloud ↗
+          </a>
+        </>
+      )}
       <p>{oembed}</p>
       {report}
       <aside>

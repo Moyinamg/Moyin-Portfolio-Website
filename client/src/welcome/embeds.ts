@@ -43,9 +43,8 @@ export const soundcloud = new Map<string, [string, number]>([
 ]);
 
 export function nextSource(player: Player): Player | undefined {
-  const order: Provider[] = player.soundMatch
-    ? ["SoundCloud", "YouTube", "Apple Music"]
-    : ["YouTube", "SoundCloud", "Apple Music"];
+  // SoundCloud is opt-in. Widget metadata has not established audio delivery.
+  const order: Provider[] = ["SoundCloud", "YouTube", "Apple Music"];
   const provider = order
     .slice(order.indexOf(player.provider) + 1)
     .find((p) => player.urls[p]);
@@ -98,13 +97,7 @@ export function forSong(
   return {
     title: song.artist + " · " + song.name,
     soundMatch,
-    provider: soundMatch
-      ? "SoundCloud"
-      : video
-        ? "YouTube"
-        : urls.SoundCloud
-          ? "SoundCloud"
-          : "Apple Music",
+    provider: video ? "YouTube" : "Apple Music",
     urls,
   };
 }
@@ -170,7 +163,7 @@ export async function discoverVideo(
     if (typeof videoId === "string" && /^[\w-]{11}$/.test(videoId))
       return {
         ...player,
-        provider: player.soundMatch ? "SoundCloud" : "YouTube",
+        provider: "YouTube",
         urls: { ...player.urls, YouTube: youtube(videoId) },
       };
   } catch {

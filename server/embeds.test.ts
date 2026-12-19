@@ -54,13 +54,12 @@ test("Provider fallback preserves the recording and stops at the Apple preview",
     "NG",
   );
   assert.equal(item.provider, "YouTube");
-  const sound = nextSource({ ...item, queueId: "cursor" })!;
-  assert.equal(sound.provider, "SoundCloud");
+  const apple = nextSource({ ...item, queueId: "cursor" })!;
   assert.equal(
-    new URL(sound.urls.SoundCloud!).searchParams.get("url"),
+    new URL(item.urls.SoundCloud!).searchParams.get("url"),
     "https://soundcloud.com/burnaboy/last-last",
   );
-  const apple = nextSource(sound)!;
+
   assert.equal(apple.provider, "Apple Music");
   assert.equal(apple.queueId, "cursor");
   assert.equal(queueKey(item), queueKey(apple));
@@ -78,7 +77,7 @@ test("SoundCloud matches respect versions and guest artists", () => {
     );
   assert.equal(
     forSong({ ...song, name: "Rush", artist: "AyraStarr" }, "NG").provider,
-    "SoundCloud",
+    "Apple Music",
   );
   assert.equal(
     forSong({ ...song, name: "Essence (ft. Tems)", artist: "Wizkid" }, "NG")
@@ -93,16 +92,21 @@ test("SoundCloud matches respect versions and guest artists", () => {
 });
 
 import { eligibleSound } from "../client/src/welcome/embeds";
-test("Catalog-matched audio falls back once to video then to a preview without changing queue identity", () => {
+test("Manual SoundCloud falls back once to video then to a preview without changing queue identity", () => {
   const row = { id: 42, name: "Last Last", artist: "Burna Boy", seconds: 172 };
   const first = forSong(row, "NG");
-  assert.equal(first.provider, "SoundCloud");
+  assert.equal(first.provider, "YouTube");
+  assert.ok(first.urls.SoundCloud);
   assert.equal(forSong({ ...row, seconds: 52 }, "NG").soundMatch, undefined);
   assert.equal(
     forSong({ ...row, name: "Last Last (Mixed)" }, "NG").urls.SoundCloud,
     undefined,
   );
-  const video = nextSource({ ...first, queueId: "current" })!;
+  const video = nextSource({
+    ...first,
+    provider: "SoundCloud",
+    queueId: "current",
+  })!;
   assert.equal(video.provider, "YouTube");
   const preview = nextSource(video)!;
   assert.equal(preview.provider, "Apple Music");
