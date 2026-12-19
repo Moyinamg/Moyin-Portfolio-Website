@@ -407,17 +407,27 @@ export default function Home() {
               <p className="text-base text-[#151a2d]/85 leading-relaxed">
                 Something else I genuinely care about is getting more girls involved in technology. Between winning hackathons, building projects and exploring different areas of tech, I've come to appreciate just how much room there is for us to create, experiment and do things differently. I'd love to see more girls take up that space, unapologetically.
               </p>
+              <p className="text-base text-[#151a2d]/85 leading-relaxed">
+                As for what I'm building next, even I would like to know. I haven't finished half the things I want to build, and somehow, I'm already thinking about the next one.
+              </p>
+              <p className="text-base text-[#151a2d]/85 leading-relaxed">
+                Anyway, enough about me. You've got an entire universe to explore.
+              </p>
             </div>
           </div>
 
-          {/* Closing */}
-          <Card className="portfolio-outline mb-10 bg-[#ffd84d] p-6 sm:p-8 [text-wrap:pretty]">
-            <p className="text-base sm:text-lg font-semibold text-[#151a2d] leading-relaxed mb-4" data-testid="text-bio-vision">
-              As for what I'm building next, even I would like to know. I haven't finished half the things I want to build, and somehow, I'm already thinking about the next one.
+          {/* Vision + closing */}
+           <Card className="portfolio-outline mb-10 bg-[#ffd84d] p-6 sm:p-8">
+            <p className="text-base sm:text-lg font-semibold text-foreground leading-relaxed mb-4" data-testid="text-bio-vision">
+              One day, someone will ask who inspired the next generation of innovators. I plan to make sure my name belongs in that conversation.
             </p>
-            <p className="text-base text-[#151a2d] italic leading-relaxed">
-              Anyway, enough about me. You've got an entire universe to explore.
+            <p className="text-base text-muted-foreground leading-relaxed mb-4">
+              <strong>Final Notice:</strong> Remember the name <strong>MoyinAMG</strong>. One day, you'll probably hear it more often than you expect, and you can proudly say, <em>"I knew her before everyone else."</em> 😂
             </p>
+            <div className="flex items-center justify-between flex-wrap gap-2">
+              <p className="text-base font-bold text-foreground">🎤 Mic dropped.</p>
+              <p className="text-sm text-muted-foreground italic">Now... you're officially free to scroll through my projects. I hope you enjoy the ride. 😉</p>
+            </div>
           </Card>
 
           {/* Stats */}
