@@ -56,7 +56,7 @@ test("Worldwide matches public collections by artist, title and kind without que
       /^https:\/\/audiomack\.com\/embed\/(album|playlist)\/[\w-]+\/[\w-]+$/,
     );
     assert.equal(p.provider, "Audiomack");
-    assert.equal(p.startOnReady, undefined);
+    assert.ok(!("startOnReady" in p));
     assert.equal(p.queueId, undefined);
   }
 });

@@ -1,7 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createDiscovery, matchVideo } from "./youtube";
-import { discoverVideo, forSong } from "../client/src/welcome/embeds";
 const song = {
   artistName: "Davido",
   trackName: "With You (feat. Omah Lay)",
@@ -123,24 +122,4 @@ test("the local cap and burst limit do not suppress cache hits", async () => {
   assert.equal((await f.get(81)).state, "limit");
   assert.equal((await f.get(79)).state, "match");
   assert.equal(f.calls.length, 160);
-});
-test("browser retains alternatives on missing credentials, limits and errors", async (t) => {
-  const player = forSong({ id: 123, name: "Ye", artist: "Burna Boy" }, "NG");
-  const mock = t.mock.method(globalThis, "fetch", async () =>
-    Response.json({ state: "limit" }),
-  );
-  const get = () =>
-    discoverVideo(player, 123, "NG", false, new AbortController().signal);
-  assert.equal(await get(), player);
-  mock.mock.mockImplementation(async () => {
-    throw Error();
-  });
-  assert.equal(await get(), player);
-  mock.mock.mockImplementation(async () =>
-    Response.json({ state: "match", videoId: video.id }),
-  );
-  const result = await get();
-  assert.equal(result.provider, "YouTube");
-  assert.equal(result.urls.SoundCloud, player.urls.SoundCloud);
-  assert.equal(result.urls["Apple Music"], player.urls["Apple Music"]);
 });

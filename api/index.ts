@@ -1,4 +1,3 @@
-import { youtube } from "../server/youtube.js";
 import { catalog } from "../server/music.js";
 import express from "express";
 import { randomUUID } from "crypto";
@@ -7,7 +6,6 @@ import { fromZodError } from "zod-validation-error";
 
 const app = express();
 app.get("/api/catalog", catalog);
-app.get("/api/youtube", youtube);
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 

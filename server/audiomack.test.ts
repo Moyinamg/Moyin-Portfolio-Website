@@ -18,7 +18,7 @@ test("Only reviewed credits, editions and duration resolve to Audiomack", () => 
       "https://audiomack.com/embed/SAMAD/song/pray-8534020",
     );
     assert.equal(nextSource(p)?.provider, "Apple Music");
-    assert.equal(p.startOnReady, undefined);
+    assert.ok(!("startOnReady" in p));
   }
   for (const change of [
     { artist: "BNXN" },
@@ -59,11 +59,7 @@ test("Other reviewed songs offer manual audio and preserve existing sources", ()
     const p = forSong({ id, artistId, artist, name, seconds }, "US");
     assert.equal(p.urls.Audiomack, "https://audiomack.com/embed/song/" + path);
     assert.equal(p.audiomackComplete, false);
-    assert.equal(
-      p.provider,
-      artist === "OneRepublic" ? "YouTube" : "Apple Music",
-    );
-    if (artist === "Ayra Starr") assert.ok(p.urls.SoundCloud);
+    assert.equal(p.provider, "Audiomack");
     assert.equal(queueKey(p), queueKey({ ...p, provider: "Audiomack" }));
   }
 });
@@ -106,19 +102,13 @@ test("Regional editions keep the correct recording, provider alternatives and qu
       "https://audiomack.com/embed/song/" + path,
     );
     assert.equal(player.audiomackComplete, false);
-    assert.equal(player.startOnReady, undefined);
+    assert.ok(!("startOnReady" in player));
     assert.equal(
       queueKey(player),
       queueKey({ ...player, provider: "Audiomack" }),
     );
-    if (artist === "Rema") {
-      assert.ok(player.urls.SoundCloud);
-      assert.equal(player.provider, "YouTube");
-      assert.equal(
-        nextSource({ ...player, provider: "Audiomack" })?.provider,
-        "YouTube",
-      );
-    }
+    assert.equal(player.provider, "Audiomack");
+    assert.equal(nextSource(player)?.provider, "Apple Music");
     assert.equal(
       forSong({ ...row, name: name + " (Live)" }, "NG").urls.Audiomack,
       undefined,

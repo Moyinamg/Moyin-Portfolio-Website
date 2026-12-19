@@ -1,24 +1,21 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { forSong, fromPublicLink } from "../client/src/welcome/embeds";
-
+import { forSong, nextSource } from "../client/src/welcome/embeds";
+import { fromPublicLink, eligibleSound } from "../client/src/labMetadata";
 const song = { id: 1243164657, artist: "Davido", name: "Fall" };
-test("A curated video and the matching regional Apple player are available together", () => {
-  const p = forSong(song, "NG");
-  assert.equal(p.provider, "YouTube");
-  assert.equal(
-    p.urls["Apple Music"],
-    "https://embed.music.apple.com/ng/song/1243164657",
-  );
-  assert.match(p.urls.YouTube!, /youtube-nocookie\.com\/embed\/3Iyuym-Gci0/);
-  assert.equal(
-    forSong({ ...song, artist: "Another" }, "NG").provider,
-    "Apple Music",
-  );
-  assert.equal(
-    forSong({ ...song, name: "Fall (Remix)" }, "NG").provider,
-    "Apple Music",
-  );
+test("Worldwide never offers a video or SoundCloud widget for unmapped recordings", () => {
+  for (const row of [
+    song,
+    { ...song, artist: "Burna Boy", name: "Last Last" },
+    { ...song, artist: "Ayra Starr", name: "Rush" },
+  ]) {
+    const p = forSong(row, "NG");
+    assert.equal(p.provider, "Apple Music");
+    assert.deepEqual(p.urls, {
+      "Apple Music": "https://embed.music.apple.com/ng/song/1243164657",
+    });
+    assert.equal(nextSource(p), undefined);
+  }
   assert.throws(() => forSong(song, "../"));
 });
 test("Only supported public player links are framed and tracking parameters are dropped", () => {
@@ -47,72 +44,8 @@ test("Only supported public player links are framed and tracking parameters are 
     assert.equal(fromPublicLink(url), undefined);
 });
 
-import { nextSource, queueKey } from "../client/src/welcome/embeds";
-test("Provider fallback preserves the recording and stops at the Apple preview", () => {
-  const item = forSong(
-    { ...song, artist: "Burnaboy", name: "Last Last" },
-    "NG",
-  );
-  assert.equal(item.provider, "YouTube");
-  const apple = nextSource({ ...item, queueId: "cursor" })!;
-  assert.equal(
-    new URL(item.urls.SoundCloud!).searchParams.get("url"),
-    "https://soundcloud.com/burnaboy/last-last",
-  );
-
-  assert.equal(apple.provider, "Apple Music");
-  assert.equal(apple.queueId, "cursor");
-  assert.equal(queueKey(item), queueKey(apple));
-  assert.equal(nextSource(apple), undefined);
-  assert.equal(
-    nextSource(fromPublicLink("https://soundcloud.com/forss/flickermood")!),
-    undefined,
-  );
-});
-test("SoundCloud matches respect versions and guest artists", () => {
-  for (const name of ["Rush (Live)", "Rush ft. Rema", "Rush (remix)"])
-    assert.equal(
-      forSong({ ...song, name, artist: "Ayra Starr" }, "NG").provider,
-      "Apple Music",
-    );
-  assert.equal(
-    forSong({ ...song, name: "Rush", artist: "AyraStarr" }, "NG").provider,
-    "Apple Music",
-  );
-  assert.equal(
-    forSong({ ...song, name: "Essence (ft. Tems)", artist: "Wizkid" }, "NG")
-      .provider,
-    "YouTube",
-  );
-  assert.equal(
-    forSong({ ...song, name: "Calm Down", artist: "Rema & Selena Gomez" }, "NG")
-      .provider,
-    "Apple Music",
-  );
-});
-
-import { eligibleSound } from "../client/src/welcome/embeds";
-test("Manual SoundCloud falls back once to video then to a preview without changing queue identity", () => {
-  const row = { id: 42, name: "Last Last", artist: "Burna Boy", seconds: 172 };
-  const first = forSong(row, "NG");
-  assert.equal(first.provider, "YouTube");
-  assert.ok(first.urls.SoundCloud);
-  assert.equal(forSong({ ...row, seconds: 52 }, "NG").soundMatch, undefined);
-  assert.equal(
-    forSong({ ...row, name: "Last Last (Mixed)" }, "NG").urls.SoundCloud,
-    undefined,
-  );
-  const video = nextSource({
-    ...first,
-    provider: "SoundCloud",
-    queueId: "current",
-  })!;
-  assert.equal(video.provider, "YouTube");
-  const preview = nextSource(video)!;
-  assert.equal(preview.provider, "Apple Music");
-  assert.equal(preview.queueId, "current");
-  assert.equal(queueKey(first), queueKey(preview));
-  assert.equal(nextSource(preview), undefined);
+test("Archived SoundCloud metadata rejects unverified uploads and edits", () => {
+  const match = { account: "burnaboy", title: "Last Last", seconds: 172 };
   const track = {
     user: { verified: true, permalink: "burnaboy" },
     streamable: true,
@@ -120,7 +53,7 @@ test("Manual SoundCloud falls back once to video then to a preview without chang
     duration: 172365,
     policy: "MONETIZE",
   };
-  assert.ok(eligibleSound(track, first.soundMatch!));
+  assert.ok(eligibleSound(track, match));
   for (const change of [
     { title: "Last Last (cover)" },
     { policy: "SNIP" },
@@ -130,8 +63,5 @@ test("Manual SoundCloud falls back once to video then to a preview without chang
     { user: { verified: false, permalink: "burnaboy" } },
     { user: { verified: true, permalink: "another" } },
   ])
-    assert.equal(
-      eligibleSound({ ...track, ...change }, first.soundMatch!),
-      false,
-    );
+    assert.equal(eligibleSound({ ...track, ...change }, match), false);
 });

@@ -1,7 +1,7 @@
 import { AudiomackInput, AudiomackTrial } from "./AudiomackLab";
 import { createRoot } from "react-dom/client";
 import { useEffect, useRef, useState } from "react";
-import { fromPublicLink, soundcloud, type Sound } from "./welcome/embeds";
+import { fromPublicLink, soundcloud, type Sound } from "./labMetadata";
 import { originals, source } from "./welcome/catalog";
 import { resolveSong } from "./welcome/playback";
 import "./lab.css";

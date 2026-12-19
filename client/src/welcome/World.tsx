@@ -1,10 +1,4 @@
-import {
-  discoverVideo,
-  queueKey,
-  forSong,
-  fromPublicLink,
-  type Player,
-} from "./embeds";
+import { forSong, queueKey, type Player } from "./embeds";
 import { matchingCollections } from "./collections";
 import { usePlayable } from "./Availability";
 import { useState, useEffect, useRef, type ReactNode } from "react";
@@ -30,18 +24,8 @@ export function World({
 }) {
   const { country, clean } = d.prefs;
   function selectPlayer(player: Player) {
-    latest.current.openEmbed({
-      ...player,
-      startOnReady: player.provider === "YouTube",
-    });
-  }
-  function queueButton(item: Player) {
-    const queued = d.queue.some((t) => t.id === queueKey(item));
-    return (
-      <button disabled={queued} onClick={() => d.queueEmbed(item)}>
-        {queued ? "Queued" : "Queue " + item.provider}
-      </button>
-    );
+    active.current?.abort();
+    latest.current.openEmbed(player);
   }
   const [only, setOnly] = useState(false);
   const [history, visit] = useState<View[]>([]);
@@ -89,6 +73,10 @@ export function World({
       return;
     }
     const alternative = forSong(row, country);
+    if (alternative.provider === "Audiomack") {
+      selectPlayer(alternative);
+      return;
+    }
     const controller = new AbortController();
     active.current = controller;
     select({ id: row.id, message: "Checking playback…" });
@@ -103,22 +91,13 @@ export function World({
         id: row.id,
         track,
         message: track.link
-          ? "Full-duration Audius match · Recording unverified"
+          ? "Audius · Unverified upload"
           : "Original recording",
       });
       playMatch(track, alternative);
       return;
     }
-    const player = await discoverVideo(
-      alternative,
-      row.id,
-      country,
-      clean,
-      AbortSignal.any([controller.signal, AbortSignal.timeout(8000)]),
-    );
-    if (controller.signal.aborted) return;
-    select({ id: row.id, message: "Listen here with " + player.provider });
-    selectPlayer(player);
+    selectPlayer(alternative);
   }
   useEffect(() => {
     select(undefined);
@@ -144,7 +123,7 @@ export function World({
       kind === "tracks")
       ? matchingCollections(history.length ? label : term, kind !== "artists")
       : [];
-  const linked = fromPublicLink(term);
+
   const available = usePlayable(
     only && !isLink,
     direct && history.length ? label : term,
@@ -173,7 +152,7 @@ export function World({
       return;
     }
     if (!term) {
-      status("Search an artist, album or song across storefronts.");
+      status("");
       return;
     }
     let live = true;
@@ -199,7 +178,7 @@ export function World({
             status(
               String(e).includes("429")
                 ? "Search limit reached. Retry in a minute."
-                : "Catalog unavailable. Retry or open a service directly.",
+                : "Catalog unavailable. Please retry.",
             );
         } finally {
           clearTimeout(timer);
@@ -237,7 +216,7 @@ export function World({
           type="search"
           aria-label="Search global catalog"
           value={text}
-          placeholder="Artist, song or player link"
+          placeholder="Artist, song or album"
           onChange={(e) => search(e.target.value)}
         />
         <select
@@ -257,18 +236,7 @@ export function World({
       </div>
       {isLink ? (
         <div className="bins">
-          {linked ? (
-            <>
-              <button onClick={() => selectPlayer(linked)}>
-                Open {linked.provider} player here
-              </button>
-              {queueButton(linked)}
-            </>
-          ) : (
-            <small>
-              Enter a public YouTube video or SoundCloud track link.
-            </small>
-          )}
+          <small>Search by artist, song or album.</small>
         </div>
       ) : (
         <>
@@ -276,9 +244,7 @@ export function World({
             <button aria-pressed={only} onClick={() => setOnly(!only)}>
               Playable only {only ? "✓" : ""}
             </button>
-            {only ? (
-              <button onClick={() => setOnly(false)}>Browse catalog</button>
-            ) : (
+            {!only && (
               <>
                 {history.length ? (
                   <>
@@ -305,10 +271,8 @@ export function World({
           {only ? (
             <>
               <small className="rights">
-                {filterRows
-                  ? "Checking this tracklist"
-                  : "Originals and matching Audius uploads"}{" "}
-                · Media checked. Uploads may include remixes or covers.
+                Originals and checked Audius streams. Uploads may include
+                covers.
               </small>
               <div className="bins">
                 {renderTracks(available.tracks)}
@@ -320,11 +284,11 @@ export function World({
             </>
           ) : (
             <>
-              <small className="rights">
-                Full audio first where available. Widget access varies by
-                region. Apple previews are a fallback. You can also paste a
-                player link. {clean ? "Marked explicit releases hidden." : ""}
-              </small>
+              {clean && (
+                <small className="rights">
+                  Marked explicit releases hidden.
+                </small>
+              )}
               <div className="bins world" key={[country, term, kind].join("-")}>
                 <div role="status">{message}</div>
                 {collections.map((item) => (
@@ -332,18 +296,12 @@ export function World({
                     <button
                       className="catalog-title"
                       onClick={() => {
-                        active.current?.abort();
                         selectPlayer(item);
                       }}
                     >
                       {item.title}
                     </button>
-                    <small>
-                      {item.collection?.kind} · Audiomack ·{" "}
-                      {item.collection?.advanced
-                        ? "Auto-advance tested"
-                        : "Playback start tested"}
-                    </small>
+                    <small>{item.collection?.kind} · Audiomack</small>
                   </article>
                 ))}
                 {!term && (
@@ -383,16 +341,10 @@ export function World({
                   // The Apple catalog URL identifies the release across provider switches.
                   const resolved =
                     catalog &&
-                    d.embed?.urls["Apple Music"] === catalog.urls["Apple Music"]
+                    d.embed &&
+                    queueKey(d.embed) === queueKey(catalog)
                       ? d.embed
                       : undefined;
-                  const source = resolved ?? catalog;
-                  const queueSource =
-                    source?.provider === "Audiomack"
-                      ? source.urls.YouTube
-                        ? { ...source, provider: "YouTube" as const }
-                        : undefined
-                      : source;
                   return (
                     <article key={r.id}>
                       <button
@@ -414,44 +366,6 @@ export function World({
                             renderMatch(selection.track, (t) =>
                               playMatch(t, forSong(r, country)),
                             )}
-                          {selection.message !== "Checking playback…" && (
-                            <div className="outlets">
-                              {forSong(r, country).urls.YouTube && (
-                                <button
-                                  onClick={() =>
-                                    selectPlayer({
-                                      ...forSong(r, country),
-                                      provider: "YouTube",
-                                    })
-                                  }
-                                >
-                                  YouTube · Full video
-                                </button>
-                              )}
-                              {forSong(r, country).urls.SoundCloud && (
-                                <button
-                                  onClick={() =>
-                                    d.openEmbed({
-                                      ...forSong(r, country),
-                                      provider: "SoundCloud",
-                                    })
-                                  }
-                                >
-                                  SoundCloud · Length varies
-                                </button>
-                              )}
-                              <button
-                                onClick={() =>
-                                  d.openEmbed({
-                                    ...forSong(r, country),
-                                    provider: "Apple Music",
-                                  })
-                                }
-                              >
-                                Apple Music preview
-                              </button>
-                            </div>
-                          )}
                         </>
                       )}
                       <small>
@@ -467,15 +381,11 @@ export function World({
                             songs &&
                             (catalog?.urls.Audiomack
                               ? catalog.audiomackComplete
-                                ? "Audiomack · Full song tested"
-                                : "Audiomack · Playback start tested"
-                              : catalog?.urls.YouTube
-                                ? "YouTube video available"
-                                : catalog?.urls.SoundCloud
-                                  ? "SoundCloud optional · Playback unconfirmed"
-                                  : r.preview
-                                    ? "Check full playback · Preview available"
-                                    : "Check playback"),
+                                ? "Audiomack · Full song"
+                                : "Audiomack"
+                              : r.preview
+                                ? "Check full audio · Preview available"
+                                : "Check availability"),
                           r.genre,
                           r.year,
                           r.count &&
@@ -506,26 +416,20 @@ export function World({
                           </>
                         ) : (
                           <>
-                            {source?.urls.Audiomack &&
-                              resolved?.provider !== "Audiomack" && (
+                            {selection?.id === r.id &&
+                              selection.track &&
+                              catalog && (
                                 <button
-                                  onClick={() => {
-                                    active.current?.abort();
+                                  onClick={() =>
                                     selectPlayer({
-                                      ...source,
-                                      provider: "Audiomack",
-                                    });
-                                  }}
+                                      ...catalog,
+                                      provider: "Apple Music",
+                                    })
+                                  }
                                 >
-                                  Open Audiomack
+                                  Apple Music preview
                                 </button>
                               )}
-                            {queueSource &&
-                              queueSource.provider !== "Apple Music" &&
-                              queueButton({
-                                ...queueSource,
-                                startOnReady: false,
-                              })}
                             {kind !== "tracks" && r.albumId && (
                               <button
                                 onClick={() =>
@@ -552,7 +456,7 @@ export function World({
                           rel="noreferrer"
                           onClick={d.pause}
                         >
-                          Apple Music catalog ↗
+                          Catalog ↗
                         </a>
                       </div>
                     </article>
@@ -560,10 +464,10 @@ export function World({
                 })}
                 {term && (
                   <>
-                    <small className="rights">
-                      Search externally · Availability and filters vary
-                    </small>
-                    {external(label)}
+                    <details>
+                      <summary>Listen elsewhere ↗</summary>
+                      {external(label)}
+                    </details>
                   </>
                 )}
               </div>

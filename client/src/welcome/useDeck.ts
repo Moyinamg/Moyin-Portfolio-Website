@@ -1,4 +1,4 @@
-import { queueKey, type Player } from "./embeds";
+import { type Player } from "./embeds";
 import { useLayoutEffect, useEffect, useRef, useState } from "react";
 import { originals, source, type Track } from "./catalog";
 
@@ -105,7 +105,6 @@ export function useDeck() {
   }
   // Only runtime-created queue entries can open a frame. Never accept iframe
   // sources from persisted preferences or from a user-supplied Track object.
-  const players = useRef(new Map<string, Player>());
   const fallbacks = useRef(new Map<string, Player>());
   const [embed, setEmbed] = useState<Player | null>(null);
   function closeEmbed() {
@@ -118,12 +117,7 @@ export function useDeck() {
     }
     pause();
     report("");
-    const id = queueKey(player);
-    setEmbed(
-      !player.queueId && queue.some((t) => t.id === id)
-        ? { ...player, queueId: id }
-        : player,
-    );
+    setEmbed(player);
   }
   function off() {
     closeEmbed();
@@ -134,11 +128,6 @@ export function useDeck() {
   function play(track = prefs.track, list = queue, fallback?: Player) {
     if (prefs.interrupt && videoActive()) {
       report("Pause the video first.");
-      return;
-    }
-    const queued = players.current.get(track.id);
-    if (queued) {
-      openEmbed(queued);
       return;
     }
     const el = audio.current!;
@@ -169,23 +158,7 @@ export function useDeck() {
       report("Playback unavailable. Try another record or press play again.");
     });
   }
-  function queueEmbed(item: Player) {
-    const id = queueKey(item);
-    players.current.set(id, { ...item, queueId: id });
-    enqueue({
-      id,
-      title: item.title,
-      artist: item.provider,
-      genre: "Embedded",
-      art: "",
-    });
-  }
   const currentId = embed?.queueId ?? prefs.track.id;
-  function finishEmbed() {
-    if (!embed?.queueId || !queue.some((t) => t.id === embed.queueId)) return;
-    if (prefs.repeat === "One") return; // Replay is controlled by the provider.
-    if (prefs.repeat === "All" || queue.at(-1)?.id !== embed.queueId) move(1);
-  }
   function move(dir: number) {
     if (!queue.length) return;
     const i = queue.findIndex((t) => t.id === currentId);
@@ -270,7 +243,7 @@ export function useDeck() {
     audio.current?.removeAttribute("src");
     audio.current?.load();
     set(defaults);
-    players.current.clear();
+
     fallbacks.current.clear();
     order.current = originals;
     setQueue(originals);
@@ -318,9 +291,9 @@ export function useDeck() {
   };
   return {
     audio,
-    queueEmbed,
+
     currentId,
-    finishEmbed,
+
     embed,
     openEmbed,
     closeEmbed,

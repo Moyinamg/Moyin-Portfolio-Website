@@ -195,3 +195,28 @@ test("Worldwide groups duplicate song hits while retaining versions, explicit la
   assert.deepEqual(read("songs"), [7, 8, 9]);
   assert.deepEqual(read("tracks"), [5, 7, 8, 9]);
 });
+
+test("Worldwide keeps a reviewed Audiomack edition ahead of a duplicate preview in either order", () => {
+  const track = {
+    ...song,
+    artistName: "Tyla",
+    artistId: 1552925732,
+    trackId: 1699082734,
+    trackName: "Water",
+    trackExplicitness: "notExplicit",
+    trackTimeMillis: 200000,
+  };
+  const preview = { ...track, trackId: 123, previewUrl: "preview" };
+  for (const rows of [
+    [track, preview],
+    [preview, track],
+  ]) {
+    const found = mergeRecordings(
+      parseCatalog(rows, { ...query, mode: "songs", term: "Water" }),
+    );
+    assert.deepEqual(
+      found.map((r) => r.id),
+      [track.trackId],
+    );
+  }
+});

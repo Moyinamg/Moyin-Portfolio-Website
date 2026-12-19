@@ -30,21 +30,6 @@ export default defineConfig({
   build: {
     outDir: path.resolve(import.meta.dirname, "dist/public"),
     emptyOutDir: true,
-    // Temporary, unlinked diagnostics. Never emit this entry for production.
-    ...(process.env.VERCEL_ENV === "preview" &&
-    process.env.VERCEL_GIT_COMMIT_REF === "moyin-universe"
-      ? {
-          rollupOptions: {
-            input: {
-              main: path.resolve(import.meta.dirname, "client/index.html"),
-              listeningLab: path.resolve(
-                import.meta.dirname,
-                "client/playback-lab.html",
-              ),
-            },
-          },
-        }
-      : {}),
   },
   server: {
     fs: {

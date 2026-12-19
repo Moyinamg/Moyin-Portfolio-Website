@@ -1,3 +1,4 @@
+import { audiomackSong } from "./audiomack";
 import { appleUrl, type Query } from "@shared/music";
 import { localMatches, search, type Track } from "./catalog";
 export const playable = [
@@ -227,7 +228,10 @@ export function mergeRecordings(rows: ReturnType<typeof parseCatalog>) {
     if (index === undefined) {
       if (key) matches.set(key, merged.length);
       merged.push(row);
-    } else if (!merged[index].preview && row.preview) {
+    } else if (
+      !audiomackSong(merged[index]) &&
+      (audiomackSong(row) || (!merged[index].preview && row.preview))
+    ) {
       merged[index] = row;
     }
   }

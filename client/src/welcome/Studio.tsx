@@ -1,4 +1,4 @@
-import { AudiomackListening, canTransfer, FooterListening } from "./listening";
+import { AudiomackListening, canTransfer } from "./listening";
 import { ProviderPlayer } from "./ProviderPlayer";
 import { isPreview } from "./playback";
 import { vocalReleases } from "./vocals";
@@ -200,7 +200,7 @@ function Cuts({
     <>
       {items.map((t) => {
         const selected = t.id === d.currentId;
-        const embedded = t.id.startsWith("embed:");
+
         const active = selected && (d.playing || d.pending || d.interrupted);
         const saved = d.prefs.favorites.some((r) => r.id === t.id);
         const queued = d.queue.some((r) => r.id === t.id);
@@ -224,13 +224,11 @@ function Cuts({
                     t.genre,
                     t.mood,
                     time(t.duration),
-                    embedded
-                      ? "Player controls"
-                      : !t.link
-                        ? "Full"
-                        : isPreview(t.title)
-                          ? "Preview"
-                          : "Audius stream",
+                    !t.link
+                      ? "Full"
+                      : isPreview(t.title)
+                        ? "Preview"
+                        : "Audius stream",
                   ]
                     .filter(Boolean)
                     .join(" · ")}
@@ -249,11 +247,9 @@ function Cuts({
             <details className="options">
               <summary aria-label={"Options for " + t.title}>•••</summary>
               <div>
-                {!embedded && (
-                  <button aria-pressed={saved} onClick={() => d.favorite(t)}>
-                    {saved ? "Unfavorite" : "Favorite"}
-                  </button>
-                )}
+                <button aria-pressed={saved} onClick={() => d.favorite(t)}>
+                  {saved ? "Unfavorite" : "Favorite"}
+                </button>
                 {!selected && (
                   <button
                     onClick={() =>
@@ -292,7 +288,7 @@ function Browse({ deck: d }: { deck: Deck }) {
     if (section !== "Records") return;
     if (/^https?:\/\//i.test(q)) {
       list([]);
-      status("Open public track links in Worldwide.");
+      status("Search by artist or title.");
       return;
     }
     list(localMatches(q));
@@ -314,7 +310,7 @@ function Browse({ deck: d }: { deck: Deck }) {
             ? "Audius unavailable. Try Originals or Worldwide."
             : tracks.length
               ? ""
-              : "No playable matches. Try Worldwide for other players.",
+              : "No matches. Try Worldwide.",
         );
       } finally {
         clearTimeout(timeout);
@@ -365,7 +361,7 @@ function Browse({ deck: d }: { deck: Deck }) {
       </div>
       {library ? (
         <>
-          <Modes deck={d} />
+          {section === "Queue" && <Modes deck={d} />}
           <div className="bins">
             <Cuts deck={d} items={library} queue={section === "Queue"} />
             {!library.length && (
@@ -460,12 +456,6 @@ export function Counter({ deck: d, enter }: { deck: Deck; enter: () => void }) {
       {starting && (
         <small>Enter the portfolio to keep listening from the footer.</small>
       )}
-      {d.embed?.provider === "YouTube" && (
-        <small role="status">
-          YouTube opens on entry. Playback pauses out of view and may need a
-          tap.
-        </small>
-      )}
       {!canTransfer && d.embed?.provider === "Audiomack" && (
         <small role="status">
           Audiomack opens on entry. Press Play in the footer to listen while
@@ -473,8 +463,7 @@ export function Counter({ deck: d, enter }: { deck: Deck; enter: () => void }) {
         </small>
       )}
       <div className="choices">
-        {(d.prefs.enabled ||
-          d.embed?.provider === "YouTube" ||
+        {((!d.embed && d.prefs.enabled) ||
           d.embed?.provider === "Audiomack") && (
           <button className="accent" onClick={enter}>
             Enter portfolio
@@ -496,10 +485,9 @@ export function Counter({ deck: d, enter }: { deck: Deck; enter: () => void }) {
 export function Booth({ deck: d, enter }: { deck: Deck; enter?: () => void }) {
   const [expanded, expand] = useState(true);
   const intro = !!enter;
-  const footerPlayer =
-    d.embed?.provider === "YouTube" || d.embed?.provider === "Audiomack";
-  // Keep audio widgets in normal document flow while the floating dock is collapsed.
-  // YouTube requires a visible video player during playback.
+  const footerPlayer = d.embed?.provider === "Audiomack";
+  // Keep the Apple preview mounted when collapsed.
+
   const inline = !!d.embed && !footerPlayer && !intro && !expanded;
   useEffect(() => {
     if (!intro && !footerPlayer) expand(false);
@@ -511,13 +499,6 @@ export function Booth({ deck: d, enter }: { deck: Deck; enter?: () => void }) {
         .querySelector(".counter .choices")
         ?.scrollIntoView({ block: "nearest" });
   }, [d.embed, intro, footerPlayer]);
-  useEffect(() => {
-    try {
-      localStorage.removeItem("moyin.youtube.position");
-    } catch {
-      /* Storage is optional. */
-    }
-  }, []);
   const [page, open] = useState<"Music" | "Settings" | "Player" | null>(null);
   const dock = useRef<HTMLDivElement>(null);
   // Keep native video controls and portfolio actions reachable as they scroll under the dock.
@@ -538,7 +519,7 @@ export function Booth({ deck: d, enter }: { deck: Deck; enter?: () => void }) {
             .elementsFromPoint(x, top)
             .some((el) =>
               el.closest(
-                ".youtube-footer iframe,.audiomack-footer iframe,.portfolio-shell button,.portfolio-shell a,.portfolio-shell input,.portfolio-shell textarea,.portfolio-shell video",
+                ".audiomack-footer iframe,.portfolio-shell button,.portfolio-shell a,.portfolio-shell input,.portfolio-shell textarea,.portfolio-shell video",
               ),
             ),
         ),
@@ -577,45 +558,16 @@ export function Booth({ deck: d, enter }: { deck: Deck; enter?: () => void }) {
       dialog.current?.querySelector("h2")?.focus();
     } else dialog.current?.close();
   }, [page]);
-  // Keep the official controls unobstructed when a narrow screen cannot
-  // fit the settings or music dialog beside the video.
-  useLayoutEffect(() => {
-    const panel = dialog.current;
-    const frame = document.querySelector(".youtube-footer iframe");
-    if (d.embed?.provider !== "YouTube" || !page || !panel || !frame) return;
-    function position() {
-      const box = frame!.getBoundingClientRect();
-      const height = window.innerHeight;
-      const overlaps =
-        box.right > window.innerWidth - 465 &&
-        box.top < height &&
-        box.bottom > 0;
-      const above = box.top > height - box.bottom;
-      panel!.style.bottom =
-        overlaps && above ? height - box.top + 12 + "px" : "";
-      panel!.style.maxHeight = overlaps
-        ? Math.max(0, (above ? box.top : height - box.bottom) - 48) + "px"
-        : "";
-    }
-    position();
-    window.addEventListener("scroll", position);
-    window.addEventListener("resize", position);
-    return () => {
-      window.removeEventListener("scroll", position);
-      window.removeEventListener("resize", position);
-      panel.style.bottom = panel.style.maxHeight = "";
-    };
-  }, [d.embed?.provider, page]);
   const switches = [
     ["enabled", "Background music"],
     ["remember", "Remember music preferences"],
-    ["clean", "Hide marked explicit releases on Apple Music"],
+    ["clean", "Hide explicit catalog results"],
     ["interrupt", "Pause music during videos"],
     ["resume", "Resume after videos"],
     ["reduce", "Reduce motion"],
     ["show", "Show introduction on future visits"],
   ] as const;
-  const am = d.embed?.provider === "Audiomack";
+  const am = footerPlayer;
   const selecting = canTransfer && am && (intro || page === "Player");
   const player = (
     <ProviderPlayer
@@ -623,9 +575,6 @@ export function Booth({ deck: d, enter }: { deck: Deck; enter?: () => void }) {
       enter={enter}
       expanded={expanded}
       inline={inline || selecting}
-      videoActivity={(_, first) => {
-        if (first) expand(false);
-      }}
       expand={expand}
       browse={(name) => {
         expand(false);
@@ -634,7 +583,7 @@ export function Booth({ deck: d, enter }: { deck: Deck; enter?: () => void }) {
     />
   );
   return (
-    <div className={"studio booth" + (footerPlayer ? " video-active" : "")}>
+    <div className={"studio booth" + (footerPlayer ? " audio-active" : "")}>
       <div
         ref={dock}
         className="dock"
@@ -651,13 +600,13 @@ export function Booth({ deck: d, enter }: { deck: Deck; enter?: () => void }) {
                   if (am && canTransfer) open("Player");
                   else if (footerPlayer)
                     document
-                      .querySelector(".youtube-footer iframe")
+                      .querySelector(".audiomack-footer iframe")
                       ?.scrollIntoView({
                         block: "center",
                         behavior: "instant",
                       });
                 }}
-                aria-expanded={footerPlayer && expanded}
+                aria-expanded={page === "Player"}
                 aria-controls="provider-player"
               >
                 Music
@@ -724,10 +673,6 @@ export function Booth({ deck: d, enter }: { deck: Deck; enter?: () => void }) {
               {player}
             </AudiomackListening>
           )
-        ) : footerPlayer ? (
-          !intro && (
-            <FooterListening title={d.embed.title}>{player}</FooterListening>
-          )
         ) : (
           <div className={inline ? "inline-audio" : "dock provider-dock"}>
             {player}
@@ -753,7 +698,7 @@ export function Booth({ deck: d, enter }: { deck: Deck; enter?: () => void }) {
                     expand(true);
                     if (footerPlayer)
                       document
-                        .querySelector(".youtube-footer iframe")
+                        .querySelector(".audiomack-footer iframe")
                         ?.scrollIntoView({
                           block: "center",
                           behavior: "instant",
@@ -789,21 +734,27 @@ export function Booth({ deck: d, enter }: { deck: Deck; enter?: () => void }) {
           ) : (
             page === "Settings" && (
               <>
-                {switches.map(([key, label]) => (
-                  <label key={key}>
-                    {label}
-                    <input
-                      type="checkbox"
-                      checked={p[key]}
-                      disabled={key === "resume" && !p.interrupt}
-                      onChange={() =>
-                        key === "enabled" && p.enabled
-                          ? d.off()
-                          : d.update({ [key]: !p[key] })
-                      }
-                    />
-                  </label>
-                ))}
+                {switches
+                  .filter(
+                    ([key]) =>
+                      !d.embed ||
+                      !["enabled", "interrupt", "resume"].includes(key),
+                  )
+                  .map(([key, label]) => (
+                    <label key={key}>
+                      {label}
+                      <input
+                        type="checkbox"
+                        checked={p[key]}
+                        disabled={key === "resume" && !p.interrupt}
+                        onChange={() =>
+                          key === "enabled" && p.enabled
+                            ? d.off()
+                            : d.update({ [key]: !p[key] })
+                        }
+                      />
+                    </label>
+                  ))}
                 <label>
                   Preferred genre
                   <select
@@ -817,7 +768,7 @@ export function Booth({ deck: d, enter }: { deck: Deck; enter?: () => void }) {
                   </select>
                 </label>
                 <label>
-                  Preferred source
+                  Open Music to
                   <select
                     value={p.preferred}
                     onChange={(e) => d.update({ preferred: e.target.value })}
@@ -826,8 +777,12 @@ export function Booth({ deck: d, enter }: { deck: Deck; enter?: () => void }) {
                     <option>Worldwide</option>
                   </select>
                 </label>
-                <Volume deck={d} />
-                <Modes deck={d} />
+                {!d.embed && (
+                  <>
+                    <Volume deck={d} />
+                    <Modes deck={d} />
+                  </>
+                )}
                 <button onClick={() => open("Music")}>
                   Change song or genre
                 </button>
