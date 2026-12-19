@@ -38,7 +38,7 @@ const catalog: Entry[] = [
     completed: false,
   },
   {
-    ids: [1471704175],
+    ids: [1471704175, 1440862803, 1440854049, 1822898484],
     artistId: 260414340,
     artist: "OneRepublic",
     title: "Counting Stars",
@@ -47,7 +47,7 @@ const catalog: Entry[] = [
     completed: false,
   },
   {
-    ids: [1670245875],
+    ids: [1670245875, 1619425410],
     artistId: 290814601,
     artist: "KAROL G",
     title: "PROVENZA",

@@ -36,6 +36,15 @@ test("Only reviewed credits, editions and duration resolve to Audiomack", () => 
 test("Other reviewed songs offer manual audio and preserve existing sources", () => {
   for (const [id, artistId, artist, name, seconds, path] of [
     [
+      1440862803,
+      260414340,
+      "OneRepublic",
+      "Counting Stars",
+      257,
+      "onerepublic/counting-stars",
+    ],
+    [1619425410, 290814601, "KAROL G", "PROVENZA", 210, "karolg/provenza"],
+    [
       1471704175,
       260414340,
       "OneRepublic",
