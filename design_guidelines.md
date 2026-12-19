@@ -1,5 +1,17 @@
 # Personal Portfolio Website - Design Guidelines
 
+## Phase 3.7 — Closed and approved
+
+The portfolio owner tested the hosted preview and approved [2683dc4](https://github.com/Moyinamg/Moyin-Portfolio-Website/commit/2683dc4d63cda4f0d29fb859283a6001f792e3ea) on `moyin-universe` as the music system baseline.
+
+Preserve all functionality and design decisions from this commit in future phases. Change the music system only when the owner explicitly requests it.
+
+- Keep the compact Music | Settings dock, original navigation, cinematic introduction and full-height portfolio layout.
+- Keep YouTube in the footer by default, with off-screen pausing, optional Listen While Browsing, four floating positions, opt-in preference storage and one persistent iframe across modes.
+- Preserve the existing music providers, discovery, playback controls, queues, favorites, history, visitor settings and Originals.
+
+Maintain the $0 budget. Keep work on `moyin-universe` and leave `main`, production and deployment protection untouched.
+
 ## Design Approach
 
 **Selected Framework:** Reference-Based Design inspired by modern portfolio leaders (Linear's typography precision, Awwwards-winning portfolios' creative layouts, Dribbble's visual hierarchy)
