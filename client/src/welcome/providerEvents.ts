@@ -15,6 +15,7 @@ type VideoAPI = {
     frame: HTMLIFrameElement,
     options: {
       events: {
+        onReady: (event: { target: { getPlayerState(): number } }) => void;
         onStateChange: (event: { data: number }) => void;
         onError: () => void;
       };
@@ -50,6 +51,7 @@ export function observePlayer(
   provider: Provider,
   finish: () => void,
   fail: () => void,
+  onVideoActivity: (playing: boolean, first: boolean) => void,
 ) {
   let active = true,
     started = false;
@@ -87,13 +89,30 @@ export function observePlayer(
       const api = sdk.YT;
       api?.ready(() => {
         if (!active) return;
+        let playing = false;
+        function change(state: number) {
+          if (!active) return;
+          if (state === 1 && !playing) {
+            playing = true;
+            onVideoActivity(true, !started);
+            play();
+          } else if (state === 0 || state === 2 || state === 5) {
+            playing = false;
+            onVideoActivity(false, false);
+            if (state === 0) end();
+          }
+          // Buffering is transient. Keep the current layout through seeks.
+        }
         const player = new api.Player(frame, {
           events: {
-            onStateChange: ({ data }) => {
-              if (data === 1) play();
-              else if (data === 0) end();
+            onReady: ({ target }) => {
+              if (target.getPlayerState() === 1) change(1);
             },
-            onError: error,
+            onStateChange: ({ data }) => change(data),
+            onError: () => {
+              if (active) onVideoActivity(false, false);
+              error();
+            },
           },
         });
         release = () => {

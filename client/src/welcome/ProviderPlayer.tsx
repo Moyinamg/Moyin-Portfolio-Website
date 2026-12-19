@@ -11,16 +11,22 @@ export function ProviderPlayer({
   inline,
   expand,
   browse,
+  videoActivity,
+  compactVideo,
 }: {
   deck: Deck;
   expanded: boolean;
   inline: boolean;
   expand: (value: boolean) => void;
+  videoActivity: (playing: boolean, first: boolean) => void;
+  compactVideo: boolean;
   browse: (name: "Music" | "Settings") => void;
   enter?: () => void;
 }) {
   const item = deck.embed;
   const frame = useRef<HTMLIFrameElement>(null);
+  const activity = useRef(videoActivity);
+  activity.current = videoActivity;
   const latest = useRef(deck);
   latest.current = deck;
   const src = item?.urls[item.provider];
@@ -38,6 +44,9 @@ export function ProviderPlayer({
         if (next && latest.current.embed === item)
           latest.current.openEmbed(next);
       },
+      (playing, first) => {
+        if (latest.current.embed === item) activity.current(playing, first);
+      },
     );
   }, [item]);
   if (!item) return null;
@@ -46,35 +55,52 @@ export function ProviderPlayer({
     provider === "YouTube"
       ? src + "&enablejsapi=1&origin=" + encodeURIComponent(location.origin)
       : src;
+  const [artist, track] = title.split(" · ");
   return (
     <aside
       id="provider-player"
       aria-label="Embedded music player"
       className={"provider-player" + (expanded ? " expanded" : "")}
     >
-      <div className="provider-head">
-        {inline ? (
-          <b>{title}</b>
-        ) : enter ? (
-          <button className="accent" onClick={enter}>
-            Enter portfolio
-          </button>
-        ) : (
-          <>
-            <button aria-expanded={expanded} onClick={() => expand(!expanded)}>
-              {expanded ? (
-                <>
-                  <span aria-hidden="true">⌄</span> Collapse
-                </>
-              ) : (
-                "Music"
-              )}
+      {compactVideo ? (
+        <div className="video-credit">
+          <small>MOYIN AMG</small>
+          <b>{track || (title === "Video" ? "YouTube" : title)}</b>
+          {track && <span>{artist}</span>}
+          {enter && (
+            <button className="accent" onClick={enter}>
+              Enter portfolio
             </button>
-            <button onClick={() => browse("Music")}>Browse</button>
-            <button onClick={() => browse("Settings")}>Settings</button>
-          </>
-        )}
-      </div>
+          )}
+        </div>
+      ) : (
+        <div className="provider-head">
+          {inline ? (
+            <b>{title}</b>
+          ) : enter ? (
+            <button className="accent" onClick={enter}>
+              Enter portfolio
+            </button>
+          ) : (
+            <>
+              <button
+                aria-expanded={expanded}
+                onClick={() => expand(!expanded)}
+              >
+                {expanded ? (
+                  <>
+                    <span aria-hidden="true">⌄</span> Collapse
+                  </>
+                ) : (
+                  "Music"
+                )}
+              </button>
+              <button onClick={() => browse("Music")}>Browse</button>
+              <button onClick={() => browse("Settings")}>Settings</button>
+            </>
+          )}
+        </div>
+      )}
       <small hidden={!expanded && !inline}>
         {provider === "Apple Music"
           ? "Apple Music · Preview unless authorized for full playback"

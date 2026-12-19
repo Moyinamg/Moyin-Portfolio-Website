@@ -1,7 +1,7 @@
 import { ProviderPlayer } from "./ProviderPlayer";
 import { isPreview } from "./playback";
 import { vocalReleases } from "./vocals";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useLayoutEffect } from "react";
 import {
   fallbackArt,
   genres,
@@ -478,6 +478,24 @@ export function Booth({ deck: d, enter }: { deck: Deck; enter?: () => void }) {
   useEffect(() => {
     if (!intro) expand(false);
   }, [intro]);
+  const [playingVideo, setPlayingVideo] = useState<Deck["embed"]>(null);
+  const compactVideo = !!d.embed && playingVideo === d.embed && !expanded;
+  const compactDock = inline || (!intro && compactVideo);
+  // Keep the original document position when transferring scrolling to/from
+  // the smaller viewport. No portfolio nodes (or provider frames) move.
+  useLayoutEffect(() => {
+    if (!compactVideo || intro) return;
+    const shell = document.querySelector<HTMLElement>(".portfolio-shell");
+    if (!shell) return;
+    const y = window.scrollY;
+    shell.classList.add("with-video");
+    shell.scrollTop = y;
+    return () => {
+      const position = shell.scrollTop;
+      shell.classList.remove("with-video");
+      window.scrollTo({ top: position, behavior: "instant" });
+    };
+  }, [compactVideo, intro]);
   const [page, open] = useState<"Music" | "Settings" | "Player" | null>(null);
   const dock = useRef<HTMLDivElement>(null);
   // Keep native video controls and portfolio actions reachable as they scroll under the dock.
@@ -486,7 +504,7 @@ export function Booth({ deck: d, enter }: { deck: Deck; enter?: () => void }) {
     let frame = 0;
     function position() {
       frame = 0;
-      if (!node.offsetWidth) {
+      if (!node.offsetWidth || node.closest(".video-active")) {
         node.classList.remove("raised");
         return;
       }
@@ -520,7 +538,8 @@ export function Booth({ deck: d, enter }: { deck: Deck; enter?: () => void }) {
     };
   }, []);
   const dialog = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
+    setPlayingVideo(null);
     if (d.embed) {
       open(null);
       expand(true);
@@ -543,14 +562,16 @@ export function Booth({ deck: d, enter }: { deck: Deck; enter?: () => void }) {
     ["show", "Show introduction on future visits"],
   ] as const;
   return (
-    <div className="studio booth">
+    <div className={"studio booth" + (compactVideo ? " video-active" : "")}>
       <div
         ref={dock}
         className="dock"
-        style={inline || (!intro && !d.embed) ? undefined : { display: "none" }}
+        style={
+          compactDock || (!intro && !d.embed) ? undefined : { display: "none" }
+        }
       >
         {d.embed ? (
-          inline && (
+          compactDock && (
             <>
               <button
                 onClick={() => expand(true)}
@@ -612,12 +633,25 @@ export function Booth({ deck: d, enter }: { deck: Deck; enter?: () => void }) {
         )}
       </div>
       {d.embed && (
-        <div className={inline ? "inline-audio" : "dock provider-dock"}>
+        <div
+          className={
+            compactVideo
+              ? "video-strip"
+              : inline
+                ? "inline-audio"
+                : "dock provider-dock"
+          }
+        >
           <ProviderPlayer
             deck={d}
             enter={enter}
             expanded={expanded}
             inline={inline}
+            compactVideo={compactVideo}
+            videoActivity={(playing, first) => {
+              setPlayingVideo(playing ? d.embed : null);
+              if (first) expand(false);
+            }}
             expand={expand}
             browse={(name) => {
               expand(false);
