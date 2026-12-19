@@ -95,7 +95,17 @@ export function FooterListening({
     }
     align();
     target.scrollIntoView({ block: "center", behavior: "instant" });
-    const observer = new ResizeObserver(align);
+    // Recenter after late image and font layout only until the visitor scrolls.
+    let initialScroll = window.scrollY;
+    const observer = new ResizeObserver(() => {
+      align();
+      if (window.scrollY !== initialScroll) {
+        initialScroll = NaN;
+      } else {
+        target.scrollIntoView({ block: "center", behavior: "instant" });
+        initialScroll = window.scrollY;
+      }
+    });
     observer.observe(document.querySelector(".portfolio-shell")!);
     observer.observe(target.parentElement!);
     window.addEventListener("resize", align);

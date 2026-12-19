@@ -491,7 +491,10 @@ export function Booth({ deck: d, enter }: { deck: Deck; enter?: () => void }) {
     let frame = 0;
     function position() {
       frame = 0;
-      if (!node.offsetWidth || node.closest(".video-active")) {
+      if (
+        !node.offsetWidth ||
+        node.parentElement?.querySelector(".youtube-float")
+      ) {
         node.classList.remove("raised");
         return;
       }
@@ -503,7 +506,7 @@ export function Booth({ deck: d, enter }: { deck: Deck; enter?: () => void }) {
             .elementsFromPoint(x, top)
             .some((el) =>
               el.closest(
-                ".portfolio-shell button,.portfolio-shell a,.portfolio-shell input,.portfolio-shell textarea,.portfolio-shell video",
+                ".youtube-footer,.portfolio-shell button,.portfolio-shell a,.portfolio-shell input,.portfolio-shell textarea,.portfolio-shell video",
               ),
             ),
         ),
