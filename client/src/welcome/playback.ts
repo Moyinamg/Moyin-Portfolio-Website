@@ -63,18 +63,21 @@ function rank(song: Song, candidates: Track[]) {
         .replace(/(?:^| )(?:feat(?:uring)?|ft) /g, " ")
         .trim();
       const direct = credits(t.artist).join(" ") === artists;
+      const lead = normalize(artistQuery(t.artist)) === names[0];
       if (
         !(direct && title === name) &&
         !expected.has(name) &&
-        !(
-          normalize(artistQuery(t.artist)) === names[0] &&
-          expected.has(names[0] + " " + name)
-        )
+        !(lead && expected.has(names[0] + " " + name))
       )
         return [];
       const priority =
-        (!t.link ? 40 : direct && t.verifiedUploader ? 30 : direct ? 20 : 10) -
-        delta;
+        (!t.link
+          ? 40
+          : (direct || lead) && t.verifiedUploader
+            ? 30
+            : direct
+              ? 20
+              : 10) - delta;
       return [{ t, priority }];
     })
     .sort((a, b) => b.priority - a.priority)
@@ -142,26 +145,27 @@ export function canLoad(t: Track, signal: AbortSignal) {
 export async function resolveSong(song: Song, signal: AbortSignal) {
   const local = bestMatch(song, originals);
   if (local && (await canLoad(local, signal))) return local;
+  // Rank the combined results so a third-party upload from the first query
+  // cannot preempt a verified artist match from an alias or artist search.
+  const results = await Promise.allSettled(
+    queries(song).map((q) =>
+      lookup(q, AbortSignal.any([signal, AbortSignal.timeout(3500)])),
+    ),
+  );
+  signal.throwIfAborted();
+  if (results.every((r) => r.status === "rejected"))
+    throw Error("Search unavailable");
+  const tracks = results.flatMap((r) =>
+    r.status === "fulfilled" ? r.value : [],
+  );
   const tried = new Set<string>();
-  let successes = 0;
-  for (const q of queries(song)) {
+  for (const track of rank(song, tracks)) {
     signal.throwIfAborted();
-    let tracks: Track[];
-    try {
-      tracks = await lookup(q, signal);
-      successes++;
-    } catch {
-      signal.throwIfAborted();
-      continue;
-    }
-    for (const track of rank(song, tracks)) {
-      if (tried.has(track.id)) continue;
-      tried.add(track.id);
-      if (await canLoad(track, signal))
-        return { ...track, catalogArtist: song.artist };
-    }
+    if (tried.has(track.id)) continue;
+    tried.add(track.id);
+    if (await canLoad(track, signal))
+      return { ...track, catalogArtist: song.artist };
   }
   signal.throwIfAborted();
-  if (!successes) throw Error("Search unavailable");
   return undefined;
 }

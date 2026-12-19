@@ -12,18 +12,12 @@ export function ProviderPlayer({
   expand,
   browse,
   videoActivity,
-  compactVideo,
-  floating,
-  toggleMode,
 }: {
   deck: Deck;
   expanded: boolean;
   inline: boolean;
   expand: (value: boolean) => void;
   videoActivity: (playing: boolean, first: boolean) => void;
-  compactVideo: boolean;
-  floating: boolean;
-  toggleMode: () => void;
   browse: (name: "Music" | "Settings") => void;
   enter?: () => void;
 }) {
@@ -66,7 +60,7 @@ export function ProviderPlayer({
       aria-label="Embedded music player"
       className={"provider-player" + (expanded ? " expanded" : "")}
     >
-      {!compactVideo && (
+      {(provider !== "YouTube" || expanded) && (
         <div className="provider-head">
           {inline ? (
             <b>{title}</b>
@@ -110,13 +104,7 @@ export function ProviderPlayer({
         src={url}
         width="100%"
         height={
-          provider === "YouTube"
-            ? expanded
-              ? 218
-              : 200
-            : provider === "SoundCloud"
-              ? 166
-              : 175
+          provider === "YouTube" ? 200 : provider === "SoundCloud" ? 166 : 175
         }
         allow="encrypted-media; fullscreen; picture-in-picture"
         referrerPolicy="strict-origin-when-cross-origin"
@@ -124,11 +112,6 @@ export function ProviderPlayer({
       />
       {expanded && (
         <div className="provider-head">
-          {provider === "YouTube" && (
-            <button onClick={toggleMode} aria-pressed={floating}>
-              {floating ? "Footer mode" : "Listen While Browsing"}
-            </button>
-          )}
           {(Object.keys(urls) as Provider[])
             .filter((p) => p !== provider)
             .map((p) => (

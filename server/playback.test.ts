@@ -100,3 +100,27 @@ test("Filename separators preserve guest credits and exact editions", () => {
       undefined,
     );
 });
+
+test("Verified lead uploads with complete credits outrank reposts, even for collaborations", () => {
+  const duet = {
+    artist: "Davido",
+    name: "With You (feat. Omah Lay)",
+    seconds: 136,
+  };
+  const repost = {
+    ...upload,
+    title: "Davido With You ft Omah Lay",
+    duration: 136,
+  };
+  const artist = {
+    ...repost,
+    artist: "Davido",
+    verifiedUploader: true,
+    duration: 135,
+  };
+  assert.equal(bestMatch(duet, [repost, artist]), artist);
+  assert.equal(
+    bestMatch(duet, [{ ...artist, title: "With You (remix)" }]),
+    undefined,
+  );
+});

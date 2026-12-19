@@ -1,4 +1,4 @@
-import { useListening, FooterListening } from "./listening";
+import { FooterListening } from "./listening";
 import { ProviderPlayer } from "./ProviderPlayer";
 import { isPreview } from "./playback";
 import { vocalReleases } from "./vocals";
@@ -450,8 +450,13 @@ export function Counter({ deck: d, enter }: { deck: Deck; enter: () => void }) {
         explore.
       </p>
       <Browse deck={d} />
+      {d.embed?.provider === "YouTube" && (
+        <small role="status">
+          YouTube selected · Press Play in the portfolio footer.
+        </small>
+      )}
       <div className="choices">
-        {d.prefs.enabled && (
+        {(d.prefs.enabled || d.embed?.provider === "YouTube") && (
           <button className="accent" onClick={enter}>
             Enter portfolio
           </button>
@@ -472,17 +477,28 @@ export function Counter({ deck: d, enter }: { deck: Deck; enter: () => void }) {
 export function Booth({ deck: d, enter }: { deck: Deck; enter?: () => void }) {
   const [expanded, expand] = useState(true);
   const intro = !!enter;
+  const youtube = d.embed?.provider === "YouTube";
   // Keep audio widgets in normal document flow while the floating dock is collapsed.
   // YouTube requires a visible video player during playback.
   const inline =
     !!d.embed && d.embed.provider !== "YouTube" && !intro && !expanded;
   useEffect(() => {
-    if (!intro) expand(false);
+    if (!intro && !youtube) expand(false);
   }, [intro]);
-  const listening = useListening();
-  const compactVideo = d.embed?.provider === "YouTube" && !expanded && !intro;
-  const compactDock = inline || compactVideo;
-  const footer = compactVideo && !listening.floating;
+  const compactDock = inline || (youtube && !intro);
+  useEffect(() => {
+    if (youtube && intro)
+      document
+        .querySelector(".counter .choices")
+        ?.scrollIntoView({ block: "nearest" });
+  }, [d.embed, intro, youtube]);
+  useEffect(() => {
+    try {
+      localStorage.removeItem("moyin.youtube.position");
+    } catch {
+      /* Storage is optional. */
+    }
+  }, []);
   const [page, open] = useState<"Music" | "Settings" | "Player" | null>(null);
   const dock = useRef<HTMLDivElement>(null);
   // Keep native video controls and portfolio actions reachable as they scroll under the dock.
@@ -491,10 +507,7 @@ export function Booth({ deck: d, enter }: { deck: Deck; enter?: () => void }) {
     let frame = 0;
     function position() {
       frame = 0;
-      if (
-        !node.offsetWidth ||
-        node.parentElement?.querySelector(".youtube-float")
-      ) {
+      if (!node.offsetWidth) {
         node.classList.remove("raised");
         return;
       }
@@ -506,7 +519,7 @@ export function Booth({ deck: d, enter }: { deck: Deck; enter?: () => void }) {
             .elementsFromPoint(x, top)
             .some((el) =>
               el.closest(
-                ".youtube-footer,.portfolio-shell button,.portfolio-shell a,.portfolio-shell input,.portfolio-shell textarea,.portfolio-shell video",
+                ".youtube-footer iframe,.portfolio-shell button,.portfolio-shell a,.portfolio-shell input,.portfolio-shell textarea,.portfolio-shell video",
               ),
             ),
         ),
@@ -541,6 +554,35 @@ export function Booth({ deck: d, enter }: { deck: Deck; enter?: () => void }) {
       dialog.current?.querySelector("h2")?.focus();
     } else dialog.current?.close();
   }, [page]);
+  // Keep the official controls unobstructed when a narrow screen cannot
+  // fit the settings or music dialog beside the video.
+  useLayoutEffect(() => {
+    const panel = dialog.current;
+    const frame = document.querySelector(".youtube-footer iframe");
+    if (!youtube || !page || !panel || !frame) return;
+    function position() {
+      const box = frame!.getBoundingClientRect();
+      const height = window.innerHeight;
+      const overlaps =
+        box.right > window.innerWidth - 465 &&
+        box.top < height &&
+        box.bottom > 0;
+      const above = box.top > height - box.bottom;
+      panel!.style.bottom =
+        overlaps && above ? height - box.top + 12 + "px" : "";
+      panel!.style.maxHeight = overlaps
+        ? Math.max(0, (above ? box.top : height - box.bottom) - 48) + "px"
+        : "";
+    }
+    position();
+    window.addEventListener("scroll", position);
+    window.addEventListener("resize", position);
+    return () => {
+      window.removeEventListener("scroll", position);
+      window.removeEventListener("resize", position);
+      panel.style.bottom = panel.style.maxHeight = "";
+    };
+  }, [youtube, page]);
   const switches = [
     ["enabled", "Background music"],
     ["remember", "Remember music preferences"],
@@ -550,8 +592,24 @@ export function Booth({ deck: d, enter }: { deck: Deck; enter?: () => void }) {
     ["reduce", "Reduce motion"],
     ["show", "Show introduction on future visits"],
   ] as const;
+  const player = (
+    <ProviderPlayer
+      deck={d}
+      enter={enter}
+      expanded={expanded}
+      inline={inline}
+      videoActivity={(_, first) => {
+        if (first) expand(false);
+      }}
+      expand={expand}
+      browse={(name) => {
+        expand(false);
+        open(name);
+      }}
+    />
+  );
   return (
-    <div className={"studio booth" + (compactVideo ? " video-active" : "")}>
+    <div className={"studio booth" + (youtube ? " video-active" : "")}>
       <div
         ref={dock}
         className="dock"
@@ -563,8 +621,17 @@ export function Booth({ deck: d, enter }: { deck: Deck; enter?: () => void }) {
           compactDock && (
             <>
               <button
-                onClick={() => expand(true)}
-                aria-expanded={false}
+                onClick={() => {
+                  expand(true);
+                  if (youtube)
+                    document
+                      .querySelector(".youtube-footer iframe")
+                      ?.scrollIntoView({
+                        block: "center",
+                        behavior: "instant",
+                      });
+                }}
+                aria-expanded={youtube && expanded}
                 aria-controls="provider-player"
               >
                 Music
@@ -621,47 +688,16 @@ export function Booth({ deck: d, enter }: { deck: Deck; enter?: () => void }) {
           </>
         )}
       </div>
-      {d.embed && (
-        <div
-          className={
-            compactVideo
-              ? footer
-                ? "youtube-footer"
-                : "youtube-float " +
-                  listening.corner.toLowerCase().replace(" ", "-")
-              : inline
-                ? "inline-audio"
-                : "dock provider-dock"
-          }
-        >
-          <ProviderPlayer
-            deck={d}
-            enter={enter}
-            expanded={expanded}
-            inline={inline}
-            compactVideo={compactVideo}
-            floating={listening.floating}
-            toggleMode={() => {
-              listening.setFloating(!listening.floating);
-              if (!intro) expand(false);
-            }}
-            videoActivity={(_, first) => {
-              if (first) expand(false);
-            }}
-            expand={expand}
-            browse={(name) => {
-              expand(false);
-              open(name);
-            }}
-          />
-        </div>
-      )}
-      {footer && d.embed && (
-        <FooterListening
-          title={d.embed.title}
-          float={() => listening.setFloating(true)}
-        />
-      )}
+      {d.embed &&
+        (youtube ? (
+          !intro && (
+            <FooterListening title={d.embed.title}>{player}</FooterListening>
+          )
+        ) : (
+          <div className={inline ? "inline-audio" : "dock provider-dock"}>
+            {player}
+          </div>
+        ))}
       <dialog
         ref={dialog}
         aria-labelledby="boothTitle"
@@ -680,6 +716,13 @@ export function Booth({ deck: d, enter }: { deck: Deck; enter?: () => void }) {
                   if (name === "Player" && d.embed) {
                     open(null);
                     expand(true);
+                    if (youtube)
+                      document
+                        .querySelector(".youtube-footer iframe")
+                        ?.scrollIntoView({
+                          block: "center",
+                          behavior: "instant",
+                        });
                   } else open(name);
                 }}
               >
@@ -704,7 +747,6 @@ export function Booth({ deck: d, enter }: { deck: Deck; enter?: () => void }) {
           ) : (
             page === "Settings" && (
               <>
-                {listening.settings}
                 {switches.map(([key, label]) => (
                   <label key={key}>
                     {label}

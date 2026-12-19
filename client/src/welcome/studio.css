@@ -790,9 +790,6 @@
   max-width: 660px;
   border-top: 1px solid #fff9e833;
 }
-.footer-listening > div:first-child {
-  height: 200px;
-}
 .footer-listening small {
   font: bold 11px monospace;
   letter-spacing: 0.14em;
@@ -811,63 +808,50 @@
     sans-serif;
   margin-top: 6px;
 }
-.footer-listening button {
-  color: #ffd84d;
-  font-size: 14px;
-  text-align: left;
-  min-height: 44px;
+
+.footer-listening .video-info {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+}
+.footer-listening p {
+  font-size: 13px;
+  color: #fff9e8b0;
   margin-top: 8px;
 }
-.youtube-footer,
-.youtube-float,
-.video-active .provider-player,
-.video-active iframe {
+.footer-listening .provider-player {
+  display: contents;
+}
+.footer-listening iframe {
+  grid-column: 1;
+  grid-row: 1;
   width: 200px;
   height: 200px;
 }
-.youtube-footer {
-  position: absolute;
-  z-index: 1;
+.footer-listening .provider-head,
+.footer-listening .provider-player small {
+  grid-column: 1/-1;
 }
-.youtube-float {
-  position: fixed;
-  z-index: 48;
-  left: 12px;
-  bottom: max(12px, env(safe-area-inset-bottom));
+.footer-listening .provider-head {
+  justify-content: flex-start;
+  gap: 0 18px;
+  padding: 0;
 }
-.youtube-float:is(.top-right, .bottom-right) {
-  left: auto;
-  right: 12px;
-}
-.youtube-float:is(.top-left, .top-right) {
-  top: calc(78px + env(safe-area-inset-top));
-  bottom: auto;
-}
-.youtube-float.bottom-right {
-  bottom: calc(78px + env(safe-area-inset-bottom));
+.footer-listening {
+  row-gap: 8px;
 }
 @media (max-width: 368px) {
-  .youtube-float.bottom-left {
-    bottom: calc(78px + env(safe-area-inset-bottom));
-  }
   .footer-listening {
     grid-template-columns: 200px;
     justify-content: center;
   }
+  .footer-listening .video-info {
+    grid-column: 1;
+    grid-row: 2;
+  }
 }
 .video-active dialog::backdrop {
   background: transparent;
-}
-.video-active:has(dialog[open]) :is(.youtube-footer, .youtube-float) {
-  position: fixed;
-  inset: auto auto 12px 12px !important;
-  z-index: 50;
-}
-@media (max-width: 700px) {
-  .video-active dialog {
-    bottom: 224px;
-    max-height: calc(100dvh - 236px);
-  }
 }
 @media (max-width: 600px) {
   footer:has(.footer-listening) {
