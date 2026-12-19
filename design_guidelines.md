@@ -7,7 +7,7 @@ The portfolio owner tested the hosted preview and approved [2683dc4](https://git
 Preserve all functionality and design decisions from this commit in future phases. Change the music system only when the owner explicitly requests it.
 
 - Keep the compact Music | Settings dock, original navigation, cinematic introduction and full-height portfolio layout.
-- Keep YouTube in the footer by default, with off-screen pausing, optional Listen While Browsing, four floating positions, opt-in preference storage and one persistent iframe across modes.
+- Use Listen While Browsing by default for YouTube unless a visitor saved a mode. Preserve optional Footer mode with off-screen pausing, four floating positions, opt-in preference storage and one persistent iframe across modes.
 - Preserve the existing music providers, discovery, playback controls, queues, favorites, history, visitor settings and Originals.
 
 Maintain the $0 budget. Keep work on `moyin-universe` and leave `main`, production and deployment protection untouched.

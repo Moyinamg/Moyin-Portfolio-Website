@@ -21,7 +21,7 @@ export function useListening() {
     return null;
   });
   const [remember, setRemember] = useState(!!saved);
-  const [floating, setFloating] = useState(saved?.floating ?? false);
+  const [floating, setFloating] = useState(saved?.floating ?? true);
   const [corner, setCorner] = useState(saved?.corner ?? corners[0]);
   useEffect(() => {
     try {
