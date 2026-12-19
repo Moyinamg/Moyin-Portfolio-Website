@@ -461,7 +461,7 @@ export default function Home() {
             Featured Projects
           </h2>
           <p className="mb-10 mt-5 max-w-2xl text-base text-[#fff9e8]/70 sm:text-lg md:mb-14" data-testid="text-projects-subtitle">
-            My main work, built with purpose and shipped with pride
+            A few ideas that made it out of my head and into the real world.
           </p>
 
           {/* Everbite hero card */}
@@ -695,7 +695,7 @@ export default function Home() {
             Skills & Technologies
           </h2>
           <p className="mb-10 mt-5 max-w-2xl text-base text-[#151a2d]/65 sm:text-lg md:mb-14" data-testid="text-skills-subtitle">
-            Tools and technologies I work with to bring ideas to life
+            What I work with, what I'm learning and what I'm still figuring out.
           </p>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 sm:gap-6 mb-12">
@@ -841,7 +841,7 @@ export default function Home() {
                  <h4 className="mb-2 font-semibold text-[#151a2d]">Open to a good next move</h4>
                  <p className="text-sm text-[#151a2d]/70">
                   I'm actively seeking internships, mentorship opportunities, and collaborative projects.
-                  Let's build something amazing together!
+                  Have something in mind? I'd love to hear it.
                 </p>
               </Card>
             </div>
