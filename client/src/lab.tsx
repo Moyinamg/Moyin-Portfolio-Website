@@ -1,3 +1,4 @@
+import { AudiomackInput, AudiomackTrial } from "./AudiomackLab";
 import { createRoot } from "react-dom/client";
 import { useEffect, useRef, useState } from "react";
 import { fromPublicLink, soundcloud, type Sound } from "./welcome/embeds";
@@ -170,7 +171,14 @@ function Lab() {
           Load widget
         </button>
       </details>
-      {run && <Trial key={serial} sample={run} />}
+      <AudiomackInput
+        load={(title, url) => test({ provider: "Audiomack", title, url })}
+      />
+      {run?.provider === "Audiomack" ? (
+        <AudiomackTrial key={serial} {...run} />
+      ) : (
+        run && <Trial key={serial} sample={run} />
+      )}
     </>
   );
 }
