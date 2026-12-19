@@ -1,3 +1,4 @@
+import { ProjectStudy, useProjectEntrance } from "@/components/project-study";
 import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -11,7 +12,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import { Menu, X, ChevronDown } from "lucide-react";
+import { Menu, X, ChevronDown, ArrowUpRight } from "lucide-react";
 
 import profileImage from "@assets/moyin-portrait.webp";
 import everbiteImage from "@assets/image_1782445163465.png";
@@ -108,9 +109,10 @@ export default function Home() {
     }
   };
 
+  const projectsRef = useProjectEntrance();
   const mainProjects = [
     {
-      id: "everbite",
+      id: "everbite" as const,
       title: "Everbite App",
       description: "Solves the food desert problem in communities by helping people find affordable food, create meal plans from what they already have, and connect with life-saving local resources. Submitted to the Amazon Hackathon and won Best Community Impact.",
       image: everbiteImage,
@@ -119,7 +121,7 @@ export default function Home() {
       award: "Amazon Hackathon: Best Community Impact",
     },
     {
-      id: "girls-in-tech",
+      id: "girls-in-tech" as const,
       title: "Girls-In-Tech Empowerment",
       description: "A website built for girls in tech. As a girl in the field myself, I created a space with female-focused tech opportunities, free coding resources, a mini chatbot for questions, and more. Girls belong in tech too.",
       image: girlsInTechImage,
@@ -128,7 +130,7 @@ export default function Home() {
       award: null,
     },
     {
-      id: "personality-quiz",
+      id: "personality-quiz" as const,
       title: "Personality Quiz",
       description: "A fun and interactive quiz app that lets you choose between two options, round after round, then reveals what kind of student you are based on your choices. Light-hearted, engaging, and built just for fun.",
       image: personalityQuizImage,
@@ -140,21 +142,21 @@ export default function Home() {
 
   const otherProjects = [
     {
-      id: "sm-hub",
+      id: "sm-hub" as const,
       title: "Social Media Hub App",
       description: "A platform that brings all your favorite social apps together in one place. Instead of downloading multiple apps, my hub lets users access different platforms seamlessly from one interface.",
       image: smHubImage,
       tags: ["Mobile Dev", "UI/UX", "Integration"],
     },
     {
-      id: "adas-journey",
+      id: "adas-journey" as const,
       title: "Ada's Journey",
       description: "A choose-your-own-adventure game where players help Ada, a Nigerian girl, chase her dream of becoming a computer scientist. Built during Girls Who Code Summer Immersion Program.",
       image: adasJourneyImage,
       tags: ["Game Design", "JavaScript", "React"],
     },
     {
-      id: "moyined",
+      id: "moyined" as const,
       title: "MoyinED",
       description: "An educational platform focused on learning various subjects and building academic skills. A space where students can access learning tools and stay motivated to achieve more.",
       image: moyinEDImage,
@@ -453,7 +455,7 @@ export default function Home() {
       </section>
 
       {/* FEATURED PROJECTS */}
-      <section id="projects" className="relative overflow-hidden bg-[#151a2d] py-20 text-[#fff9e8] md:py-28 lg:py-36" data-testid="section-projects">
+      <section ref={projectsRef} id="projects" className="relative overflow-hidden bg-[#151a2d] py-20 text-[#fff9e8] md:py-28 lg:py-36" data-testid="section-projects">
         <div className="absolute right-10 top-10 h-96 w-96 rounded-full bg-[#20e6d6]/15 blur-3xl pointer-events-none" />
         <div className="absolute bottom-10 left-10 h-96 w-96 rounded-full bg-[#ff5d73]/15 blur-3xl pointer-events-none" />
         <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -466,8 +468,9 @@ export default function Home() {
 
           {/* Everbite hero card */}
           <Card className="portfolio-outline mb-8 overflow-hidden motion-lift border-0 bg-[#ffd84d] text-[#151a2d] shadow-none" data-testid="card-project-everbite">
+            <ProjectStudy project={mainProjects[0]}>{(toggle) => (
             <div className="grid md:grid-cols-2 gap-0">
-              <div className="relative h-64 md:h-auto">
+              <div className="relative overflow-hidden h-64 md:h-auto">
                 <img
                   src={everbiteImage}
                   alt="Everbite App"
@@ -475,9 +478,9 @@ export default function Home() {
                   data-testid="img-project-everbite"
                 />
               </div>
-              <div className="p-6 sm:p-8 lg:p-10 flex flex-col justify-center">
+              <div className="min-w-0 p-6 sm:p-8 lg:p-10 flex flex-col justify-center">
                  <div className="mb-4 flex items-center gap-2">
-                   <Badge className="flex w-fit items-center gap-1.5 border-2 border-[#151a2d] bg-[#ff8a3d] text-[#151a2d]" data-testid="badge-award">
+                   <Badge className="flex w-fit whitespace-normal items-center gap-1.5 border-2 border-[#151a2d] bg-[#ff8a3d] text-[#151a2d]" data-testid="badge-award">
                     <span className="font-mono text-[10px] tracking-widest">AWARD</span>
                     {mainProjects[0].award}
                   </Badge>
@@ -493,20 +496,22 @@ export default function Home() {
                    <Badge key={i} className="border border-[#151a2d]/20 bg-[#fff9e8]/60 text-[#151a2d]" data-testid={`badge-tech-everbite-${i}`}>{tag}</Badge>
                   ))}
                 </div>
-                <a href={mainProjects[0].link!} target="_blank" rel="noopener noreferrer" className="w-fit">
-                   <Button className="border-2 border-[#151a2d] bg-[#151a2d] text-[#fff9e8] shadow-[5px_5px_0_#ff5d73] hover:bg-[#ff5d73] hover:text-[#151a2d]" data-testid="button-view-project-everbite">
-                    View Project <span className="ml-2 text-xs">↗</span>
+                <div className="project-actions">
+                  <Button asChild className="border-2 border-[#151a2d] bg-[#151a2d] text-[#fff9e8] shadow-[5px_5px_0_#ff5d73] hover:bg-[#ff5d73] hover:text-[#151a2d]" data-testid="button-view-project-everbite">
+                    <a href={mainProjects[0].link} target="_blank" rel="noopener noreferrer">View Project <ArrowUpRight aria-hidden /></a>
                   </Button>
-                </a>
+                  {toggle}
+                </div>
               </div>
             </div>
+            )}</ProjectStudy>
           </Card>
 
           {/* Girls-In-Tech + Personality Quiz */}
           <div className="grid sm:grid-cols-2 gap-6 mb-16">
             {mainProjects.slice(1).map((project) => (
                <Card key={project.id} className="overflow-hidden motion-lift flex flex-col border-2 border-[#fff9e8]/30 bg-[#fff9e8] text-[#151a2d]" data-testid={`card-project-${project.id}`}>
-                <div className="relative h-48 bg-muted/10">
+                <div className="relative overflow-hidden h-48 bg-muted/10">
                   <img
                     src={project.image!}
                     alt={project.title}
@@ -526,17 +531,12 @@ export default function Home() {
                      <Badge key={i} className="bg-[#20e6d6] text-[#151a2d]" data-testid={`badge-tech-${project.id}-${i}`}>{tag}</Badge>
                     ))}
                   </div>
-                  {project.link ? (
-                    <a href={project.link} target="_blank" rel="noopener noreferrer" className="w-fit">
-                       <Button variant="outline" size="sm" className="border-2 border-[#151a2d] text-[#151a2d] hover:bg-[#ffd84d]" data-testid={`button-view-project-${project.id}`}>
-                        View Project <span className="ml-2 text-xs">↗</span>
-                      </Button>
-                    </a>
-                  ) : (
-                    <Button variant="outline" size="sm" disabled className="w-fit" data-testid={`button-view-project-${project.id}`}>
-                      Coming Soon
+                  <div className="project-actions">
+                    <Button asChild variant="outline" size="sm" className="border-2 border-[#151a2d] text-[#151a2d] hover:bg-[#ffd84d]" data-testid={`button-view-project-${project.id}`}>
+                      <a href={project.link} target="_blank" rel="noopener noreferrer">View Project <ArrowUpRight aria-hidden /></a>
                     </Button>
-                  )}
+                    <ProjectStudy project={project} />
+                  </div>
                 </div>
               </Card>
             ))}
@@ -553,7 +553,7 @@ export default function Home() {
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {otherProjects.map((project) => (
                  <Card key={project.id} className="overflow-hidden border-2 border-[#fff9e8]/20 bg-[#fff9e8]/10 text-[#fff9e8] hover-elevate" data-testid={`card-project-${project.id}`}>
-                  <div className="relative h-40 bg-muted/20">
+                  <div className="relative overflow-hidden h-40 bg-muted/20">
                     <img
                       src={project.image}
                       alt={project.title}
@@ -572,6 +572,9 @@ export default function Home() {
                       {project.tags.map((tag, i) => (
                          <Badge key={i} className="bg-[#ff5d73] text-xs text-[#151a2d]" data-testid={`badge-tech-${project.id}-${i}`}>{tag}</Badge>
                       ))}
+                    </div>
+                    <div className="project-actions mt-3">
+                      <ProjectStudy project={project} />
                     </div>
                   </div>
                 </Card>
