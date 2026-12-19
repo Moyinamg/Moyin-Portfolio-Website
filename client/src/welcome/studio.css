@@ -780,96 +780,97 @@
   padding-bottom: 6px;
 }
 
-/* The visible YouTube viewport occupies its own row only during playback. */
-.portfolio-shell.with-video {
-  height: calc(100dvh - 200px - env(safe-area-inset-bottom));
-  min-height: 0;
-  overflow-y: auto;
-}
-.video-active ~ .universe.sound {
-  bottom: calc(200px + env(safe-area-inset-bottom));
-}
-.video-active .video-strip {
-  position: fixed;
-  inset: auto 0 0;
-  z-index: 1010;
-  padding-bottom: env(safe-area-inset-bottom);
-  color: #fff9e8;
-  background:
-    repeating-radial-gradient(
-      circle at 78% 110%,
-      transparent 0 6px,
-      #fff9e80c 7px 8px
-    ),
-    #151a2d;
-  box-shadow: inset 0 1px #fff9e833;
-}
-.video-strip .provider-player {
-  width: min(100%, 1088px);
-  margin: auto;
+.footer-listening {
   display: grid;
   grid-template-columns: 200px minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(12px, 4vw, 48px);
+  padding: 24px 0;
+  margin: auto;
+  max-width: 660px;
+  border-top: 1px solid #fff9e833;
+}
+.footer-listening > div:first-child {
   height: 200px;
 }
-.video-strip iframe {
-  grid-area: 1 / 1;
-  height: 200px;
-  width: 200px;
-}
-.video-credit {
-  grid-area: 1 / 2;
-  align-self: center;
-  padding: 0 clamp(10px, 3vw, 48px);
-  margin-right: 156px;
-  min-width: 0;
-}
-.video-credit small {
-  color: #20e6d6;
-  font: bold 11px/1.4 monospace;
+.footer-listening small {
+  font: bold 11px monospace;
   letter-spacing: 0.14em;
-  margin: 0 0 8px;
+  color: #20e6d6;
 }
-.video-credit b {
-  font:
-    400 clamp(24px, 4vw, 50px)/1.15 Universe,
-    sans-serif;
-}
-.video-credit span {
+.footer-listening b,
+.footer-listening span {
   display: block;
   overflow: hidden;
-  white-space: nowrap;
   text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.footer-listening b {
+  font:
+    400 clamp(24px, 4vw, 44px)/1.15 Universe,
+    sans-serif;
   margin-top: 6px;
-  font-size: 16px;
 }
-.video-credit button.accent {
-  margin-top: 8px;
+.footer-listening button {
+  color: #ffd84d;
   font-size: 14px;
+  text-align: left;
+  min-height: 44px;
+  margin-top: 8px;
 }
-.video-active .dock,
-.video-active .dock.raised {
-  z-index: 1011;
-  top: auto;
+.youtube-footer,
+.youtube-float,
+.video-active .provider-player,
+.video-active iframe {
+  width: 200px;
+  height: 200px;
+}
+.youtube-footer {
+  position: absolute;
+  z-index: 1;
+}
+.youtube-float {
+  position: fixed;
+  z-index: 48;
+  left: 12px;
   bottom: max(12px, env(safe-area-inset-bottom));
 }
-.video-active dialog {
-  bottom: calc(212px + env(safe-area-inset-bottom));
-  max-height: calc(100dvh - 224px - env(safe-area-inset-bottom));
+.youtube-float:is(.top-right, .bottom-right) {
+  left: auto;
+  right: 12px;
+}
+.youtube-float:is(.top-left, .top-right) {
+  top: calc(78px + env(safe-area-inset-top));
+  bottom: auto;
+}
+.youtube-float.bottom-right {
+  bottom: calc(78px + env(safe-area-inset-bottom));
+}
+@media (max-width: 368px) {
+  .youtube-float.bottom-left {
+    bottom: calc(78px + env(safe-area-inset-bottom));
+  }
+  .footer-listening {
+    grid-template-columns: 200px;
+    justify-content: center;
+  }
 }
 .video-active dialog::backdrop {
   background: transparent;
 }
+.video-active:has(dialog[open]) :is(.youtube-footer, .youtube-float) {
+  position: fixed;
+  inset: auto auto 12px 12px !important;
+  z-index: 50;
+}
+@media (max-width: 700px) {
+  .video-active dialog {
+    bottom: 224px;
+    max-height: calc(100dvh - 236px);
+  }
+}
 @media (max-width: 600px) {
-  .video-credit {
-    margin: 0 0 60px;
-  }
-  .video-credit:has(button) {
-    margin-bottom: 0;
-  }
-  .video-credit button.accent {
-    padding: 0 4px;
-  }
-  .video-credit span {
-    font-size: 14px;
+  footer:has(.footer-listening) {
+    padding-bottom: calc(76px + env(safe-area-inset-bottom));
   }
 }

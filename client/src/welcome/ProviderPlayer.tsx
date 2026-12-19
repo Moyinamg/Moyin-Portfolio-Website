@@ -13,6 +13,8 @@ export function ProviderPlayer({
   browse,
   videoActivity,
   compactVideo,
+  floating,
+  toggleMode,
 }: {
   deck: Deck;
   expanded: boolean;
@@ -20,6 +22,8 @@ export function ProviderPlayer({
   expand: (value: boolean) => void;
   videoActivity: (playing: boolean, first: boolean) => void;
   compactVideo: boolean;
+  floating: boolean;
+  toggleMode: () => void;
   browse: (name: "Music" | "Settings") => void;
   enter?: () => void;
 }) {
@@ -55,25 +59,14 @@ export function ProviderPlayer({
     provider === "YouTube"
       ? src + "&enablejsapi=1&origin=" + encodeURIComponent(location.origin)
       : src;
-  const [artist, track] = title.split(" · ");
+
   return (
     <aside
       id="provider-player"
       aria-label="Embedded music player"
       className={"provider-player" + (expanded ? " expanded" : "")}
     >
-      {compactVideo ? (
-        <div className="video-credit">
-          <small>MOYIN AMG</small>
-          <b>{track || (title === "Video" ? "YouTube" : title)}</b>
-          {track && <span>{artist}</span>}
-          {enter && (
-            <button className="accent" onClick={enter}>
-              Enter portfolio
-            </button>
-          )}
-        </div>
-      ) : (
+      {!compactVideo && (
         <div className="provider-head">
           {inline ? (
             <b>{title}</b>
@@ -131,6 +124,11 @@ export function ProviderPlayer({
       />
       {expanded && (
         <div className="provider-head">
+          {provider === "YouTube" && (
+            <button onClick={toggleMode} aria-pressed={floating}>
+              {floating ? "Footer mode" : "Listen While Browsing"}
+            </button>
+          )}
           {(Object.keys(urls) as Provider[])
             .filter((p) => p !== provider)
             .map((p) => (

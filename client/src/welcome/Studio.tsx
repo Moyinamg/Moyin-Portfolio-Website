@@ -1,3 +1,4 @@
+import { useListening, FooterListening } from "./listening";
 import { ProviderPlayer } from "./ProviderPlayer";
 import { isPreview } from "./playback";
 import { vocalReleases } from "./vocals";
@@ -478,24 +479,10 @@ export function Booth({ deck: d, enter }: { deck: Deck; enter?: () => void }) {
   useEffect(() => {
     if (!intro) expand(false);
   }, [intro]);
-  const [playingVideo, setPlayingVideo] = useState<Deck["embed"]>(null);
-  const compactVideo = !!d.embed && playingVideo === d.embed && !expanded;
-  const compactDock = inline || (!intro && compactVideo);
-  // Keep the original document position when transferring scrolling to/from
-  // the smaller viewport. No portfolio nodes (or provider frames) move.
-  useLayoutEffect(() => {
-    if (!compactVideo || intro) return;
-    const shell = document.querySelector<HTMLElement>(".portfolio-shell");
-    if (!shell) return;
-    const y = window.scrollY;
-    shell.classList.add("with-video");
-    shell.scrollTop = y;
-    return () => {
-      const position = shell.scrollTop;
-      shell.classList.remove("with-video");
-      window.scrollTo({ top: position, behavior: "instant" });
-    };
-  }, [compactVideo, intro]);
+  const listening = useListening();
+  const compactVideo = d.embed?.provider === "YouTube" && !expanded && !intro;
+  const compactDock = inline || compactVideo;
+  const footer = compactVideo && !listening.floating;
   const [page, open] = useState<"Music" | "Settings" | "Player" | null>(null);
   const dock = useRef<HTMLDivElement>(null);
   // Keep native video controls and portfolio actions reachable as they scroll under the dock.
@@ -539,7 +526,6 @@ export function Booth({ deck: d, enter }: { deck: Deck; enter?: () => void }) {
   }, []);
   const dialog = useRef<HTMLDialogElement>(null);
   useLayoutEffect(() => {
-    setPlayingVideo(null);
     if (d.embed) {
       open(null);
       expand(true);
@@ -636,7 +622,10 @@ export function Booth({ deck: d, enter }: { deck: Deck; enter?: () => void }) {
         <div
           className={
             compactVideo
-              ? "video-strip"
+              ? footer
+                ? "youtube-footer"
+                : "youtube-float " +
+                  listening.corner.toLowerCase().replace(" ", "-")
               : inline
                 ? "inline-audio"
                 : "dock provider-dock"
@@ -648,8 +637,12 @@ export function Booth({ deck: d, enter }: { deck: Deck; enter?: () => void }) {
             expanded={expanded}
             inline={inline}
             compactVideo={compactVideo}
-            videoActivity={(playing, first) => {
-              setPlayingVideo(playing ? d.embed : null);
+            floating={listening.floating}
+            toggleMode={() => {
+              listening.setFloating(!listening.floating);
+              if (!intro) expand(false);
+            }}
+            videoActivity={(_, first) => {
               if (first) expand(false);
             }}
             expand={expand}
@@ -659,6 +652,12 @@ export function Booth({ deck: d, enter }: { deck: Deck; enter?: () => void }) {
             }}
           />
         </div>
+      )}
+      {footer && d.embed && (
+        <FooterListening
+          title={d.embed.title}
+          float={() => listening.setFloating(true)}
+        />
       )}
       <dialog
         ref={dialog}
@@ -702,6 +701,7 @@ export function Booth({ deck: d, enter }: { deck: Deck; enter?: () => void }) {
           ) : (
             page === "Settings" && (
               <>
+                {listening.settings}
                 {switches.map(([key, label]) => (
                   <label key={key}>
                     {label}

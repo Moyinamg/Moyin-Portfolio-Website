@@ -905,6 +905,7 @@ export default function Home() {
               </div>
             </div>
           </div>
+          <div id="youtube-listening" />
            <div className="border-t border-[#fff9e8]/20 pt-8 text-center text-sm text-[#fff9e8]/65">
             <p data-testid="text-copyright">
                <span className="font-semibold text-[#20e6d6]">MoyinAMG</span> &copy; 2025. All rights reserved.

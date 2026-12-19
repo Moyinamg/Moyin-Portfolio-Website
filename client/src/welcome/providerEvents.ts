@@ -20,7 +20,7 @@ type VideoAPI = {
         onError: () => void;
       };
     },
-  ) => { destroy(): void };
+  ) => { destroy(): void; pauseVideo(): void };
 };
 const sdk = window as Window & {
   SC?: { Widget: WidgetFactory };
@@ -96,6 +96,7 @@ export function observePlayer(
             playing = true;
             onVideoActivity(true, !started);
             play();
+            checkVisibility();
           } else if (state === 0 || state === 2 || state === 5) {
             playing = false;
             onVideoActivity(false, false);
@@ -115,7 +116,28 @@ export function observePlayer(
             },
           },
         });
+        function checkVisibility() {
+          if (!active || !playing) return;
+          const box = frame.getBoundingClientRect();
+          const top = frame.closest(".youtube-footer") ? 66 : 0;
+          if (
+            document.hidden ||
+            box.bottom <= top ||
+            box.top >= innerHeight ||
+            box.right <= 0 ||
+            box.left >= innerWidth
+          )
+            player.pauseVideo();
+        }
+        const visibility = new IntersectionObserver(checkVisibility, {
+          rootMargin: "-66px 0px 0px",
+          threshold: [0, 0.01],
+        });
+        visibility.observe(frame);
+        document.addEventListener("visibilitychange", checkVisibility);
         release = () => {
+          visibility.disconnect();
+          document.removeEventListener("visibilitychange", checkVisibility);
           if (!frame.isConnected) player.destroy();
         };
       });
