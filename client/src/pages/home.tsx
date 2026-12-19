@@ -1,3 +1,4 @@
+import { BioAside } from "@/components/bio-aside";
 import { ProjectStudy, useProjectEntrance } from "@/components/project-study";
 import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -374,7 +375,7 @@ export default function Home() {
           <div className="grid md:grid-cols-5 gap-8 md:gap-10 items-start mb-10">
 
             {/* Left: photo card */}
-            <div className="md:col-span-2 flex flex-col items-center gap-4">
+            <div className="md:col-span-2 flex flex-col items-center gap-6 pt-4 md:pt-2">
               <div className="relative mx-auto w-full max-w-xs">
                 <div className="absolute -inset-3 rotate-3 bg-[#20e6d6] shadow-[8px_8px_0_#151a2d]" />
                 <img
@@ -394,42 +395,29 @@ export default function Home() {
             </div>
 
             {/* Right: bio text */}
-             <div className="md:col-span-3 space-y-4 border-l-4 border-[#ff8a3d] pl-6" data-testid="text-bio-detail">
+             <div className="md:col-span-3 min-w-0 space-y-5 border-l-4 border-[#ff8a3d] pl-4 sm:pl-6 [text-wrap:pretty]" data-testid="text-bio-detail">
               <p className="text-base text-foreground leading-relaxed">
                 <strong>Hi, I'm Moyinoluwa Ajibade, also known as MoyinAMG.</strong> And no... the <strong>AMG</strong> doesn't stand for <strong>Mercedes-AMG</strong>. I get that one a lot. 😄
               </p>
-              <p className="text-base text-muted-foreground leading-relaxed">
-                I was born and raised in Nigeria, where getting into tech wasn't always the easiest. There were days when the internet had other plans, electricity decided to clock out early, and you just had to make things work anyway. Funny enough, those moments didn't push me away from tech. They made me love it even more. They taught me that if you really want to build something, you'll always find a way.
+              <BioAside phrase="2 AM" before="I was born and raised in Nigeria, and if there's one thing you should know about me, it's that my imagination rarely gives me a break. I could be doing something completely unrelated to tech and suddenly have an idea for an app, a website or something I have no business building at " after=". And, of course, sleeping becomes a secondary concern." />
+              <p className="text-base text-[#151a2d]/85 leading-relaxed">
+                I'm naturally curious, sometimes a little too curious for my own good. I like knowing how things work, but I'm usually more interested in what else they could do. Apparently, leaving things as they are is not one of my strengths. Although, in my defense, some things really could be better.
               </p>
-              <p className="text-base text-muted-foreground leading-relaxed">
-                I don't just build apps. Every project begins with a question that follows me everywhere:
-              </p>
-              <blockquote className="border-l-2 border-primary pl-4 py-1" data-testid="text-bio-philosophy">
-                <p className="text-base text-foreground font-medium italic leading-relaxed">
-                  "What if the impossible is just waiting for someone stubborn enough to build it?"
-                </p>
-              </blockquote>
-              <p className="text-base text-muted-foreground leading-relaxed">
-                I'm passionate about web development, AI, robotics, and building technology that people actually enjoy using instead of uninstalling after five minutes. <em>(Shhh... let's just pretend you didn't read that last part. We'll keep it between us. 🤫😂)</em>
-              </p>
-              <p className="text-base text-muted-foreground leading-relaxed">
-                From winning hackathons to building projects with real community impact and encouraging more girls to explore STEM, I'm building one solution at a time with a vision that's much bigger than myself.
+              <BioAside phrase="two pixels" before="My interests lie in software development, AI and robotics, but I have a soft spot for design too. I enjoy figuring out the complicated stuff just as much as I enjoy making it look good. Yes, the code works, but can we please talk about why that button is " after=" out of place? It's bothering me." />
+              <p className="text-base text-[#151a2d]/85 leading-relaxed">
+                Something else I genuinely care about is getting more girls involved in technology. Between winning hackathons, building projects and exploring different areas of tech, I've come to appreciate just how much room there is for us to create, experiment and do things differently. I'd love to see more girls take up that space, unapologetically.
               </p>
             </div>
           </div>
 
-          {/* Vision + closing */}
-           <Card className="portfolio-outline mb-10 bg-[#ffd84d] p-6 sm:p-8">
-            <p className="text-base sm:text-lg font-semibold text-foreground leading-relaxed mb-4" data-testid="text-bio-vision">
-              One day, someone will ask who inspired the next generation of innovators. I plan to make sure my name belongs in that conversation.
+          {/* Closing */}
+          <Card className="portfolio-outline mb-10 bg-[#ffd84d] p-6 sm:p-8 [text-wrap:pretty]">
+            <p className="text-base sm:text-lg font-semibold text-[#151a2d] leading-relaxed mb-4" data-testid="text-bio-vision">
+              As for what I'm building next, even I would like to know. I haven't finished half the things I want to build, and somehow, I'm already thinking about the next one.
             </p>
-            <p className="text-base text-muted-foreground leading-relaxed mb-4">
-              <strong>Final Notice:</strong> Remember the name <strong>MoyinAMG</strong>. One day, you'll probably hear it more often than you expect, and you can proudly say, <em>"I knew her before everyone else."</em> 😂
+            <p className="text-base text-[#151a2d] italic leading-relaxed">
+              Anyway, enough about me. You've got an entire universe to explore.
             </p>
-            <div className="flex items-center justify-between flex-wrap gap-2">
-              <p className="text-base font-bold text-foreground">🎤 Mic dropped.</p>
-              <p className="text-sm text-muted-foreground italic">Now... you're officially free to scroll through my projects. I hope you enjoy the ride. 😉</p>
-            </div>
           </Card>
 
           {/* Stats */}
