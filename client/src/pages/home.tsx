@@ -52,7 +52,7 @@ export default function Home() {
       if (honeypotRef.current) honeypotRef.current.value = "";
     },
     onError: (error: any) => {
-      const responseBody = error.message?.startsWith("429: ")
+      const responseBody = /^(429|502): /.test(error.message)
         ? error.message.slice(5)
         : undefined;
       let description = error.message || "Failed to send message. Please try again.";
@@ -64,7 +64,7 @@ export default function Home() {
         }
       }
       toast({
-        title: responseBody ? "Please wait before sending again" : "Error",
+        title: error.message?.startsWith("429: ") ? "Please wait before sending again" : "Error",
         description,
         variant: "destructive",
       });
@@ -257,6 +257,8 @@ export default function Home() {
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
                className="md:hidden p-2 text-[#151a2d] hover:bg-[#20e6d6] rounded-md"
+              aria-label={mobileMenuOpen ? "Close navigation" : "Open navigation"}
+              aria-expanded={mobileMenuOpen}
               data-testid="button-mobile-menu"
             >
               {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
@@ -344,6 +346,7 @@ export default function Home() {
         <button
           onClick={() => scrollToSection("about")}
           className="absolute bottom-16 right-5 z-20 border-2 border-[#151a2d] bg-[#ff8a3d] px-3 py-2 font-mono text-xs font-bold text-[#151a2d] transition-transform hover:-translate-y-1 sm:right-10"
+          aria-label="Scroll to About Me"
           data-testid="button-scroll-down"
         >
           <ChevronDown size={20} />

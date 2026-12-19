@@ -91,6 +91,7 @@ describe("POST /api/contact email delivery", () => {
     assert.equal(response.status, 201);
     assert.deepEqual(body, { message: "Message sent" });
     assert.equal(after.length, before.length + 1);
+    assert.equal((await fetch(contactServer.url)).status, 405);
     assert.deepEqual(mock.calls, [
       { connectorName: "resend", path: "/emails", method: "POST" },
     ]);
