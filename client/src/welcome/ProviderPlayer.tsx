@@ -33,6 +33,9 @@ export function ProviderPlayer({
     const node = frame.current;
     if (!node || !item) return;
     setManual(false);
+    // No documented external playback events. Never infer success from
+    // iframe load or advance the queue with a duration timer.
+    if (item.provider === "Audiomack") return;
     return observePlayer(
       node,
       item,
@@ -98,15 +101,17 @@ export function ProviderPlayer({
         </div>
       )}
       <small role="status" hidden={!expanded && !inline && !manual}>
-        {provider === "Apple Music"
-          ? "Apple Music · Preview unless authorized for full playback"
-          : provider === "YouTube"
-            ? manual
-              ? "Use Play on the YouTube video to start."
-              : urls["Apple Music"]
-                ? "YouTube · Full video where available"
-                : "YouTube · Video length varies"
-            : "SoundCloud · Full track or preview set by uploader"}
+        {provider === "Audiomack"
+          ? "Press Play inside Audiomack. If blank or unavailable, try another source below. Next track is manual."
+          : provider === "Apple Music"
+            ? "Apple Music · Preview unless authorized for full playback"
+            : provider === "YouTube"
+              ? manual
+                ? "Use Play on the YouTube video to start."
+                : urls["Apple Music"]
+                  ? "YouTube · Full video where available"
+                  : "YouTube · Video length varies"
+              : "SoundCloud · Full track or preview set by uploader"}
       </small>
       <iframe
         ref={frame}
@@ -115,7 +120,13 @@ export function ProviderPlayer({
         src={url}
         width="100%"
         height={
-          provider === "YouTube" ? 200 : provider === "SoundCloud" ? 166 : 175
+          provider === "Audiomack"
+            ? 252
+            : provider === "YouTube"
+              ? 200
+              : provider === "SoundCloud"
+                ? 166
+                : 175
         }
         allow={
           ((provider === "YouTube" || provider === "SoundCloud") &&

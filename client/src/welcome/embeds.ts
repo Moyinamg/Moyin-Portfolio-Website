@@ -1,10 +1,12 @@
+import { audiomackSong } from "./audiomack";
 import { artistQuery, normalize } from "./providers";
 import { regions } from "@shared/music";
 
-export type Provider = "Apple Music" | "YouTube" | "SoundCloud";
+export type Provider = "Audiomack" | "Apple Music" | "YouTube" | "SoundCloud";
 export type Player = {
   title: string;
   queueId?: string;
+  audiomackComplete?: boolean;
   startOnReady?: boolean;
   soundMatch?: { account: string; title: string; seconds: number };
   provider: Provider;
@@ -46,7 +48,9 @@ export function nextSource(player: Player): Player | undefined {
   // SoundCloud is opt-in. Widget metadata has not established audio delivery.
   const order: Provider[] = ["SoundCloud", "YouTube", "Apple Music"];
   const provider = order
-    .slice(order.indexOf(player.provider) + 1)
+    .slice(
+      player.provider === "Audiomack" ? 1 : order.indexOf(player.provider) + 1,
+    )
     .find((p) => player.urls[p]);
   if (provider) return { ...player, provider };
 }
@@ -60,7 +64,13 @@ function youtube(id: string) {
   return "https://www.youtube-nocookie.com/embed/" + id + "?playsinline=1";
 }
 export function forSong(
-  song: { artist: string; name: string; id: number; seconds?: number },
+  song: {
+    artist: string;
+    name: string;
+    id: number;
+    artistId?: number;
+    seconds?: number;
+  },
   country: string,
 ): Player {
   if (
@@ -81,6 +91,8 @@ export function forSong(
       "/song/" +
       song.id,
   };
+  const audio = audiomackSong(song);
+  if (audio) urls.Audiomack = audio.url;
   if (video) urls.YouTube = youtube(video);
   const [path, seconds] = soundcloud.get(key) ?? [];
   const soundMatch =
@@ -97,7 +109,12 @@ export function forSong(
   return {
     title: song.artist + " · " + song.name,
     soundMatch,
-    provider: video ? "YouTube" : "Apple Music",
+    audiomackComplete: audio?.completed,
+    provider: audio?.completed
+      ? "Audiomack"
+      : video
+        ? "YouTube"
+        : "Apple Music",
     urls,
   };
 }
@@ -163,7 +180,7 @@ export async function discoverVideo(
     if (typeof videoId === "string" && /^[\w-]{11}$/.test(videoId))
       return {
         ...player,
-        provider: "YouTube",
+        provider: player.provider === "Audiomack" ? "Audiomack" : "YouTube",
         urls: { ...player.urls, YouTube: youtube(videoId) },
       };
   } catch {

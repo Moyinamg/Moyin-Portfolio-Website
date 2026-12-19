@@ -2,9 +2,11 @@ import { useLayoutEffect, useState, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
 export function FooterListening({
+  audiomack,
   children,
   title,
 }: {
+  audiomack: boolean;
   children: ReactNode;
   title: string;
 }) {
@@ -30,17 +32,27 @@ export function FooterListening({
     });
     layout.observe(footer.closest(".portfolio-shell")!);
     return () => layout.disconnect();
-  }, [footer, title]);
+  }, [footer, title, audiomack]);
   const [artist, track] = title.split(" · ");
   return (
     footer &&
     createPortal(
-      <div ref={row} className="studio youtube-footer footer-listening">
+      <div
+        ref={row}
+        className={
+          "studio youtube-footer footer-listening" +
+          (audiomack ? " audiomack-footer" : "")
+        }
+      >
         <div className="video-info">
-          <small>YOUTUBE</small>
+          <small>{audiomack ? "AUDIOMACK" : "YOUTUBE"}</small>
           <b>{track || title}</b>
           {track && <span>{artist}</span>}
-          <p>Pauses when the video leaves view.</p>
+          <p>
+            {audiomack
+              ? "Use the player for playback and progress."
+              : "Pauses when the video leaves view."}
+          </p>
         </div>
         {children}
       </div>,

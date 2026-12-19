@@ -456,8 +456,16 @@ export function Counter({ deck: d, enter }: { deck: Deck; enter: () => void }) {
           tap.
         </small>
       )}
+      {d.embed?.provider === "Audiomack" && (
+        <small role="status">
+          Audiomack opens on entry. Press Play in the footer to listen while
+          browsing.
+        </small>
+      )}
       <div className="choices">
-        {(d.prefs.enabled || d.embed?.provider === "YouTube") && (
+        {(d.prefs.enabled ||
+          d.embed?.provider === "YouTube" ||
+          d.embed?.provider === "Audiomack") && (
           <button className="accent" onClick={enter}>
             Enter portfolio
           </button>
@@ -478,21 +486,21 @@ export function Counter({ deck: d, enter }: { deck: Deck; enter: () => void }) {
 export function Booth({ deck: d, enter }: { deck: Deck; enter?: () => void }) {
   const [expanded, expand] = useState(true);
   const intro = !!enter;
-  const youtube = d.embed?.provider === "YouTube";
+  const footerPlayer =
+    d.embed?.provider === "YouTube" || d.embed?.provider === "Audiomack";
   // Keep audio widgets in normal document flow while the floating dock is collapsed.
   // YouTube requires a visible video player during playback.
-  const inline =
-    !!d.embed && d.embed.provider !== "YouTube" && !intro && !expanded;
+  const inline = !!d.embed && !footerPlayer && !intro && !expanded;
   useEffect(() => {
-    if (!intro && !youtube) expand(false);
+    if (!intro && !footerPlayer) expand(false);
   }, [intro]);
-  const compactDock = inline || (youtube && !intro);
+  const compactDock = inline || (footerPlayer && !intro);
   useEffect(() => {
-    if (youtube && intro)
+    if (footerPlayer && intro)
       document
         .querySelector(".counter .choices")
         ?.scrollIntoView({ block: "nearest" });
-  }, [d.embed, intro, youtube]);
+  }, [d.embed, intro, footerPlayer]);
   useEffect(() => {
     try {
       localStorage.removeItem("moyin.youtube.position");
@@ -560,7 +568,7 @@ export function Booth({ deck: d, enter }: { deck: Deck; enter?: () => void }) {
   useLayoutEffect(() => {
     const panel = dialog.current;
     const frame = document.querySelector(".youtube-footer iframe");
-    if (!youtube || !page || !panel || !frame) return;
+    if (!footerPlayer || !page || !panel || !frame) return;
     function position() {
       const box = frame!.getBoundingClientRect();
       const height = window.innerHeight;
@@ -583,7 +591,7 @@ export function Booth({ deck: d, enter }: { deck: Deck; enter?: () => void }) {
       window.removeEventListener("resize", position);
       panel.style.bottom = panel.style.maxHeight = "";
     };
-  }, [youtube, page]);
+  }, [footerPlayer, page]);
   const switches = [
     ["enabled", "Background music"],
     ["remember", "Remember music preferences"],
@@ -610,7 +618,7 @@ export function Booth({ deck: d, enter }: { deck: Deck; enter?: () => void }) {
     />
   );
   return (
-    <div className={"studio booth" + (youtube ? " video-active" : "")}>
+    <div className={"studio booth" + (footerPlayer ? " video-active" : "")}>
       <div
         ref={dock}
         className="dock"
@@ -624,7 +632,7 @@ export function Booth({ deck: d, enter }: { deck: Deck; enter?: () => void }) {
               <button
                 onClick={() => {
                   expand(true);
-                  if (youtube)
+                  if (footerPlayer)
                     document
                       .querySelector(".youtube-footer iframe")
                       ?.scrollIntoView({
@@ -632,7 +640,7 @@ export function Booth({ deck: d, enter }: { deck: Deck; enter?: () => void }) {
                         behavior: "instant",
                       });
                 }}
-                aria-expanded={youtube && expanded}
+                aria-expanded={footerPlayer && expanded}
                 aria-controls="provider-player"
               >
                 Music
@@ -690,9 +698,14 @@ export function Booth({ deck: d, enter }: { deck: Deck; enter?: () => void }) {
         )}
       </div>
       {d.embed &&
-        (youtube ? (
+        (footerPlayer ? (
           !intro && (
-            <FooterListening title={d.embed.title}>{player}</FooterListening>
+            <FooterListening
+              title={d.embed.title}
+              audiomack={d.embed.provider === "Audiomack"}
+            >
+              {player}
+            </FooterListening>
           )
         ) : (
           <div className={inline ? "inline-audio" : "dock provider-dock"}>
@@ -717,7 +730,7 @@ export function Booth({ deck: d, enter }: { deck: Deck; enter?: () => void }) {
                   if (name === "Player" && d.embed) {
                     open(null);
                     expand(true);
-                    if (youtube)
+                    if (footerPlayer)
                       document
                         .querySelector(".youtube-footer iframe")
                         ?.scrollIntoView({

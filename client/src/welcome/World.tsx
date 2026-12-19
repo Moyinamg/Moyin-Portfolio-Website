@@ -357,6 +357,12 @@ export function World({
                       ? d.embed
                       : undefined;
                   const source = resolved ?? catalog;
+                  const queueSource =
+                    source?.provider === "Audiomack"
+                      ? source.urls.YouTube
+                        ? { ...source, provider: "YouTube" as const }
+                        : undefined
+                      : source;
                   return (
                     <article key={r.id}>
                       <button
@@ -429,13 +435,17 @@ export function World({
                           !resolved &&
                             selection?.id !== r.id &&
                             songs &&
-                            (catalog?.urls.YouTube
-                              ? "YouTube video available"
-                              : catalog?.urls.SoundCloud
-                                ? "SoundCloud optional · Playback unconfirmed"
-                                : r.preview
-                                  ? "Check full playback · Preview available"
-                                  : "Check playback"),
+                            (catalog?.urls.Audiomack
+                              ? catalog.audiomackComplete
+                                ? "Audiomack · Full song tested"
+                                : "Audiomack · Length may vary"
+                              : catalog?.urls.YouTube
+                                ? "YouTube video available"
+                                : catalog?.urls.SoundCloud
+                                  ? "SoundCloud optional · Playback unconfirmed"
+                                  : r.preview
+                                    ? "Check full playback · Preview available"
+                                    : "Check playback"),
                           r.genre,
                           r.year,
                           r.count &&
@@ -466,9 +476,26 @@ export function World({
                           </>
                         ) : (
                           <>
-                            {source &&
-                              source.provider !== "Apple Music" &&
-                              queueButton({ ...source, startOnReady: false })}
+                            {source?.urls.Audiomack &&
+                              resolved?.provider !== "Audiomack" && (
+                                <button
+                                  onClick={() => {
+                                    active.current?.abort();
+                                    selectPlayer({
+                                      ...source,
+                                      provider: "Audiomack",
+                                    });
+                                  }}
+                                >
+                                  Audiomack · Play in footer
+                                </button>
+                              )}
+                            {queueSource &&
+                              queueSource.provider !== "Apple Music" &&
+                              queueButton({
+                                ...queueSource,
+                                startOnReady: false,
+                              })}
                             {kind !== "tracks" && r.albumId && (
                               <button
                                 onClick={() =>

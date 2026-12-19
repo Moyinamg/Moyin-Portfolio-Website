@@ -858,3 +858,15 @@
     padding-bottom: calc(76px + env(safe-area-inset-bottom));
   }
 }
+
+.footer-listening.audiomack-footer {
+  grid-template-columns: minmax(0, 1fr);
+}
+.audiomack-footer iframe {
+  width: 100%;
+  height: 252px;
+}
+.audiomack-footer .video-info {
+  grid-column: 1;
+  grid-row: 2;
+}
