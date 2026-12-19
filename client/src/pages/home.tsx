@@ -13,7 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { Menu, X, ChevronDown } from "lucide-react";
 
-import profileImage from "@assets/background-replacer-result_1762023326229.png";
+import profileImage from "@assets/moyin-portrait.webp";
 import everbiteImage from "@assets/image_1782445163465.png";
 import girlsInTechImage from "@assets/image_1782446311580.png";
 import personalityQuizImage from "@assets/image_1782446348662.png";
@@ -378,7 +378,7 @@ export default function Home() {
                 <img
                   src={profileImage}
                   alt="MoyinAMG"
-                   className="relative w-full rotate-[-3deg] border-2 border-[#151a2d] bg-[#fff9e8] p-2 object-cover"
+                   className="relative w-full rotate-[-3deg] border-2 border-[#151a2d] bg-[#fff9e8] p-2 aspect-square object-contain"
                   data-testid="img-profile"
                 />
               </div>
