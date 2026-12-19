@@ -2,11 +2,9 @@ import { useLayoutEffect, useState, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
 export function FooterListening({
-  audiomack,
   children,
   title,
 }: {
-  audiomack: boolean;
   children: ReactNode;
   title: string;
 }) {
@@ -32,31 +30,76 @@ export function FooterListening({
     });
     layout.observe(footer.closest(".portfolio-shell")!);
     return () => layout.disconnect();
-  }, [footer, title, audiomack]);
+  }, [footer, title]);
   const [artist, track] = title.split(" · ");
   return (
     footer &&
     createPortal(
-      <div
-        ref={row}
-        className={
-          "studio youtube-footer footer-listening" +
-          (audiomack ? " audiomack-footer" : "")
-        }
-      >
+      <div ref={row} className="studio youtube-footer footer-listening">
         <div className="video-info">
-          <small>{audiomack ? "AUDIOMACK" : "YOUTUBE"}</small>
+          <small>YOUTUBE</small>
           <b>{track || title}</b>
           {track && <span>{artist}</span>}
-          <p>
-            {audiomack
-              ? "Use the player for playback and progress."
-              : "Pauses when the video leaves view."}
-          </p>
+          <p>Pauses when the video leaves view.</p>
         </div>
         {children}
       </div>,
       footer,
     )
+  );
+}
+
+// Moving an iframe with appendChild or changing a portal's target reloads it.
+// Only offer in-selection playback when the browser can preserve the document.
+type AtomicParent = HTMLElement & {
+  moveBefore(node: Node, child: Node | null): void;
+};
+export const canTransfer =
+  typeof HTMLElement !== "undefined" &&
+  typeof (HTMLElement.prototype as AtomicParent).moveBefore === "function";
+
+export function parkIntroPlayer() {
+  const node = document.querySelector("#intro-listening > .am-mount");
+  const dock = document.getElementById("am-handoff");
+  if (node && dock && canTransfer)
+    (dock as AtomicParent).moveBefore(node, null);
+}
+
+export function AudiomackListening({
+  place,
+  children,
+}: {
+  place: "intro" | "dialog" | "footer";
+  children: ReactNode;
+}) {
+  const [mount] = useState(() => {
+    const el = document.createElement("div");
+    el.className = "am-mount";
+    return el;
+  });
+  useLayoutEffect(() => () => mount.remove(), [mount]);
+  useLayoutEffect(() => {
+    const target = document.getElementById(
+      place === "footer" ? "youtube-listening" : place + "-listening",
+    );
+    if (!target || mount.parentElement === target) return;
+    if (mount.isConnected) (target as AtomicParent).moveBefore(mount, null);
+    else target.appendChild(mount);
+    // A manual handoff should leave the visitor's scroll position alone.
+    if (place === "footer" && !canTransfer) {
+      mount.scrollIntoView({ block: "center", behavior: "instant" });
+    }
+  }, [place, mount]);
+  return createPortal(
+    <div
+      className={
+        place === "footer"
+          ? "studio footer-listening audiomack-footer"
+          : "studio am-selection"
+      }
+    >
+      {children}
+    </div>,
+    mount,
   );
 }

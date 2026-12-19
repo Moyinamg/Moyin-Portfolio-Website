@@ -1,3 +1,5 @@
+import { playbackStarts } from "./audiomackStarts";
+
 // Manually reviewed Audiomack oEmbed songs only. Never construct slugs from
 // search terms or load an iframe URL supplied by a catalog response.
 type Entry = {
@@ -10,6 +12,15 @@ type Entry = {
   completed: boolean;
 };
 const catalog: Entry[] = [
+  ...playbackStarts.map(([artist, title, artistId, ids, seconds, path]) => ({
+    artist,
+    title,
+    artistId,
+    ids,
+    seconds,
+    path,
+    completed: false,
+  })),
   {
     ids: [6829859054],
     artistId: 1758818320,

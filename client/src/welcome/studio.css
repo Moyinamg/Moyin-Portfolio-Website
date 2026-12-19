@@ -870,3 +870,22 @@
   grid-column: 1;
   grid-row: 2;
 }
+
+.am-selection .provider-player {
+  width: 100%;
+  margin-top: 12px;
+}
+.am-selection .provider-head {
+  justify-content: flex-start;
+  gap: 0 14px;
+}
+.am-selection .provider-player small {
+  display: block;
+  margin: 6px 0 10px;
+}
+.am-mount .collection-frame {
+  height: 352px;
+}
+.am-mount .provider-head b {
+  overflow-wrap: anywhere;
+}

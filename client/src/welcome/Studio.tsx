@@ -1,4 +1,4 @@
-import { FooterListening } from "./listening";
+import { AudiomackListening, canTransfer, FooterListening } from "./listening";
 import { ProviderPlayer } from "./ProviderPlayer";
 import { isPreview } from "./playback";
 import { vocalReleases } from "./vocals";
@@ -440,6 +440,7 @@ function Browse({ deck: d }: { deck: Deck }) {
   );
 }
 export function Counter({ deck: d, enter }: { deck: Deck; enter: () => void }) {
+  const starting = canTransfer && d.embed?.provider === "Audiomack";
   return (
     <section className="studio counter" aria-label="Soundtrack">
       <h1 tabIndex={-1}>
@@ -449,14 +450,23 @@ export function Counter({ deck: d, enter }: { deck: Deck; enter: () => void }) {
         You're the DJ around here. Pick something to listen to while you
         explore.
       </p>
-      <Browse deck={d} />
+      <div
+        hidden={starting}
+        style={starting ? undefined : { display: "contents" }}
+      >
+        <Browse deck={d} />
+      </div>
+      <div id="intro-listening" />
+      {starting && (
+        <small>Enter the portfolio to keep listening from the footer.</small>
+      )}
       {d.embed?.provider === "YouTube" && (
         <small role="status">
           YouTube opens on entry. Playback pauses out of view and may need a
           tap.
         </small>
       )}
-      {d.embed?.provider === "Audiomack" && (
+      {!canTransfer && d.embed?.provider === "Audiomack" && (
         <small role="status">
           Audiomack opens on entry. Press Play in the footer to listen while
           browsing.
@@ -528,7 +538,7 @@ export function Booth({ deck: d, enter }: { deck: Deck; enter?: () => void }) {
             .elementsFromPoint(x, top)
             .some((el) =>
               el.closest(
-                ".youtube-footer iframe,.portfolio-shell button,.portfolio-shell a,.portfolio-shell input,.portfolio-shell textarea,.portfolio-shell video",
+                ".youtube-footer iframe,.audiomack-footer iframe,.portfolio-shell button,.portfolio-shell a,.portfolio-shell input,.portfolio-shell textarea,.portfolio-shell video",
               ),
             ),
         ),
@@ -552,7 +562,11 @@ export function Booth({ deck: d, enter }: { deck: Deck; enter?: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   useLayoutEffect(() => {
     if (d.embed) {
-      open(null);
+      open(
+        !intro && canTransfer && d.embed.provider === "Audiomack"
+          ? "Player"
+          : null,
+      );
       expand(true);
     }
   }, [d.embed]);
@@ -568,7 +582,7 @@ export function Booth({ deck: d, enter }: { deck: Deck; enter?: () => void }) {
   useLayoutEffect(() => {
     const panel = dialog.current;
     const frame = document.querySelector(".youtube-footer iframe");
-    if (!footerPlayer || !page || !panel || !frame) return;
+    if (d.embed?.provider !== "YouTube" || !page || !panel || !frame) return;
     function position() {
       const box = frame!.getBoundingClientRect();
       const height = window.innerHeight;
@@ -591,7 +605,7 @@ export function Booth({ deck: d, enter }: { deck: Deck; enter?: () => void }) {
       window.removeEventListener("resize", position);
       panel.style.bottom = panel.style.maxHeight = "";
     };
-  }, [footerPlayer, page]);
+  }, [d.embed?.provider, page]);
   const switches = [
     ["enabled", "Background music"],
     ["remember", "Remember music preferences"],
@@ -601,12 +615,14 @@ export function Booth({ deck: d, enter }: { deck: Deck; enter?: () => void }) {
     ["reduce", "Reduce motion"],
     ["show", "Show introduction on future visits"],
   ] as const;
+  const am = d.embed?.provider === "Audiomack";
+  const selecting = canTransfer && am && (intro || page === "Player");
   const player = (
     <ProviderPlayer
       deck={d}
       enter={enter}
       expanded={expanded}
-      inline={inline}
+      inline={inline || selecting}
       videoActivity={(_, first) => {
         if (first) expand(false);
       }}
@@ -632,7 +648,8 @@ export function Booth({ deck: d, enter }: { deck: Deck; enter?: () => void }) {
               <button
                 onClick={() => {
                   expand(true);
-                  if (footerPlayer)
+                  if (am && canTransfer) open("Player");
+                  else if (footerPlayer)
                     document
                       .querySelector(".youtube-footer iframe")
                       ?.scrollIntoView({
@@ -697,15 +714,19 @@ export function Booth({ deck: d, enter }: { deck: Deck; enter?: () => void }) {
           </>
         )}
       </div>
+      <div id="am-handoff" />
       {d.embed &&
-        (footerPlayer ? (
-          !intro && (
-            <FooterListening
-              title={d.embed.title}
-              audiomack={d.embed.provider === "Audiomack"}
+        (am ? (
+          (!intro || canTransfer) && (
+            <AudiomackListening
+              place={intro ? "intro" : selecting ? "dialog" : "footer"}
             >
               {player}
-            </FooterListening>
+            </AudiomackListening>
+          )
+        ) : footerPlayer ? (
+          !intro && (
+            <FooterListening title={d.embed.title}>{player}</FooterListening>
           )
         ) : (
           <div className={inline ? "inline-audio" : "dock provider-dock"}>
@@ -727,7 +748,7 @@ export function Booth({ deck: d, enter }: { deck: Deck; enter?: () => void }) {
                 key={name}
                 aria-pressed={name === page}
                 onClick={() => {
-                  if (name === "Player" && d.embed) {
+                  if (name === "Player" && d.embed && !(am && canTransfer)) {
                     open(null);
                     expand(true);
                     if (footerPlayer)
@@ -748,13 +769,20 @@ export function Booth({ deck: d, enter }: { deck: Deck; enter?: () => void }) {
             </button>
           </nav>
           <h2 id="boothTitle" tabIndex={-1}>
-            {page === "Settings"
-              ? "Make yourself at home."
-              : page === "Music"
-                ? "Find your sound."
-                : "On the turntable."}
+            {selecting && page === "Player"
+              ? "Audiomack"
+              : page === "Settings"
+                ? "Make yourself at home."
+                : page === "Music"
+                  ? "Find your sound."
+                  : "On the turntable."}
           </h2>
-          {page === "Music" ? (
+          <div id="dialog-listening" />
+          {selecting && page === "Player" ? (
+            <button className="accent" onClick={() => open(null)}>
+              Continue browsing
+            </button>
+          ) : page === "Music" ? (
             <Browse deck={d} />
           ) : page === "Player" ? (
             <Transport deck={d} />

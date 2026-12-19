@@ -7,6 +7,7 @@ export type Player = {
   title: string;
   queueId?: string;
   audiomackComplete?: boolean;
+  collection?: { kind: "Album" | "Playlist"; advanced: boolean };
   startOnReady?: boolean;
   soundMatch?: { account: string; title: string; seconds: number };
   provider: Provider;

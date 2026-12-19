@@ -5,6 +5,7 @@ import {
   fromPublicLink,
   type Player,
 } from "./embeds";
+import { matchingCollections } from "./collections";
 import { usePlayable } from "./Availability";
 import { useState, useEffect, useRef, type ReactNode } from "react";
 import { destinations, directory } from "./providers";
@@ -134,6 +135,15 @@ export function World({
   const filterRows = history.length > 0 && songs;
   const direct = only && !filterRows;
   const isLink = /^https?:\/\//i.test(term);
+  const collections =
+    !only &&
+    !isLink &&
+    (kind === "artists" ||
+      kind === "albums" ||
+      kind === "releases" ||
+      kind === "tracks")
+      ? matchingCollections(history.length ? label : term, kind !== "artists")
+      : [];
   const linked = fromPublicLink(term);
   const available = usePlayable(
     only && !isLink,
@@ -180,7 +190,7 @@ export function World({
           if (!live) return;
           setResults(found);
           status(
-            found.length
+            found.length || collections.length
               ? ""
               : "No matches here. Try another region, spelling or category.",
           );
@@ -317,6 +327,25 @@ export function World({
               </small>
               <div className="bins world" key={[country, term, kind].join("-")}>
                 <div role="status">{message}</div>
+                {collections.map((item) => (
+                  <article key={item.urls.Audiomack}>
+                    <button
+                      className="catalog-title"
+                      onClick={() => {
+                        active.current?.abort();
+                        selectPlayer(item);
+                      }}
+                    >
+                      {item.title}
+                    </button>
+                    <small>
+                      {item.collection?.kind} · Audiomack ·{" "}
+                      {item.collection?.advanced
+                        ? "Auto-advance tested"
+                        : "Playback start tested"}
+                    </small>
+                  </article>
+                ))}
                 {!term && (
                   <>
                     <small>Play now · MOYIN AMG Originals</small>
@@ -338,6 +367,7 @@ export function World({
                       "Tyla",
                       "The Weeknd",
                       "Beyoncé",
+                      "Playlists",
                     ].map((name) => (
                       <button key={name} onClick={() => search(name)}>
                         {name}
@@ -438,7 +468,7 @@ export function World({
                             (catalog?.urls.Audiomack
                               ? catalog.audiomackComplete
                                 ? "Audiomack · Full song tested"
-                                : "Audiomack · Length may vary"
+                                : "Audiomack · Playback start tested"
                               : catalog?.urls.YouTube
                                 ? "YouTube video available"
                                 : catalog?.urls.SoundCloud
@@ -487,7 +517,7 @@ export function World({
                                     });
                                   }}
                                 >
-                                  Audiomack · Play in footer
+                                  Open Audiomack
                                 </button>
                               )}
                             {queueSource &&

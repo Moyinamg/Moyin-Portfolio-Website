@@ -1,5 +1,6 @@
 import "./welcome.css";
 import { useDeck, preferences } from "./useDeck";
+import { parkIntroPlayer } from "./listening";
 import { Booth, Counter } from "./Studio";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Home from "@/pages/home";
@@ -147,6 +148,7 @@ export default function Welcome() {
     } catch {
       /* Storage may be disabled. */
     }
+    parkIntroPlayer();
     entered.current = true;
     setStep(-1);
     setLeaving(false);

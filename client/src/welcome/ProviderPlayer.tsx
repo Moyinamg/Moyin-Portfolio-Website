@@ -102,7 +102,9 @@ export function ProviderPlayer({
       )}
       <small role="status" hidden={!expanded && !inline && !manual}>
         {provider === "Audiomack"
-          ? "Press Play inside Audiomack. If blank or unavailable, try another source below. Next track is manual."
+          ? item.collection
+            ? "Press Play in Audiomack. Audiomack controls the track order, independently of your queue. If unavailable, choose another recording."
+            : "Press Play in Audiomack. Next is manual. If unavailable, try another source below."
           : provider === "Apple Music"
             ? "Apple Music · Preview unless authorized for full playback"
             : provider === "YouTube"
@@ -119,9 +121,12 @@ export function ProviderPlayer({
         title={provider + " — " + title}
         src={url}
         width="100%"
+        className={item.collection ? "collection-frame" : undefined}
         height={
           provider === "Audiomack"
-            ? 252
+            ? item.collection
+              ? 352
+              : 252
             : provider === "YouTube"
               ? 200
               : provider === "SoundCloud"
