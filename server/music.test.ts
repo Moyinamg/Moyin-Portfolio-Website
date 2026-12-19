@@ -171,3 +171,27 @@ test("Combined artist and title outrank a cover whose name contains both", () =>
   );
   assert.equal(found[0].id, 20);
 });
+
+import { mergeRecordings } from "../client/src/welcome/providers";
+test("Worldwide groups duplicate song hits while retaining versions, explicit labels and album tracks", () => {
+  const record = {
+    ...song,
+    collectionId: 21,
+    trackExplicitness: "notExplicit",
+    trackTimeMillis: 152099,
+  };
+  const rows = [
+    record,
+    { ...record, trackId: 7, collectionId: 24, previewUrl: "preview" },
+    { ...record, trackId: 8, trackName: "Test (Live)" },
+    { ...record, trackId: 9, trackExplicitness: "explicit" },
+  ];
+  const read = (mode: Query["mode"]) =>
+    mergeRecordings(
+      parseCatalog(rows, { ...query, term: "Test", clean: false, mode }),
+    )
+      .map((r) => r.id)
+      .sort();
+  assert.deepEqual(read("songs"), [7, 8, 9]);
+  assert.deepEqual(read("tracks"), [5, 7, 8, 9]);
+});

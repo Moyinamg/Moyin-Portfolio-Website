@@ -35,7 +35,7 @@ export function ProviderPlayer({
     setManual(false);
     return observePlayer(
       node,
-      item.provider,
+      item,
       () => {
         if (latest.current.embed === item) latest.current.finishEmbed();
       },
@@ -118,8 +118,10 @@ export function ProviderPlayer({
           provider === "YouTube" ? 200 : provider === "SoundCloud" ? 166 : 175
         }
         allow={
-          (provider === "YouTube" && item.startOnReady ? "autoplay; " : "") +
-          "encrypted-media; fullscreen; picture-in-picture"
+          ((provider === "YouTube" || provider === "SoundCloud") &&
+          item.startOnReady
+            ? "autoplay; "
+            : "") + "encrypted-media; fullscreen; picture-in-picture"
         }
         referrerPolicy="strict-origin-when-cross-origin"
         allowFullScreen

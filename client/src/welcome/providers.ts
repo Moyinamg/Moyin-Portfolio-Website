@@ -187,6 +187,23 @@ export function parseCatalog(rows: Row[], query: Query) {
         albumId: r.collectionId,
         year: r.releaseDate?.slice(0, 4),
         date: r.releaseDate || "",
+        // Group exact song duplicates in discovery only. Album searches and
+        // tracklists retain each release, and different versions stay separate.
+        recordingKey:
+          !artist &&
+          !album &&
+          mode !== "tracks" &&
+          r.artistId &&
+          r.trackTimeMillis &&
+          r.trackExplicitness
+            ? JSON.stringify([
+                r.artistId,
+                normalize(r.artistName),
+                normalize(name),
+                r.trackTimeMillis,
+                r.trackExplicitness,
+              ])
+            : undefined,
         seconds: r.trackTimeMillis ? Math.round(r.trackTimeMillis / 1000) : 0,
         order: (r.discNumber || 1) * 1000 + (r.trackNumber || 0),
       },
@@ -200,6 +217,21 @@ export function parseCatalog(rows: Row[], query: Query) {
         relevance(term, b.name, b.artist) - relevance(term, a.name, a.artist),
     );
   return sorted;
+}
+export function mergeRecordings(rows: ReturnType<typeof parseCatalog>) {
+  const matches = new Map<string, number>();
+  const merged: typeof rows = [];
+  for (const row of rows) {
+    const key = row.recordingKey;
+    const index = key ? matches.get(key) : undefined;
+    if (index === undefined) {
+      if (key) matches.set(key, merged.length);
+      merged.push(row);
+    } else if (!merged[index].preview && row.preview) {
+      merged[index] = row;
+    }
+  }
+  return merged;
 }
 export async function directory(query: Query, signal: AbortSignal) {
   if (["artists", "features"].includes(query.mode))
@@ -221,5 +253,5 @@ export async function directory(query: Query, signal: AbortSignal) {
     response = await fetch("/api/catalog?" + params, { signal });
   }
   if (!response.ok) throw Error(String(response.status));
-  return parseCatalog((await response.json()).results, query);
+  return mergeRecordings(parseCatalog((await response.json()).results, query));
 }

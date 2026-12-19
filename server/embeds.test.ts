@@ -91,3 +91,43 @@ test("SoundCloud matches respect versions and guest artists", () => {
     "Apple Music",
   );
 });
+
+import { eligibleSound } from "../client/src/welcome/embeds";
+test("Catalog-matched audio falls back once to video then to a preview without changing queue identity", () => {
+  const row = { id: 42, name: "Last Last", artist: "Burna Boy", seconds: 172 };
+  const first = forSong(row, "NG");
+  assert.equal(first.provider, "SoundCloud");
+  assert.equal(forSong({ ...row, seconds: 52 }, "NG").soundMatch, undefined);
+  assert.equal(
+    forSong({ ...row, name: "Last Last (Mixed)" }, "NG").urls.SoundCloud,
+    undefined,
+  );
+  const video = nextSource({ ...first, queueId: "current" })!;
+  assert.equal(video.provider, "YouTube");
+  const preview = nextSource(video)!;
+  assert.equal(preview.provider, "Apple Music");
+  assert.equal(preview.queueId, "current");
+  assert.equal(queueKey(first), queueKey(preview));
+  assert.equal(nextSource(preview), undefined);
+  const track = {
+    user: { verified: true, permalink: "burnaboy" },
+    streamable: true,
+    title: "Last Last",
+    duration: 172365,
+    policy: "MONETIZE",
+  };
+  assert.ok(eligibleSound(track, first.soundMatch!));
+  for (const change of [
+    { title: "Last Last (cover)" },
+    { policy: "SNIP" },
+    { policy: "BLOCK" },
+    { streamable: false },
+    { duration: 30000 },
+    { user: { verified: false, permalink: "burnaboy" } },
+    { user: { verified: true, permalink: "another" } },
+  ])
+    assert.equal(
+      eligibleSound({ ...track, ...change }, first.soundMatch!),
+      false,
+    );
+});

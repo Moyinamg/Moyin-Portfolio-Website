@@ -31,7 +31,7 @@ export function World({
   function selectPlayer(player: Player) {
     latest.current.openEmbed({
       ...player,
-      startOnReady: player.provider === "YouTube",
+      startOnReady: player.provider === "YouTube" || !!player.soundMatch,
     });
   }
   function queueButton(item: Player) {
@@ -169,7 +169,7 @@ export function World({
     let live = true;
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 12000);
-    status("Searching Apple Music…");
+    status("Searching Worldwide…");
     const delay = setTimeout(
       async () => {
         try {
@@ -311,9 +311,9 @@ export function World({
           ) : (
             <>
               <small className="rights">
-                Full streams first, then YouTube or SoundCloud where available.
-                Apple previews are a fallback. You can also paste a player link.{" "}
-                {clean ? "Marked explicit releases hidden." : ""}
+                Full audio first where available. Widget access varies by
+                region. Apple previews are a fallback. You can also paste a
+                player link. {clean ? "Marked explicit releases hidden." : ""}
               </small>
               <div className="bins world" key={[country, term, kind].join("-")}>
                 <div role="status">{message}</div>
@@ -383,7 +383,10 @@ export function World({
                               {forSong(r, country).urls.YouTube && (
                                 <button
                                   onClick={() =>
-                                    selectPlayer(forSong(r, country))
+                                    selectPlayer({
+                                      ...forSong(r, country),
+                                      provider: "YouTube",
+                                    })
                                   }
                                 >
                                   YouTube · Full video
@@ -426,13 +429,15 @@ export function World({
                           !resolved &&
                             selection?.id !== r.id &&
                             songs &&
-                            (catalog?.urls.YouTube
-                              ? "YouTube video available"
-                              : catalog?.urls.SoundCloud
-                                ? "SoundCloud · Length varies"
-                                : r.preview
-                                  ? "Check full playback · Preview available"
-                                  : "Check playback"),
+                            (catalog?.soundMatch
+                              ? "SoundCloud · Checking access on selection"
+                              : catalog?.urls.YouTube
+                                ? "YouTube video available"
+                                : catalog?.urls.SoundCloud
+                                  ? "SoundCloud · Length varies"
+                                  : r.preview
+                                    ? "Check full playback · Preview available"
+                                    : "Check playback"),
                           r.genre,
                           r.year,
                           r.count &&

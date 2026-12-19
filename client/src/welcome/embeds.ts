@@ -6,6 +6,7 @@ export type Player = {
   title: string;
   queueId?: string;
   startOnReady?: boolean;
+  soundMatch?: { account: string; title: string; seconds: number };
   provider: Provider;
   urls: Partial<Record<Provider, string>>;
 };
@@ -29,20 +30,22 @@ const videos = new Map([
 
 // These public track widgets returned the artist and title in the player.
 // Availability, preview limits and playback rights remain provider-controlled.
-const soundcloud = new Map([
-  ["burna boy/last last", "burnaboy/last-last"],
-  ["burna boy/on the low", "burnaboy/on-the-low"],
-  ["burna boy/alone", "burnaboy/alone"],
-  ["burna boy/ye", "burnaboy/ye"],
-  ["ayra starr/rush", "ayrastarr/rush"],
-  ["fireboy dml/peru", "fireboydml/peru"],
-  ["rema/dumebi", "heisrema/dumebi"],
-  ["rema/bad commando", "heisrema/bad-commando"],
-  ["rema/calm down", "heisrema/calm-down"],
+export const soundcloud = new Map<string, [string, number]>([
+  ["burna boy/last last", ["burnaboy/last-last", 172]],
+  ["burna boy/on the low", ["burnaboy/on-the-low", 186]],
+  ["burna boy/alone", ["burnaboy/alone", 222]],
+  ["burna boy/ye", ["burnaboy/ye", 232]],
+  ["ayra starr/rush", ["ayrastarr/rush", 185]],
+  ["fireboy dml/peru", ["fireboydml/peru", 152]],
+  ["rema/dumebi", ["heisrema/dumebi", 180]],
+  ["rema/bad commando", ["heisrema/bad-commando", 105]],
+  ["rema/calm down", ["heisrema/calm-down", 220]],
 ]);
 
 export function nextSource(player: Player): Player | undefined {
-  const order: Provider[] = ["YouTube", "SoundCloud", "Apple Music"];
+  const order: Provider[] = player.soundMatch
+    ? ["SoundCloud", "YouTube", "Apple Music"]
+    : ["YouTube", "SoundCloud", "Apple Music"];
   const provider = order
     .slice(order.indexOf(player.provider) + 1)
     .find((p) => player.urls[p]);
@@ -58,7 +61,7 @@ function youtube(id: string) {
   return "https://www.youtube-nocookie.com/embed/" + id + "?playsinline=1";
 }
 export function forSong(
-  song: { artist: string; name: string; id: number },
+  song: { artist: string; name: string; id: number; seconds?: number },
   country: string,
 ): Player {
   if (
@@ -80,17 +83,28 @@ export function forSong(
       song.id,
   };
   if (video) urls.YouTube = youtube(video);
-  const path = soundcloud.get(key);
-  if (path)
+  const [path, seconds] = soundcloud.get(key) ?? [];
+  const soundMatch =
+    path &&
+    seconds &&
+    song.seconds &&
+    Math.abs(seconds - song.seconds) <= 3 &&
+    key !== "burna boy/alone"
+      ? { account: path.split("/")[0], title: song.name, seconds: song.seconds }
+      : undefined;
+  if (path && (soundMatch || !song.seconds))
     urls.SoundCloud = fromPublicLink("https://soundcloud.com/" + path)?.urls
       .SoundCloud;
   return {
     title: song.artist + " · " + song.name,
-    provider: video
-      ? "YouTube"
-      : urls.SoundCloud
-        ? "SoundCloud"
-        : "Apple Music",
+    soundMatch,
+    provider: soundMatch
+      ? "SoundCloud"
+      : video
+        ? "YouTube"
+        : urls.SoundCloud
+          ? "SoundCloud"
+          : "Apple Music",
     urls,
   };
 }
@@ -156,11 +170,33 @@ export async function discoverVideo(
     if (typeof videoId === "string" && /^[\w-]{11}$/.test(videoId))
       return {
         ...player,
-        provider: "YouTube",
+        provider: player.soundMatch ? "SoundCloud" : "YouTube",
         urls: { ...player.urls, YouTube: youtube(videoId) },
       };
   } catch {
     /* A timeout or missing key leaves all prior options intact. */
   }
   return player;
+}
+
+export type Sound = {
+  user?: { permalink?: string; verified?: boolean; username?: string };
+  title?: string;
+  duration?: number;
+  policy?: string;
+  streamable?: boolean;
+};
+export function eligibleSound(
+  sound: Sound | null,
+  match: NonNullable<Player["soundMatch"]>,
+) {
+  return (
+    !!sound &&
+    sound.user?.verified === true &&
+    sound.user.permalink === match.account &&
+    normalize(sound.title ?? "") === normalize(match.title) &&
+    sound.streamable === true &&
+    (sound.policy === "ALLOW" || sound.policy === "MONETIZE") &&
+    Math.abs((sound.duration ?? 0) / 1000 - match.seconds) <= 3
+  );
 }

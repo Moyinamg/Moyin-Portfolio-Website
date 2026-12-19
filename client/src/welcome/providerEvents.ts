@@ -1,13 +1,16 @@
-import type { Provider } from "./embeds";
+import { eligibleSound, type Player, type Sound } from "./embeds";
 
 // Let the official SDKs own the media. If an SDK is blocked the provider's
 // ordinary iframe controls still work, and visitors can advance manually.
 type Widget = {
   bind(name: string, action: () => void): void;
   unbind(name: string): void;
+  getCurrentSound(cb: (sound: Sound | null) => void): void;
+  getPosition(cb: (position: number) => void): void;
+  play(): void;
 };
 type WidgetFactory = ((frame: HTMLIFrameElement) => Widget) & {
-  Events: Record<"PLAY" | "FINISH" | "ERROR", string>;
+  Events: Record<"READY" | "PAUSE" | "PLAY" | "FINISH" | "ERROR", string>;
 };
 type VideoAPI = {
   ready(fn: () => void): void;
@@ -51,13 +54,14 @@ function load(src: string) {
 
 export function observePlayer(
   frame: HTMLIFrameElement,
-  provider: Provider,
+  item: Player,
   finish: () => void,
   fail: () => void,
   onVideoActivity: (playing: boolean, first: boolean) => void,
   startOnReady: boolean,
   manual: () => void,
 ) {
+  const { provider, soundMatch } = item;
   let active = true,
     started = false;
   let release: (() => void) | undefined;
@@ -73,6 +77,22 @@ export function observePlayer(
   const error = () => {
     if (active && !started) fail();
   };
+  // Only a catalog match selected for playback may auto-try the widget.
+  // A public link or an explicit provider override stays under visitor control.
+  const attempt = provider === "SoundCloud" && soundMatch && startOnReady;
+  let timer: number | undefined;
+  let poll: number | undefined;
+  function clearWatch() {
+    window.clearTimeout(timer);
+    window.clearInterval(poll);
+  }
+  function unavailable() {
+    if (!active) return;
+    clearWatch();
+    active = false;
+    fail();
+  }
+  if (attempt) timer = window.setTimeout(unavailable, 12000);
   async function attach() {
     if (provider === "SoundCloud") {
       await load("https://w.soundcloud.com/player/api.js");
@@ -80,14 +100,58 @@ export function observePlayer(
       if (!active || !widget) return;
       const player = widget(frame);
       const { PLAY, FINISH, ERROR } = widget.Events;
-      player.bind(PLAY, play);
-      player.bind(FINISH, end);
-      player.bind(ERROR, error);
+      if (attempt && soundMatch) {
+        const { READY, PAUSE } = widget.Events;
+        let attempted = false;
+        player.bind(READY, () =>
+          player.getCurrentSound((sound) => {
+            if (!active || started || attempted) return;
+            if (!eligibleSound(sound, soundMatch)) return unavailable();
+            attempted = true;
+            clearWatch();
+            if (document.hidden) return;
+            timer = window.setTimeout(unavailable, 8000);
+            poll = window.setInterval(
+              () =>
+                player.getPosition((pos) => {
+                  if (active && pos > 0) clearWatch();
+                }),
+              500,
+            );
+            player.play();
+          }),
+        );
+        player.bind(PAUSE, () => {
+          // A rejected start can emit PLAY then PAUSE at zero.
+          if (started)
+            player.getPosition((pos) => {
+              if (active && pos > 0) clearWatch();
+            });
+        });
+      }
+      player.bind(PLAY, () => {
+        play();
+        if (attempt)
+          player.getPosition((pos) => {
+            if (active && pos > 0) clearWatch();
+          });
+      });
+      player.bind(FINISH, () => {
+        clearWatch();
+        end();
+      });
+      player.bind(ERROR, attempt ? unavailable : error);
       release = () => {
         // The widget posts to contentWindow on unbind. React may already
         // have detached the iframe when changing a queue entry.
         if (frame.contentWindow)
-          for (const event of [PLAY, FINISH, ERROR]) player.unbind(event);
+          for (const event of [
+            PLAY,
+            FINISH,
+            ERROR,
+            ...(attempt ? [widget.Events.READY, widget.Events.PAUSE] : []),
+          ])
+            player.unbind(event);
       };
     } else if (provider === "YouTube") {
       await load("https://www.youtube.com/iframe_api");
@@ -181,9 +245,11 @@ export function observePlayer(
     }
   }
   void attach().catch(() => {
+    if (attempt) unavailable();
     if (active && provider === "YouTube") manual();
   });
   return () => {
+    clearWatch();
     active = false;
     try {
       release?.();
