@@ -637,7 +637,9 @@ export default function Home() {
                       const placeholder = e.currentTarget.nextElementSibling as HTMLElement;
                       if (placeholder) placeholder.style.display = "flex";
                     }}
-                  />
+                  >
+                    <track kind="captions" src={`/captions/${video.id}.vtt`} srcLang="en" label="English" />
+                  </video>
                   <button
                     type="button"
                     onClick={() => toggleVideo(video.id)}
@@ -912,7 +914,7 @@ export default function Home() {
           <div id="music-listening" />
            <div className="border-t border-[#fff9e8]/20 pt-8 text-center text-sm text-[#fff9e8]/65">
             <p data-testid="text-copyright">
-               <span className="font-semibold text-[#20e6d6]">MoyinAMG</span> &copy; 2025. All rights reserved.
+               <span className="font-semibold text-[#20e6d6]">MoyinAMG</span> &copy; {new Date().getFullYear()}. All rights reserved.
             </p>
             <p className="mt-2 text-xs" data-testid="text-tech-stack">Built with HTML, JavaScript, and CSS</p>
           </div>

@@ -6,6 +6,24 @@ import runtimeErrorOverlay from "@replit/vite-plugin-runtime-error-modal";
 export default defineConfig({
   plugins: [
     react(),
+    {
+      name: "public-site-metadata",
+      transformIndexHtml(html) {
+        const site = process.env.PUBLIC_SITE_URL;
+        if (process.env.VERCEL_ENV !== "production" || !site) return html;
+        const url = new URL(site);
+        if (url.protocol !== "https:" || url.href !== url.origin + "/" || url.host === process.env.VERCEL_URL) {
+          throw new Error("PUBLIC_SITE_URL must be the public HTTPS origin");
+        }
+        return {
+          html: html.replace('content="/moyin-amg.jpg"', `content="${url.href}moyin-amg.jpg"`),
+          tags: [
+            { tag: "link", attrs: { rel: "canonical", href: url.href } },
+            { tag: "meta", attrs: { property: "og:url", content: url.href } },
+          ],
+        };
+      },
+    },
     runtimeErrorOverlay(),
     ...(process.env.NODE_ENV !== "production" &&
     process.env.REPL_ID !== undefined
