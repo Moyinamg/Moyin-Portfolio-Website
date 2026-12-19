@@ -1,4 +1,3 @@
-import { BioAside } from "@/components/bio-aside";
 import { ProjectStudy, useProjectEntrance } from "@/components/project-study";
 import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -402,11 +401,15 @@ export default function Home() {
               <p className="text-base text-foreground leading-relaxed">
                 <strong>Hi, I'm Moyinoluwa Ajibade, also known as MoyinAMG.</strong> And no... the <strong>AMG</strong> doesn't stand for <strong>Mercedes-AMG</strong>. I get that one a lot. 😄
               </p>
-              <BioAside phrase="2 AM" before="I was born and raised in Nigeria, and if there's one thing you should know about me, it's that my imagination rarely gives me a break. I could be doing something completely unrelated to tech and suddenly have an idea for an app, a website or something I have no business building at " after=". And, of course, sleeping becomes a secondary concern." />
+              <p className="text-base text-[#151a2d]/85 leading-relaxed">
+                I was born and raised in Nigeria, and if there's one thing you should know about me, it's that my imagination rarely gives me a break. I could be doing something completely unrelated to tech and suddenly have an idea for an app, a website or something I have no business building at 2 AM. And, of course, sleeping becomes a secondary concern.
+              </p>
               <p className="text-base text-[#151a2d]/85 leading-relaxed">
                 I'm naturally curious, sometimes a little too curious for my own good. I like knowing how things work, but I'm usually more interested in what else they could do. Apparently, leaving things as they are is not one of my strengths. Although, in my defense, some things really could be better.
               </p>
-              <BioAside phrase="two pixels" before="My interests lie in software development, AI and robotics, but I have a soft spot for design too. I enjoy figuring out the complicated stuff just as much as I enjoy making it look good. Yes, the code works, but can we please talk about why that button is " after=" out of place? It's bothering me." />
+              <p className="text-base text-[#151a2d]/85 leading-relaxed">
+                My interests lie in software development, AI and robotics, but I have a soft spot for design too. I enjoy figuring out the complicated stuff just as much as I enjoy making it look good. Yes, the code works, but can we please talk about why that button is two pixels out of place? It's bothering me.
+              </p>
               <p className="text-base text-[#151a2d]/85 leading-relaxed">
                 Something else I genuinely care about is getting more girls involved in technology. Between winning hackathons, building projects and exploring different areas of tech, I've come to appreciate just how much room there is for us to create, experiment and do things differently. I'd love to see more girls take up that space, unapologetically.
               </p>
