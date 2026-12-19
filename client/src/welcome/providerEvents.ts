@@ -15,7 +15,10 @@ type VideoAPI = {
     frame: HTMLIFrameElement,
     options: {
       events: {
-        onReady: (event: { target: { getPlayerState(): number } }) => void;
+        onReady: (event: {
+          target: { getPlayerState(): number; playVideo(): void };
+        }) => void;
+        onAutoplayBlocked: () => void;
         onStateChange: (event: { data: number }) => void;
         onError: () => void;
       };
@@ -52,6 +55,8 @@ export function observePlayer(
   finish: () => void,
   fail: () => void,
   onVideoActivity: (playing: boolean, first: boolean) => void,
+  startOnReady: boolean,
+  manual: () => void,
 ) {
   let active = true,
     started = false;
@@ -107,7 +112,39 @@ export function observePlayer(
         const player = new api.Player(frame, {
           events: {
             onReady: ({ target }) => {
-              if (target.getPlayerState() === 1) change(1);
+              if (!active) return;
+              const state = target.getPlayerState();
+              if (state === 1) change(1);
+              else if (
+                startOnReady &&
+                !started &&
+                (state === -1 || state === 5)
+              ) {
+                // Only try once on selection, never on scroll, resume or tab focus.
+                startOnReady = false;
+                const box = frame.getBoundingClientRect();
+                const width = Math.max(
+                  0,
+                  Math.min(innerWidth, box.right) - Math.max(0, box.left),
+                );
+                const height = Math.max(
+                  0,
+                  Math.min(innerHeight, box.bottom) - Math.max(66, box.top),
+                );
+                if (
+                  !document.hidden &&
+                  frame.isConnected &&
+                  !document.querySelector("dialog[open]") &&
+                  box.width >= 200 &&
+                  box.height >= 200 &&
+                  width * height > (box.width * box.height) / 2
+                )
+                  target.playVideo();
+                else manual();
+              }
+            },
+            onAutoplayBlocked: () => {
+              if (active && !playing) manual();
             },
             onStateChange: ({ data }) => change(data),
             onError: () => {
@@ -144,7 +181,7 @@ export function observePlayer(
     }
   }
   void attach().catch(() => {
-    /* Preserve the standard iframe on SDK failure. */
+    if (active && provider === "YouTube") manual();
   });
   return () => {
     active = false;

@@ -452,7 +452,8 @@ export function Counter({ deck: d, enter }: { deck: Deck; enter: () => void }) {
       <Browse deck={d} />
       {d.embed?.provider === "YouTube" && (
         <small role="status">
-          YouTube selected · Press Play in the portfolio footer.
+          YouTube opens on entry. Playback pauses out of view and may need a
+          tap.
         </small>
       )}
       <div className="choices">

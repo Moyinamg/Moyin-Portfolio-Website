@@ -5,6 +5,7 @@ export type Provider = "Apple Music" | "YouTube" | "SoundCloud";
 export type Player = {
   title: string;
   queueId?: string;
+  startOnReady?: boolean;
   provider: Provider;
   urls: Partial<Record<Provider, string>>;
 };

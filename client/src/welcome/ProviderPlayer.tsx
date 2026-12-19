@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { observePlayer } from "./providerEvents";
 import { nextSource } from "./embeds";
 import type { Deck } from "./useDeck";
@@ -22,6 +22,7 @@ export function ProviderPlayer({
   enter?: () => void;
 }) {
   const item = deck.embed;
+  const [manual, setManual] = useState(false);
   const frame = useRef<HTMLIFrameElement>(null);
   const activity = useRef(videoActivity);
   activity.current = videoActivity;
@@ -31,6 +32,7 @@ export function ProviderPlayer({
   useEffect(() => {
     const node = frame.current;
     if (!node || !item) return;
+    setManual(false);
     return observePlayer(
       node,
       item.provider,
@@ -43,7 +45,14 @@ export function ProviderPlayer({
           latest.current.openEmbed(next);
       },
       (playing, first) => {
-        if (latest.current.embed === item) activity.current(playing, first);
+        if (latest.current.embed === item) {
+          if (playing) setManual(false);
+          activity.current(playing, first);
+        }
+      },
+      !!item.startOnReady,
+      () => {
+        if (latest.current.embed === item) setManual(true);
       },
     );
   }, [item]);
@@ -88,13 +97,15 @@ export function ProviderPlayer({
           )}
         </div>
       )}
-      <small hidden={!expanded && !inline}>
+      <small role="status" hidden={!expanded && !inline && !manual}>
         {provider === "Apple Music"
           ? "Apple Music · Preview unless authorized for full playback"
           : provider === "YouTube"
-            ? urls["Apple Music"]
-              ? "YouTube · Full video where available"
-              : "YouTube · Video length varies"
+            ? manual
+              ? "Use Play on the YouTube video to start."
+              : urls["Apple Music"]
+                ? "YouTube · Full video where available"
+                : "YouTube · Video length varies"
             : "SoundCloud · Full track or preview set by uploader"}
       </small>
       <iframe
@@ -106,7 +117,10 @@ export function ProviderPlayer({
         height={
           provider === "YouTube" ? 200 : provider === "SoundCloud" ? 166 : 175
         }
-        allow="encrypted-media; fullscreen; picture-in-picture"
+        allow={
+          (provider === "YouTube" && item.startOnReady ? "autoplay; " : "") +
+          "encrypted-media; fullscreen; picture-in-picture"
+        }
         referrerPolicy="strict-origin-when-cross-origin"
         allowFullScreen
       />
@@ -117,7 +131,13 @@ export function ProviderPlayer({
             .map((p) => (
               <button
                 key={p}
-                onClick={() => deck.openEmbed({ ...item, provider: p })}
+                onClick={() =>
+                  deck.openEmbed({
+                    ...item,
+                    provider: p,
+                    startOnReady: p === "YouTube",
+                  })
+                }
               >
                 Try {p === "Apple Music" ? "Apple Music preview" : p}
               </button>

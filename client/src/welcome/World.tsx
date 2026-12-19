@@ -28,6 +28,12 @@ export function World({
   write: (v: string) => void;
 }) {
   const { country, clean } = d.prefs;
+  function selectPlayer(player: Player) {
+    latest.current.openEmbed({
+      ...player,
+      startOnReady: player.provider === "YouTube",
+    });
+  }
   function queueButton(item: Player) {
     const queued = d.queue.some((t) => t.id === queueKey(item));
     return (
@@ -111,7 +117,7 @@ export function World({
     );
     if (controller.signal.aborted) return;
     select({ id: row.id, message: "Listen here with " + player.provider });
-    latest.current.openEmbed(player);
+    selectPlayer(player);
   }
   useEffect(() => {
     select(undefined);
@@ -243,7 +249,7 @@ export function World({
         <div className="bins">
           {linked ? (
             <>
-              <button onClick={() => d.openEmbed(linked)}>
+              <button onClick={() => selectPlayer(linked)}>
                 Open {linked.provider} player here
               </button>
               {queueButton(linked)}
@@ -342,135 +348,156 @@ export function World({
                 {message.includes("Retry") && (
                   <button onClick={() => again(retry + 1)}>Retry</button>
                 )}
-                {results.map((r) => (
-                  <article key={r.id}>
-                    <button
-                      className="catalog-title"
-                      onClick={() => {
-                        if (kind === "artists") open("releases", r.id, r.name);
-                        else if (kind === "albums" || kind === "releases")
-                          open("tracks", r.id, r.name);
-                        else void listen(r);
-                      }}
-                    >
-                      {r.name}
-                    </button>
-                    {selection?.id === r.id && (
-                      <>
-                        <small role="status">{selection.message}</small>
-                        {selection.track &&
-                          renderMatch(selection.track, (t) =>
-                            playMatch(t, forSong(r, country)),
-                          )}
-                        {selection.message !== "Checking playback…" && (
-                          <div className="outlets">
-                            {forSong(r, country).urls.YouTube && (
-                              <button
-                                onClick={() => d.openEmbed(forSong(r, country))}
-                              >
-                                YouTube · Full video
-                              </button>
+                {results.map((r) => {
+                  const catalog = songs ? forSong(r, country) : undefined;
+                  // The Apple catalog URL identifies the release across provider switches.
+                  const resolved =
+                    catalog &&
+                    d.embed?.urls["Apple Music"] === catalog.urls["Apple Music"]
+                      ? d.embed
+                      : undefined;
+                  const source = resolved ?? catalog;
+                  return (
+                    <article key={r.id}>
+                      <button
+                        className="catalog-title"
+                        onClick={() => {
+                          if (kind === "artists")
+                            open("releases", r.id, r.name);
+                          else if (kind === "albums" || kind === "releases")
+                            open("tracks", r.id, r.name);
+                          else void listen(r);
+                        }}
+                      >
+                        {r.name}
+                      </button>
+                      {selection?.id === r.id && (
+                        <>
+                          <small role="status">{selection.message}</small>
+                          {selection.track &&
+                            renderMatch(selection.track, (t) =>
+                              playMatch(t, forSong(r, country)),
                             )}
-                            {forSong(r, country).urls.SoundCloud && (
+                          {selection.message !== "Checking playback…" && (
+                            <div className="outlets">
+                              {forSong(r, country).urls.YouTube && (
+                                <button
+                                  onClick={() =>
+                                    selectPlayer(forSong(r, country))
+                                  }
+                                >
+                                  YouTube · Full video
+                                </button>
+                              )}
+                              {forSong(r, country).urls.SoundCloud && (
+                                <button
+                                  onClick={() =>
+                                    d.openEmbed({
+                                      ...forSong(r, country),
+                                      provider: "SoundCloud",
+                                    })
+                                  }
+                                >
+                                  SoundCloud · Length varies
+                                </button>
+                              )}
                               <button
                                 onClick={() =>
                                   d.openEmbed({
                                     ...forSong(r, country),
-                                    provider: "SoundCloud",
+                                    provider: "Apple Music",
                                   })
                                 }
                               >
-                                SoundCloud · Length varies
+                                Apple Music preview
                               </button>
-                            )}
-                            <button
-                              onClick={() =>
-                                d.openEmbed({
-                                  ...forSong(r, country),
-                                  provider: "Apple Music",
-                                })
-                              }
-                            >
-                              Apple Music preview
-                            </button>
-                          </div>
-                        )}
-                      </>
-                    )}
-                    <small>
-                      {[
-                        kind !== "artists" && r.artist,
-                        songs &&
-                          forSong(r, country).urls.YouTube &&
-                          "YouTube · Full video",
-                        songs &&
-                          forSong(r, country).urls.SoundCloud &&
-                          "SoundCloud · Length varies",
-                        songs &&
-                          selection?.id !== r.id &&
-                          (r.preview
-                            ? "Apple Music · Preview listed"
-                            : "Catalog · Check availability"),
-                        r.genre,
-                        r.year,
-                        r.count &&
-                          r.count + (r.count === 1 ? " track" : " tracks"),
-                        time(r.seconds),
-                      ]
-                        .filter(Boolean)
-                        .join(" · ")}
-                    </small>
-                    <div className="outlets">
-                      {kind === "artists" ? (
-                        <>
-                          <button
-                            onClick={() => open("releases", r.id, r.name)}
-                          >
-                            Albums & singles
-                          </button>
-                          <button onClick={() => open("popular", r.id, r.name)}>
-                            Songs
-                          </button>
-                          <button
-                            onClick={() => open("features", r.name, r.name)}
-                          >
-                            Collaborations
-                          </button>
-                        </>
-                      ) : (
-                        <>
-                          {songs &&
-                            forSong(r, country).provider !== "Apple Music" &&
-                            queueButton(forSong(r, country))}
-                          {kind !== "tracks" && r.albumId && (
-                            <button
-                              onClick={() => open("tracks", r.albumId!, r.name)}
-                            >
-                              Tracklist
-                            </button>
-                          )}
-                          {r.artistId && (
-                            <button
-                              onClick={() =>
-                                open("releases", r.artistId, r.artist)
-                              }
-                            >
-                              Artist releases
-                            </button>
+                            </div>
                           )}
                         </>
                       )}
-                      <a
-                        href={r.link}
-                        target="_blank"
-                        rel="noreferrer"
-                        onClick={d.pause}
-                      >
-                        Apple Music ↗
-                      </a>
-                    </div>
-                  </article>
-                ))}
+                      <small>
+                        {[
+                          kind !== "artists" && r.artist,
+                          resolved &&
+                            "Selected · " +
+                              (resolved.provider === "Apple Music"
+                                ? "Apple Music preview"
+                                : resolved.provider),
+                          !resolved &&
+                            selection?.id !== r.id &&
+                            songs &&
+                            (catalog?.urls.YouTube
+                              ? "YouTube video available"
+                              : catalog?.urls.SoundCloud
+                                ? "SoundCloud · Length varies"
+                                : r.preview
+                                  ? "Check full playback · Preview available"
+                                  : "Check playback"),
+                          r.genre,
+                          r.year,
+                          r.count &&
+                            r.count + (r.count === 1 ? " track" : " tracks"),
+                          time(r.seconds),
+                        ]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </small>
+                      <div className="outlets">
+                        {kind === "artists" ? (
+                          <>
+                            <button
+                              onClick={() => open("releases", r.id, r.name)}
+                            >
+                              Albums & singles
+                            </button>
+                            <button
+                              onClick={() => open("popular", r.id, r.name)}
+                            >
+                              Songs
+                            </button>
+                            <button
+                              onClick={() => open("features", r.name, r.name)}
+                            >
+                              Collaborations
+                            </button>
+                          </>
+                        ) : (
+                          <>
+                            {source &&
+                              source.provider !== "Apple Music" &&
+                              queueButton({ ...source, startOnReady: false })}
+                            {kind !== "tracks" && r.albumId && (
+                              <button
+                                onClick={() =>
+                                  open("tracks", r.albumId!, r.name)
+                                }
+                              >
+                                Tracklist
+                              </button>
+                            )}
+                            {r.artistId && (
+                              <button
+                                onClick={() =>
+                                  open("releases", r.artistId, r.artist)
+                                }
+                              >
+                                Artist releases
+                              </button>
+                            )}
+                          </>
+                        )}
+                        <a
+                          href={r.link}
+                          target="_blank"
+                          rel="noreferrer"
+                          onClick={d.pause}
+                        >
+                          Apple Music catalog ↗
+                        </a>
+                      </div>
+                    </article>
+                  );
+                })}
                 {term && (
                   <>
                     <small className="rights">
