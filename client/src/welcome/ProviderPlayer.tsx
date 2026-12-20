@@ -7,8 +7,10 @@ export function ProviderPlayer({
   inline,
   expand,
   browse,
+  minimize,
 }: {
   deck: Deck;
+  minimize?: () => void;
   expanded: boolean;
   inline: boolean;
   expand: (value: boolean) => void;
@@ -24,10 +26,34 @@ export function ProviderPlayer({
     <aside
       id="provider-player"
       aria-label="Embedded music player"
-      className={"provider-player" + (expanded ? " expanded" : "")}
+      className={
+        "provider-player" +
+        (expanded ? " expanded" : "") +
+        (minimize && provider === "Audiomack"
+          ? " dock provider-dock recovery"
+          : "")
+      }
     >
       <div className="provider-head">
-        {inline || provider === "Audiomack" ? (
+        {minimize ? (
+          <>
+            <span role="status">Ready to continue listening?</span>
+            <button
+              onClick={minimize}
+              aria-label="Minimize music player"
+              title="Minimize"
+            >
+              <span aria-hidden="true">⌄</span>
+            </button>
+            <button
+              onClick={deck.closeEmbed}
+              aria-label="Dismiss music player"
+              title="Dismiss"
+            >
+              <span aria-hidden="true">×</span>
+            </button>
+          </>
+        ) : inline || provider === "Audiomack" ? (
           <b>{title}</b>
         ) : enter ? (
           <button className="accent" onClick={enter}>
@@ -49,7 +75,10 @@ export function ProviderPlayer({
           </>
         )}
       </div>
-      <small role="status" hidden={!inline && provider === "Audiomack"}>
+      <small
+        role="status"
+        hidden={!!minimize || (!inline && provider === "Audiomack")}
+      >
         {provider === "Audiomack"
           ? "Press Play in Audiomack."
           : "Apple Music preview"}
@@ -65,7 +94,7 @@ export function ProviderPlayer({
         referrerPolicy="strict-origin-when-cross-origin"
         allowFullScreen
       />
-      {expanded && (
+      {expanded && !minimize && (
         <div className="provider-head">
           {fallback && (
             <button onClick={() => deck.openEmbed(fallback)}>

@@ -501,6 +501,69 @@ export function Booth({ deck: d, enter }: { deck: Deck; enter?: () => void }) {
   }, [d.embed, intro, footerPlayer]);
   const [page, open] = useState<"Music" | "Settings" | "Player" | null>(null);
   const dock = useRef<HTMLDivElement>(null);
+  // This is a one-time invitation, not a claim that the iframe was playing.
+  // Keep the normal page and expanded state independent of the temporary dock.
+  const [recovering, recover] = useState(false);
+  const interrupted = useRef<Deck["embed"]>(null);
+  const offered = useRef<Deck["embed"]>(null);
+  useLayoutEffect(() => {
+    const item = d.embed;
+    if (d.stopped) {
+      interrupted.current = item;
+      recover(false);
+      return;
+    }
+    const restored = item && interrupted.current === item;
+    interrupted.current = null;
+    if (
+      !restored ||
+      intro ||
+      page ||
+      !d.prefs.resume ||
+      offered.current === item
+    )
+      return;
+    const timer = window.setTimeout(() => {
+      if (document.hidden || document.querySelector("dialog[open]")) return;
+      offered.current = item;
+      recover(true);
+    }, 450);
+    return () => window.clearTimeout(timer);
+  }, [d.stopped, d.embed, intro, page, d.prefs.resume, expanded]);
+  function minimizeRecovery() {
+    recover(false);
+    expand(false);
+    requestAnimationFrame(() =>
+      dock.current?.querySelector("button")?.focus({ preventScroll: true }),
+    );
+  }
+  useLayoutEffect(() => {
+    if (!recovering) return;
+    const panel = document.querySelector<HTMLElement>(".dock.recovery");
+    if (!panel) return;
+    // Prefer the opposite edge when the dock would cover the video controls.
+    const top = window.innerHeight - panel.offsetHeight - 12;
+    const left = window.innerWidth - panel.offsetWidth - 12;
+    const blocked = Array.from(
+      document.querySelectorAll("video, input, textarea"),
+    ).some((el) => {
+      const rect = el.getBoundingClientRect();
+      return (
+        rect.right > left &&
+        rect.bottom > top &&
+        rect.bottom <= window.innerHeight
+      );
+    });
+    if (blocked && top > 84) panel.classList.add("raised");
+    function escape(e: KeyboardEvent) {
+      if (e.key === "Escape") minimizeRecovery();
+    }
+    document.addEventListener("keydown", escape);
+    return () => {
+      panel.classList.remove("raised");
+      document.removeEventListener("keydown", escape);
+    };
+  }, [recovering]);
   // Keep native video controls and portfolio actions reachable as they scroll under the dock.
   useEffect(() => {
     const node = dock.current!;
@@ -542,6 +605,7 @@ export function Booth({ deck: d, enter }: { deck: Deck; enter?: () => void }) {
   }, []);
   const dialog = useRef<HTMLDialogElement>(null);
   useLayoutEffect(() => {
+    recover(false);
     if (d.embed) {
       open(
         !intro && canTransfer && d.embed.provider === "Audiomack"
@@ -572,6 +636,7 @@ export function Booth({ deck: d, enter }: { deck: Deck; enter?: () => void }) {
   const player = (
     <ProviderPlayer
       deck={d}
+      minimize={recovering ? minimizeRecovery : undefined}
       enter={enter}
       expanded={expanded}
       inline={inline || selecting}
@@ -588,7 +653,9 @@ export function Booth({ deck: d, enter }: { deck: Deck; enter?: () => void }) {
         ref={dock}
         className="dock"
         style={
-          compactDock || (!intro && !d.embed) ? undefined : { display: "none" }
+          !recovering && (compactDock || (!intro && !d.embed))
+            ? undefined
+            : { display: "none" }
         }
       >
         {d.embed ? (
@@ -669,13 +736,22 @@ export function Booth({ deck: d, enter }: { deck: Deck; enter?: () => void }) {
         (am ? (
           (!intro || canTransfer) && (
             <AudiomackListening
+              recovering={recovering}
               place={intro ? "intro" : selecting ? "dialog" : "footer"}
             >
               {player}
             </AudiomackListening>
           )
         ) : (
-          <div className={inline ? "inline-audio" : "dock provider-dock"}>
+          <div
+            className={
+              recovering
+                ? "dock provider-dock recovery"
+                : inline
+                  ? "inline-audio"
+                  : "dock provider-dock"
+            }
+          >
             {player}
           </div>
         ))}

@@ -843,3 +843,28 @@
 .am-mount .provider-head b {
   overflow-wrap: anywhere;
 }
+
+/* Reuse the provider dock, without moving or cloning its iframe. */
+.booth .dock.recovery {
+  width: min(374px, calc(100vw - 24px));
+  max-height: calc(100dvh - 36px - env(safe-area-inset-bottom));
+}
+.booth .recovery .provider-player {
+  width: 100%;
+}
+.booth .recovery .provider-head {
+  display: grid;
+  grid-template-columns: 1fr 44px 44px;
+  gap: 0;
+  padding: 0;
+}
+.booth .recovery .provider-head > span {
+  max-width: none;
+  white-space: normal;
+  padding-left: 6px;
+  font-size: 14px;
+}
+.booth .recovery .provider-head button {
+  justify-content: center;
+  font-size: 22px;
+}

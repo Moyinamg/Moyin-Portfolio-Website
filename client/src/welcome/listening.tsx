@@ -19,8 +19,10 @@ export function parkIntroPlayer() {
 
 export function AudiomackListening({
   place,
+  recovering = false,
   children,
 }: {
+  recovering?: boolean;
   place: "intro" | "dialog" | "footer";
   children: ReactNode;
 }) {
@@ -45,9 +47,11 @@ export function AudiomackListening({
   return createPortal(
     <div
       className={
-        place === "footer"
-          ? "studio footer-listening audiomack-footer"
-          : "studio am-selection"
+        recovering
+          ? "studio booth"
+          : place === "footer"
+            ? "studio footer-listening audiomack-footer"
+            : "studio am-selection"
       }
     >
       {children}
