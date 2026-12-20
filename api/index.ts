@@ -1,3 +1,4 @@
+import { giftRouter } from "../server/gifts.js";
 import { catalog } from "../server/music.js";
 import { registerContact } from "../server/contact.js";
 import { sendVercelEmail } from "../server/contact-mail.js";
@@ -10,6 +11,7 @@ app.use("/api/contact", (_req, res, next) => {
   next();
 });
 app.get("/api/catalog", catalog);
+app.use("/api/gifts", giftRouter());
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.set("trust proxy", 1);

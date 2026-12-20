@@ -1,3 +1,6 @@
+import { lazy, Suspense } from "react";
+import { useLocation } from "wouter";
+const GiftRoom = lazy(() => import("../gifts/GiftRoom"));
 import "./welcome.css";
 import { useDeck, preferences } from "./useDeck";
 import { parkIntroPlayer } from "./listening";
@@ -137,7 +140,19 @@ function Frame({ scene }: { scene: string }) {
 
 export default function Welcome() {
   const deck = useDeck();
-  const [step, setStep] = useState(() => (shouldShow() ? 0 : -1));
+  const [path] = useLocation();
+  const gifting = path === "/gift-room";
+  const resume = useRef<number>();
+  useLayoutEffect(() => {
+    if (gifting) {
+      resume.current = scrollY;
+      document.querySelectorAll("video").forEach(v => v.pause());
+      window.scrollTo({top: 0, behavior: "instant"});
+    } else if (resume.current !== undefined) {
+      window.scrollTo({top: resume.current, behavior: "instant"});
+    }
+  }, [gifting]);
+  const [step, setStep] = useState(() => (!gifting && shouldShow() ? 0 : -1));
   const [leaving, setLeaving] = useState(false);
   const stage = useRef<HTMLElement>(null);
   const entered = useRef(false);
@@ -205,9 +220,13 @@ export default function Welcome() {
 
   return (
     <>
+      {gifting && <Suspense fallback={<p>Entering the Gift Room…</p>}>
+        <GiftRoom reduced={deck.prefs.reduce} quiet={!!deck.embed || deck.playing} />
+      </Suspense>}
       <audio ref={deck.audio} {...deck.events} preload="none" />
       {(step === -1 || (leaving && scene === "sound")) && (
         <div
+          className={gifting ? "gifting" : undefined}
           style={{ display: "contents" }}
           ref={(el) => {
             if (el) el.inert = step !== -1;

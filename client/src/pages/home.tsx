@@ -1,3 +1,4 @@
+import { Link as GiftLink } from "wouter";
 import { ProjectStudy, useProjectEntrance } from "@/components/project-study";
 import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -871,6 +872,7 @@ export default function Home() {
                     {s.charAt(0).toUpperCase() + s.slice(1)}
                   </button>
                 ))}
+                <GiftLink href="/gift-room" className="block text-sm text-[#fff9e8]/65 transition-colors hover:text-[#20e6d6]">Gift Room</GiftLink>
               </div>
             </div>
             <div>
