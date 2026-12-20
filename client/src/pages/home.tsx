@@ -93,14 +93,10 @@ export default function Home() {
       return;
     }
 
-    if (playingVideoId && playingVideoId !== videoId) {
-      videoRefs.current[playingVideoId]?.pause();
-    }
-
     try {
       await video.play();
-      setPlayingVideoId(videoId);
-    } catch {
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") return;
       toast({
         title: "Video could not play",
         description: "Use the video controls to try again.",
@@ -622,6 +618,7 @@ export default function Home() {
                     ref={(element) => {
                       videoRefs.current[video.id] = element;
                     }}
+                    data-media-title={video.title}
                     src={video.src}
                     controls
                     playsInline

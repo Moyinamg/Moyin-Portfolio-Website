@@ -1,5 +1,6 @@
+import { claimMusic, useMediaCoordinator } from "./mediaCoordinator";
 import { type Player } from "./embeds";
-import { useLayoutEffect, useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { originals, source, type Track } from "./catalog";
 
 const key = "moyin.deck.v1";
@@ -90,11 +91,6 @@ export function useDeck() {
     document.documentElement.classList.toggle("moyin-still", prefs.reduce);
     return () => document.documentElement.classList.remove("moyin-still");
   }, [prefs]);
-  function videoActive() {
-    return Array.from(document.querySelectorAll("video")).some(
-      (v) => !v.paused && !v.ended,
-    );
-  }
   function pause() {
     ++request.current;
     alternative.current = null;
@@ -107,29 +103,30 @@ export function useDeck() {
   // sources from persisted preferences or from a user-supplied Track object.
   const fallbacks = useRef(new Map<string, Player>());
   const [embed, setEmbed] = useState<Player | null>(null);
+  const [stopped, stop] = useState(false);
   function closeEmbed() {
+    stop(false);
     setEmbed(null);
   }
   function openEmbed(player: Player) {
-    if (videoActive()) {
-      report("Pause the video first.");
-      return;
-    }
+    claimMusic();
+    clearSession();
     pause();
     report("");
+    stop(false);
     setEmbed(player);
   }
   function off() {
+    if (!Array.from(document.querySelectorAll("video")).some((v) => !v.paused))
+      clearSession();
     closeEmbed();
     pause();
     update({ enabled: false });
     report("");
   }
   function play(track = prefs.track, list = queue, fallback?: Player) {
-    if (prefs.interrupt && videoActive()) {
-      report("Pause the video first.");
-      return;
-    }
+    claimMusic();
+    clearSession();
     const el = audio.current!;
     closeEmbed();
     const token = ++request.current;
@@ -201,43 +198,29 @@ export function useDeck() {
     if (playing || pending || resumeAfterVideo.current) pause();
     else play();
   }
-  useEffect(() => {
-    const el = audio.current!;
-    let timer: number | undefined;
-    function check() {
-      if (!prefs.resume) markInterruption(false);
-      if (!prefs.interrupt || !prefs.enabled) {
-        markInterruption(false);
-        return;
-      }
-      if (videoActive()) {
-        if (!el.paused && !el.ended) {
-          pause();
-          markInterruption(prefs.resume);
-        }
-      } else if (resumeAfterVideo.current) {
-        markInterruption(false);
-        if (prefs.resume) play();
-      }
-    }
-    function changed(e: Event) {
-      if (!(e.target instanceof HTMLVideoElement)) return;
-      window.clearTimeout(timer);
-      if (e.type === "play") {
-        closeEmbed();
-        check();
-      } else timer = window.setTimeout(check, 180);
-    }
-    const events = ["play", "pause", "ended", "emptied", "error"];
-    events.forEach((name) => document.addEventListener(name, changed, true));
-    check();
-    return () => {
-      window.clearTimeout(timer);
-      events.forEach((name) =>
-        document.removeEventListener(name, changed, true),
-      );
-    };
-  }, [prefs.interrupt, prefs.resume, prefs.enabled, prefs.track, queue]);
+  const clearSession = useMediaCoordinator(audio, {
+    track: prefs.track,
+    interruptMuted: prefs.interrupt,
+    cancel: () => {
+      if (resumeAfterVideo.current) markInterruption(false);
+    },
+    stopEmbed: () => {
+      if (embed) stop(true);
+    },
+    interrupt: () => {
+      const wasPlaying = playing && !audio.current?.ended;
+      pause();
+      markInterruption(wasPlaying && prefs.enabled && prefs.resume);
+    },
+    resume: () => {
+      if (!resumeAfterVideo.current) return;
+      markInterruption(false);
+      if (prefs.enabled && prefs.resume && !embed) play();
+    },
+  });
+  useLayoutEffect(() => {
+    if (!prefs.resume) markInterruption(false);
+  }, [prefs.resume]);
   function reset() {
     off();
     audio.current?.removeAttribute("src");
@@ -253,6 +236,7 @@ export function useDeck() {
   }
   const events = {
     onPlaying: () => {
+      if (audio.current?.paused) return;
       set((prev) => ({
         ...prev,
         recent: [
@@ -270,7 +254,13 @@ export function useDeck() {
     },
     onEnded: () => {
       playingNow(false);
-      if (!prefs.enabled || embed) return;
+      if (
+        !prefs.enabled ||
+        embed ||
+        !audio.current?.ended ||
+        Array.from(document.querySelectorAll("video")).some((v) => !v.paused)
+      )
+        return;
       if (prefs.repeat === "One") {
         play();
         return;
@@ -295,6 +285,7 @@ export function useDeck() {
     currentId,
 
     embed,
+    stopped,
     openEmbed,
     closeEmbed,
     events,

@@ -562,7 +562,7 @@ export function Booth({ deck: d, enter }: { deck: Deck; enter?: () => void }) {
     ["enabled", "Background music"],
     ["remember", "Remember music preferences"],
     ["clean", "Hide explicit catalog results"],
-    ["interrupt", "Pause music during videos"],
+    ["interrupt", "Pause music even for muted videos"],
     ["resume", "Resume after videos"],
     ["reduce", "Reduce motion"],
     ["show", "Show introduction on future visits"],
@@ -600,7 +600,7 @@ export function Booth({ deck: d, enter }: { deck: Deck; enter?: () => void }) {
                   if (am && canTransfer) open("Player");
                   else if (footerPlayer)
                     document
-                      .querySelector(".audiomack-footer iframe")
+                      .querySelector(".audiomack-footer #provider-player")
                       ?.scrollIntoView({
                         block: "center",
                         behavior: "instant",
@@ -698,7 +698,7 @@ export function Booth({ deck: d, enter }: { deck: Deck; enter?: () => void }) {
                     expand(true);
                     if (footerPlayer)
                       document
-                        .querySelector(".audiomack-footer iframe")
+                        .querySelector(".audiomack-footer #provider-player")
                         ?.scrollIntoView({
                           block: "center",
                           behavior: "instant",
@@ -746,7 +746,6 @@ export function Booth({ deck: d, enter }: { deck: Deck; enter?: () => void }) {
                       <input
                         type="checkbox"
                         checked={p[key]}
-                        disabled={key === "resume" && !p.interrupt}
                         onChange={() =>
                           key === "enabled" && p.enabled
                             ? d.off()

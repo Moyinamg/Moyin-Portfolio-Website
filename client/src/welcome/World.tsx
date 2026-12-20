@@ -44,6 +44,16 @@ export function World({
     track?: Track;
   }>();
   const active = useRef<AbortController | null>(null);
+  useEffect(() => {
+    function cancelLookup() {
+      if (!active.current) return;
+      active.current.abort();
+      active.current = null;
+      select(undefined);
+    }
+    document.addEventListener("play", cancelLookup, true);
+    return () => document.removeEventListener("play", cancelLookup, true);
+  }, []);
   // An explicitly selected player supersedes a slower catalog lookup.
   useEffect(() => {
     if (d.embed) {
@@ -86,6 +96,7 @@ export function World({
       AbortSignal.any([controller.signal, nativeTimeout]),
     ).catch(() => undefined);
     if (controller.signal.aborted) return;
+    active.current = null;
     if (track) {
       select({
         id: row.id,
