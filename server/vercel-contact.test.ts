@@ -49,11 +49,13 @@ test("Vercel contact stays private and requires provider acceptance", async (t) 
   accepted = true;
   const result = await post(data);
   assert.equal(result.status, 201);
+  assert.equal(result.headers.get("cache-control"), "private, no-store");
   assert.deepEqual(await result.json(), { message: "Message sent" });
   assert.equal(send.mock.callCount(), 2);
   for (const method of ["GET", "HEAD"]) {
     const response = await request(url, { method });
     assert.equal(response.status, 405);
+    assert.equal(response.headers.get("cache-control"), "private, no-store");
     assert.equal(response.headers.get("allow"), "POST");
   }
 });

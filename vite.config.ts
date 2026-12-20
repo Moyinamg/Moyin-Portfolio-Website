@@ -9,12 +9,8 @@ export default defineConfig({
     {
       name: "public-site-metadata",
       transformIndexHtml(html) {
-        const site = process.env.PUBLIC_SITE_URL;
-        if (process.env.VERCEL_ENV !== "production" || !site) return html;
-        const url = new URL(site);
-        if (url.protocol !== "https:" || url.href !== url.origin + "/" || url.host === process.env.VERCEL_URL) {
-          throw new Error("PUBLIC_SITE_URL must be the public HTTPS origin");
-        }
+        if (process.env.VERCEL_ENV !== "production") return html;
+        const url = new URL("https://moyin-portfolio-website.vercel.app/");
         return {
           html: html.replace('content="/moyin-amg.jpg"', `content="${url.href}moyin-amg.jpg"`),
           tags: [
