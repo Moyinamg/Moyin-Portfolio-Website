@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { ChevronDown } from "lucide-react";
 import { nextSource } from "./embeds";
 import type { Deck } from "./useDeck";
 export function ProviderPlayer({
@@ -17,6 +19,9 @@ export function ProviderPlayer({
   browse: (name: "Music" | "Settings") => void;
   enter?: () => void;
 }) {
+  // Dismiss ends this frame's audio but keeps the selection for next time.
+  // Minimize only changes the dock layout and never touches this key.
+  const [dismissals, dismiss] = useState(0);
   const item = deck.embed;
   if (!item || deck.stopped) return null;
   const { provider, title } = item;
@@ -38,19 +43,17 @@ export function ProviderPlayer({
         {minimize ? (
           <>
             <span role="status">Ready to continue listening?</span>
-            <button
-              onClick={minimize}
-              aria-label="Minimize music player"
-              title="Minimize"
-            >
-              <span aria-hidden="true">⌄</span>
+            <button onClick={minimize} aria-label="Minimize music player">
+              <ChevronDown size={15} aria-hidden="true" /> Minimize
             </button>
             <button
-              onClick={deck.closeEmbed}
-              aria-label="Dismiss music player"
-              title="Dismiss"
+              onClick={() => {
+                dismiss((count) => count + 1);
+                minimize();
+              }}
+              aria-label="Dismiss invitation"
             >
-              <span aria-hidden="true">×</span>
+              Dismiss
             </button>
           </>
         ) : inline || provider === "Audiomack" ? (
@@ -84,7 +87,7 @@ export function ProviderPlayer({
           : "Apple Music preview"}
       </small>
       <iframe
-        key={url}
+        key={url + ":" + dismissals}
         title={provider + " — " + title}
         src={url}
         width="100%"

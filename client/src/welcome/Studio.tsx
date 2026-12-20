@@ -501,11 +501,10 @@ export function Booth({ deck: d, enter }: { deck: Deck; enter?: () => void }) {
   }, [d.embed, intro, footerPlayer]);
   const [page, open] = useState<"Music" | "Settings" | "Player" | null>(null);
   const dock = useRef<HTMLDivElement>(null);
-  // This is a one-time invitation, not a claim that the iframe was playing.
+  // Consume each interruption once, even when the same recording stays selected.
   // Keep the normal page and expanded state independent of the temporary dock.
   const [recovering, recover] = useState(false);
   const interrupted = useRef<Deck["embed"]>(null);
-  const offered = useRef<Deck["embed"]>(null);
   useLayoutEffect(() => {
     const item = d.embed;
     if (d.stopped) {
@@ -515,17 +514,9 @@ export function Booth({ deck: d, enter }: { deck: Deck; enter?: () => void }) {
     }
     const restored = item && interrupted.current === item;
     interrupted.current = null;
-    if (
-      !restored ||
-      intro ||
-      page ||
-      !d.prefs.resume ||
-      offered.current === item
-    )
-      return;
+    if (!restored || intro || page || !d.prefs.resume) return;
     const timer = window.setTimeout(() => {
       if (document.hidden || document.querySelector("dialog[open]")) return;
-      offered.current = item;
       recover(true);
     }, 450);
     return () => window.clearTimeout(timer);
