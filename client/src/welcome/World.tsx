@@ -83,17 +83,14 @@ export function World({
       return;
     }
     const alternative = forSong(row, country);
-    if (alternative.provider === "Audiomack") {
-      selectPlayer(alternative);
-      return;
-    }
     const controller = new AbortController();
     active.current = controller;
     select({ id: row.id, message: "Checking playback…" });
-    const nativeTimeout = AbortSignal.timeout(10000);
+    const nativeTimeout = AbortSignal.timeout(1800);
     const track = await resolveSong(
       row,
       AbortSignal.any([controller.signal, nativeTimeout]),
+      true,
     ).catch(() => undefined);
     if (controller.signal.aborted) return;
     active.current = null;
@@ -102,7 +99,7 @@ export function World({
         id: row.id,
         track,
         message: track.link
-          ? "Audius · Unverified upload"
+          ? "Audius · Verified uploader"
           : "Original recording",
       });
       playMatch(track, alternative);
@@ -430,15 +427,10 @@ export function World({
                             {selection?.id === r.id &&
                               selection.track &&
                               catalog && (
-                                <button
-                                  onClick={() =>
-                                    selectPlayer({
-                                      ...catalog,
-                                      provider: "Apple Music",
-                                    })
-                                  }
-                                >
-                                  Apple Music preview
+                                <button onClick={() => selectPlayer(catalog)}>
+                                  {catalog.provider === "Audiomack"
+                                    ? "Audiomack"
+                                    : "Apple Music preview"}
                                 </button>
                               )}
                             {kind !== "tracks" && r.albumId && (

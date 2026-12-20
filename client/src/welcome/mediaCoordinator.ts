@@ -80,7 +80,8 @@ export function useMediaCoordinator(
       // Native controls can pause one video just before playing the next.
       window.clearTimeout(timer);
       timer = window.setTimeout(() => {
-        if (!active || active.paused || active.ended) current.current.resume();
+        if (videos().every((v) => v.paused || v.ended))
+          current.current.resume();
       }, 180);
     }
     function changed(event: Event) {

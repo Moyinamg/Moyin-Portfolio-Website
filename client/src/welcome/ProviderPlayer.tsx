@@ -16,7 +16,7 @@ export function ProviderPlayer({
   enter?: () => void;
 }) {
   const item = deck.embed;
-  if (!item) return null;
+  if (!item || deck.stopped) return null;
   const { provider, title } = item;
   const url = item.urls[provider];
   const fallback = nextSource(item);
@@ -49,32 +49,22 @@ export function ProviderPlayer({
           </>
         )}
       </div>
-      {deck.stopped ? (
-        <button onClick={() => deck.openEmbed(item)}>
-          Reopen {provider} · Position may reset
-        </button>
-      ) : (
-        <>
-          <small role="status" hidden={!inline && provider === "Audiomack"}>
-            {provider === "Audiomack"
-              ? "Press Play in Audiomack."
-              : "Apple Music preview"}
-          </small>
-          <iframe
-            key={url}
-            title={provider + " — " + title}
-            src={url}
-            width="100%"
-            className={item.collection ? "collection-frame" : undefined}
-            height={
-              provider === "Audiomack" ? (item.collection ? 352 : 252) : 175
-            }
-            allow="encrypted-media; fullscreen; picture-in-picture"
-            referrerPolicy="strict-origin-when-cross-origin"
-            allowFullScreen
-          />
-        </>
-      )}
+      <small role="status" hidden={!inline && provider === "Audiomack"}>
+        {provider === "Audiomack"
+          ? "Press Play in Audiomack."
+          : "Apple Music preview"}
+      </small>
+      <iframe
+        key={url}
+        title={provider + " — " + title}
+        src={url}
+        width="100%"
+        className={item.collection ? "collection-frame" : undefined}
+        height={provider === "Audiomack" ? (item.collection ? 352 : 252) : 175}
+        allow="encrypted-media; fullscreen; picture-in-picture"
+        referrerPolicy="strict-origin-when-cross-origin"
+        allowFullScreen
+      />
       {expanded && (
         <div className="provider-head">
           {fallback && (

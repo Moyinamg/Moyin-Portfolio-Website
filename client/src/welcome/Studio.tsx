@@ -492,7 +492,7 @@ export function Booth({ deck: d, enter }: { deck: Deck; enter?: () => void }) {
   useEffect(() => {
     if (!intro && !footerPlayer) expand(false);
   }, [intro]);
-  const compactDock = inline || (footerPlayer && !intro);
+  const compactDock = d.stopped || inline || (footerPlayer && !intro);
   useEffect(() => {
     if (footerPlayer && intro)
       document
@@ -596,6 +596,7 @@ export function Booth({ deck: d, enter }: { deck: Deck; enter?: () => void }) {
             <>
               <button
                 onClick={() => {
+                  if (d.stopped && d.embed) d.openEmbed(d.embed);
                   expand(true);
                   if (am && canTransfer) open("Player");
                   else if (footerPlayer)

@@ -213,6 +213,9 @@ export function useDeck() {
       markInterruption(wasPlaying && prefs.enabled && prefs.resume);
     },
     resume: () => {
+      // Restore the same selection, never guess whether a cross-origin
+      // player was playing or manually paused. Its own Play remains in control.
+      if (embed && stopped) stop(false);
       if (!resumeAfterVideo.current) return;
       markInterruption(false);
       if (prefs.enabled && prefs.resume && !embed) play();

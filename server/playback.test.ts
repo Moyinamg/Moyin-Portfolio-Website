@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { bestMatch } from "../client/src/welcome/playback";
+import { bestMatch, preferredMatches } from "../client/src/welcome/playback";
 import type { Track } from "../client/src/welcome/catalog";
 
 const song = { artist: "Davido", name: "FEEL", seconds: 155 };
@@ -123,4 +123,25 @@ test("Verified lead uploads with complete credits outrank reposts, even for coll
     bestMatch(duet, [{ ...artist, title: "With You (remix)" }]),
     undefined,
   );
+});
+
+test("Only a matching verified artist upload can displace an official embed", () => {
+  const artist = { ...upload, title: "FEEL", artist: "Davido", verifiedUploader: true };
+  const candidates = [
+    upload,
+    { ...upload, verifiedUploader: true },
+    { ...artist, verifiedUploader: false },
+    { ...artist, derivative: true },
+    { ...artist, title: "FEEL (Remix)" },
+    { ...artist, duration: 30 },
+    artist,
+  ];
+  assert.deepEqual(preferredMatches(song, candidates), [artist]);
+  assert.equal(bestMatch(song, [upload]), upload);
+});
+
+test("An owned recording takes priority over a matching verified stream", () => {
+  const stream = { ...upload, title: "FEEL", artist: "Davido", verifiedUploader: true };
+  const original = { ...stream, id: "local", link: undefined };
+  assert.deepEqual(preferredMatches(song, [stream, original]), [original, stream]);
 });

@@ -142,7 +142,26 @@ export function canLoad(t: Track, signal: AbortSignal) {
   });
 }
 
-export async function resolveSong(song: Song, signal: AbortSignal) {
+// A matching title on a fan account is not enough to replace a provider
+// player. Keep those uploads available for deliberate selection in Records.
+export function preferredMatches(song: Song, tracks: Track[]) {
+  const lead = parts(song).names[0];
+  return rank(song, tracks).filter(
+    (t) =>
+      !t.link ||
+      (t.verifiedUploader &&
+        credits(t.artist)[0] === lead &&
+        !/\b(cover|lyrics?|karaoke|remix|instrumental|sped up|slowed)\b/i.test(
+          t.title,
+        )),
+  );
+}
+
+export async function resolveSong(
+  song: Song,
+  signal: AbortSignal,
+  automatic = false,
+) {
   const local = bestMatch(song, originals);
   if (local && (await canLoad(local, signal))) return local;
   // Rank the combined results so a third-party upload from the first query
@@ -159,7 +178,9 @@ export async function resolveSong(song: Song, signal: AbortSignal) {
     r.status === "fulfilled" ? r.value : [],
   );
   const tried = new Set<string>();
-  for (const track of rank(song, tracks)) {
+  for (const track of automatic
+    ? preferredMatches(song, tracks)
+    : rank(song, tracks)) {
     signal.throwIfAborted();
     if (tried.has(track.id)) continue;
     tried.add(track.id);
