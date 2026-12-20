@@ -6,8 +6,12 @@ import app from "../api/index.js";
 test("Vercel contact stays private and requires provider acceptance", async (t) => {
   const server = app.listen(0, "127.0.0.1");
   const oldKey = process.env.RESEND_API_KEY;
+  const previousEnv = process.env.VERCEL_ENV;
+  process.env.VERCEL_ENV = "preview";
   t.after(() => {
     server.close();
+    if (previousEnv === undefined) delete process.env.VERCEL_ENV;
+    else process.env.VERCEL_ENV = previousEnv;
     if (oldKey === undefined) delete process.env.RESEND_API_KEY;
     else process.env.RESEND_API_KEY = oldKey;
   });
