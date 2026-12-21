@@ -1,3 +1,4 @@
+import { Collection, Ribbon, shelves } from "./Collection";
 import { useState, useEffect, useRef, type ReactNode } from "react";
 import { Link } from "wouter";
 import {
@@ -15,7 +16,6 @@ import {
 } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import {
-  rooms,
   gifts,
   kinds,
   shows,
@@ -297,39 +297,6 @@ function Vault({ view }: { view: (p: Received) => void }) {
 }
 
 const scenes = ["amg", "garri", "goat", "garden"];
-function Hall({ select }: { select: (k: Kind) => void }) {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const el = ref.current!;
-    el.scrollLeft = (el.scrollWidth - el.clientWidth) * 0.5;
-  }, []);
-  const pins: [Kind, string, number, number][] = [
-    ["garden", "Flower Garden", 24, 43],
-    ["amg", "AMG showroom", 72, 45],
-    ["goat", "Goat meadow", 32, 57],
-    ["garri", "Garri", 11, 68],
-    ["butterfly", "Golden Butterfly", 54, 39],
-    ["crown", "Crown", 85, 24],
-    ["drum", "Talking Drum", 92, 73],
-  ];
-  return (
-    <div className="pan" ref={ref}>
-      <div className="villa">
-        {pins.map(([kind, title, x, y]) => (
-          <button
-            key={kind}
-            style={{ left: x + "%", top: y + "%" }}
-            aria-label={kind === "goat" ? "Goat" : title}
-            onClick={() => select(kind)}
-          >
-            <span />
-            {title}
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
 export default function GiftRoom({
   reduced,
   quiet,
@@ -340,7 +307,7 @@ export default function GiftRoom({
   const canvas = useRef<HTMLCanvasElement>(null),
     world = useRef<ReturnType<typeof gallery>>(),
     sound = useRef<AudioContext>();
-  const [p, set] = useState(() => draft("butterfly")),
+  const [p, set] = useState(() => draft("amg")),
     [room, go] = useState(0),
     [panel, show] = useState<Panel>(),
     [doors, open] = useState(false);
@@ -349,7 +316,44 @@ export default function GiftRoom({
     [ready, loaded] = useState("loading"),
     [busy, wait] = useState(false),
     [err, error] = useState("");
-  const viewing = room !== 0;
+  const [selection, select] = useState<Kind>("amg");
+  const [preview, setPreview] = useState(() => draft("amg"));
+  useEffect(() => {
+    if (room) return;
+    const timer = setTimeout(
+      () => setPreview(selection === p.kind ? p : draft(selection)),
+      75,
+    );
+    const i = scenes.indexOf(selection);
+    if (i >= 0) {
+      const img = new Image();
+      img.src = "/estate/set" + i + ".webp";
+    }
+    return () => clearTimeout(timer);
+  }, [selection, p, room]);
+  function chime(strong = false, force = false) {
+    if (quiet || (!sfx && !force) || !window.AudioContext) return;
+    try {
+      const ctx = (sound.current ??= new AudioContext());
+      void ctx.resume();
+      const now = ctx.currentTime;
+      (strong ? [220, 329.63, 493.88] : [440]).forEach((hz, i) => {
+        const osc = ctx.createOscillator(),
+          gain = ctx.createGain(),
+          at = now + 0.093 * i;
+        osc.frequency.value = hz;
+        gain.gain.setValueAtTime(0, at);
+        gain.gain.linearRampToValueAtTime(0.034, at + 0.04);
+        gain.gain.exponentialRampToValueAtTime(
+          0.0001,
+          at + (strong ? 1.36 : 0.33),
+        );
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(at);
+        osc.stop(at + 1.45);
+      });
+    } catch {}
+  }
   const [motion, reduce] = useState(
     matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
@@ -362,6 +366,7 @@ export default function GiftRoom({
     open(false);
     show(undefined);
     error("");
+    if (r !== 0) select(kind);
     if (r !== 0 && kind !== p.kind)
       set({
         ...draft(kind),
@@ -398,7 +403,6 @@ export default function GiftRoom({
     return () => m.removeEventListener("change", sync);
   }, []);
   useEffect(() => {
-    if (!viewing) return;
     let active = true;
     const el = canvas.current!;
     function fail() {
@@ -426,10 +430,10 @@ export default function GiftRoom({
       void sound.current?.close();
       sound.current = undefined;
     };
-  }, [viewing]);
+  }, []);
   useEffect(() => {
-    world.current?.update(room, item, still, doors);
-  }, [room, item, ready, still, doors]);
+    world.current?.update(room, room ? item : preview, still, !!room && doors);
+  }, [room, item, preview, ready, still, doors]);
   useEffect(() => {
     if (quiet || !sfx) {
       void sound.current?.close();
@@ -439,8 +443,7 @@ export default function GiftRoom({
   function play() {
     world.current?.reveal();
     if (!sfx || quiet || !window.AudioContext) return;
-    if (sound.current) void sound.current.close();
-    const ctx = (sound.current = new AudioContext());
+    const ctx = (sound.current ??= new AudioContext());
     void ctx.resume();
     const drum = item.kind === "drum",
       horn = item.kind === "keke",
@@ -477,6 +480,7 @@ export default function GiftRoom({
   useEffect(() => {
     function key(e: KeyboardEvent) {
       if (
+        !room ||
         panel ||
         e.altKey ||
         e.ctrlKey ||
@@ -548,11 +552,28 @@ export default function GiftRoom({
       aria-label="Gift Room"
       data-room={room ? item.kind : "hall"}
     >
-      {!room ? (
-        <Hall select={(k) => choose(k)} />
-      ) : (
+      <Collection
+        active={selection}
+        hidden={!!room}
+        select={select}
+        enter={() => choose(selection)}
+        still={still}
+        fallback={ready !== "ready" || selection !== preview.kind}
+        blocked={!!panel}
+        sound={sfx}
+        onSound={
+          quiet
+            ? undefined
+            : () => {
+                enable(!sfx);
+                if (!sfx) chime(true, true);
+              }
+        }
+        chime={chime}
+      />
+      {!!room && (
         <div
-          key={item.kind}
+          key={"vista-" + item.kind}
           className="vista"
           style={{
             backgroundImage: scenes.includes(item.kind)
@@ -562,7 +583,10 @@ export default function GiftRoom({
         />
       )}
       <canvas
-        hidden={!room}
+        data-changing={
+          !room && (selection !== preview.kind || ready !== "ready")
+        }
+        aria-hidden={!room}
         ref={canvas}
         aria-label="3D gift. Drag to explore, use WASD to move or choose Camera."
       />
@@ -576,6 +600,12 @@ export default function GiftRoom({
             <ArrowLeft /> Portfolio
           </Link>
         )}
+        {!room && (
+          <strong className="collection-logo">
+            <Ribbon />
+            The Gift Room
+          </strong>
+        )}
         <nav>
           {!!room && ready === "ready" && (
             <button aria-label="Camera" onClick={() => show("Camera")}>
@@ -583,7 +613,10 @@ export default function GiftRoom({
             </button>
           )}
           <button
-            onClick={() => enable(!sfx)}
+            onClick={() => {
+              enable(!sfx);
+              if (!sfx) chime(true, true);
+            }}
             aria-label="Gift sounds"
             aria-pressed={sfx}
             title={quiet ? "Quiet during music" : "Gift sounds"}
@@ -591,93 +624,85 @@ export default function GiftRoom({
             {sfx && !quiet ? <Volume2 /> : <VolumeX />}
           </button>
           <button onClick={() => show("Explore")}>
-            <Compass />
-            Explore
+            {room ? (
+              <>
+                <Compass /> Explore
+              </>
+            ) : (
+              "Index"
+            )}
           </button>
         </nav>
       </header>
-      <article key={room ? item.kind : "villa"} aria-live="polite">
-        <div>
-          <h1>{room ? title : "The Gift Room"}</h1>
-          {!room ? (
-            <p>Take a look around. Everything here is free to give.</p>
-          ) : ready === "fallback" ? (
-            <p>3D unavailable. You can still personalize your gift.</p>
-          ) : ready === "loading" ? (
-            <p>Preparing your view…</p>
-          ) : (
-            <p>
-              {item.kind === "garden"
-                ? "Drag to explore the garden"
-                : "Drag to turn · Camera to zoom"}
-            </p>
-          )}
-        </div>
-        <div className="actions">
-          {!room ? (
-            <button className="send" onClick={() => show("Explore")}>
-              Browse all 26 gifts <ArrowRight />
-            </button>
-          ) : reading ? (
-            <>
-              <button onClick={() => show("View gift")}>Read message</button>
-              <button onClick={() => visit.current(0)}>Lock & exit</button>
-            </>
-          ) : (
-            <button className="send" onClick={personalize}>
-              {room === 6 ? "Edit gift" : "Make it yours"} <ArrowRight />
-            </button>
-          )}
-          {room === 6 && !reading && (
-            <button onClick={() => show("Review")}>Review</button>
-          )}
-          {!!room && ready === "ready" && (
-            <button
-              onClick={() => {
-                if (item.kind === "amg") open(false);
-                play();
-              }}
-            >
-              {action}
-            </button>
-          )}
-          {!!room && item.kind === "amg" && (
-            <button onClick={() => open(!doors)}>
-              {doors ? "Close" : "Open"} doors
-            </button>
-          )}
-        </div>
-      </article>
-      {!room && (
-        <div className="quick">
-          {scenes.map((k) => (
-            <button key={k} onClick={() => choose(k as Kind)}>
-              {k === "amg" ? "AMG" : gifts[k as Kind][0]}
-            </button>
-          ))}
-        </div>
+      {!!room && (
+        <article key={item.kind} aria-live="polite">
+          <div>
+            <h1>{title}</h1>
+            {ready === "fallback" ? (
+              <p>3D unavailable. You can still personalize your gift.</p>
+            ) : ready === "loading" ? (
+              <p>Preparing your view…</p>
+            ) : (
+              <p>
+                {item.kind === "garden"
+                  ? "Drag to explore the garden"
+                  : "Drag to turn · Camera to zoom"}
+              </p>
+            )}
+          </div>
+          <div className="actions">
+            {reading ? (
+              <>
+                <button onClick={() => show("View gift")}>Read message</button>
+                <button onClick={() => visit.current(0)}>Lock & exit</button>
+              </>
+            ) : (
+              <button className="send" onClick={personalize}>
+                {room === 6 ? "Edit gift" : "Give this gift"} <ArrowRight />
+              </button>
+            )}
+            {room === 6 && !reading && (
+              <button onClick={() => show("Review")}>Review</button>
+            )}
+            {!!room && ready === "ready" && (
+              <button
+                onClick={() => {
+                  if (item.kind === "amg") open(false);
+                  play();
+                }}
+              >
+                {action}
+              </button>
+            )}
+            {!!room && item.kind === "amg" && (
+              <button onClick={() => open(!doors)}>
+                {doors ? "Close" : "Open"} doors
+              </button>
+            )}
+          </div>
+        </article>
       )}
       {panel && (
         <Dialog key={panel} title={panel} close={close}>
           {panel === "Explore" && (
             <>
-              <button onClick={() => visit.current(0)}>Central hall</button>
-              <button onClick={() => visit.current(6)}>Delivery studio</button>
+              {!!room && (
+                <button onClick={() => visit.current(0)}>Gift Room</button>
+              )}
+
               {(["Quick quiz", "Support", "Vault"] as const).map((x) => (
                 <button key={x} onClick={() => show(x)}>
                   {x}
                 </button>
               ))}
-              {rooms.slice(1, 6).map((name, i) => (
+              {shelves.map(({ title: name, list }) => (
                 <section key={name}>
                   <h3>{name}</h3>
-                  {kinds
-                    .filter((k) => gifts[k][1] === i + 1)
-                    .map((k) => (
-                      <button key={k} onClick={() => choose(k)}>
-                        {gifts[k][0]}
-                      </button>
-                    ))}
+                  {list.map((k) => (
+                    <button key={k} onClick={() => choose(k)}>
+                      {gifts[k][0]}
+                    </button>
+                  ))}
                 </section>
               ))}
             </>

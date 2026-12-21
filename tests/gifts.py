@@ -33,11 +33,19 @@ def check(browser, width):
     assert links.count() == 3
     links.nth({1280: 0, 768: 1, 390: 2}[width]).click()
     p.wait_for_selector(".gift-world h1")
-    click("Explore")
+    assert p.locator(".rail button").count() == 26
+    for section, gift in [("Something Sweet", "bear"), ("Made in Nigeria", "garri")]:
+        click(section)
+        click("Explore gift")
+        p.wait_for_selector(f".gift-world[data-room={gift}]")
+        click("Gift Room")
+        assert p.locator(".rail button[aria-pressed=true]").first.is_visible()
+        assert p.locator(".categories [aria-pressed=true]").text_content() == section
+    click("Index")
     assert p.locator(".gift-dialog section button").count() == 26
     click("Mercedes-AMG GT 63 PRO")
     click("Open doors")
-    click("Make it yours")
+    click("Give this gift")
     p.get_by_label("License plate").fill("SUNSET")
     p.get_by_label("Exterior").select_option("Pearl")
     p.get_by_label("Private note for Moyin").fill("Browser test")

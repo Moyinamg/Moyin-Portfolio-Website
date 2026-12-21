@@ -114,18 +114,20 @@ export function gallery(canvas: HTMLCanvasElement) {
     zoom = 1;
     dirty = true;
   }
+  let browsing = false;
   function update(room: number, o: Parcel, still: boolean, open: boolean) {
-    active = !!room;
+    if (browsing !== (room === 0)) {
+      reset();
+      arrive = t;
+      reveal = -20;
+    }
+    browsing = room === 0;
+    active = true;
     dirty = true;
     reduced = still;
     if (doors !== open) arrive = t - 1;
     doors = open;
     p = o;
-    if (!active) {
-      key = "";
-      for (const c of [...root.children]) free(c);
-      return;
-    }
     const id = [o.kind, o.finish, o.name, o.interior, o.rims, o.plate].join(
       "|",
     );
@@ -231,7 +233,7 @@ export function gallery(canvas: HTMLCanvasElement) {
         -0.78 - 0.49 * Math.sin(pi * clamp((u - 0.36) / 0.5, 0, 1));
       shadow.position.x = -0.38 * arc;
     } else shadow.position.x = 0;
-    table.rotation.y = spin + 0.28 * entrance;
+    table.rotation.y = spin + (browsing ? -0.39 : 0.28) * entrance;
     animation(reduced ? 0 : t, u, doors);
     sun.color.set(p.show === "Moonlight" ? "#bedfff" : "#ffecd2");
     if (p.kind === "generator")
@@ -250,7 +252,9 @@ export function gallery(canvas: HTMLCanvasElement) {
             : Math.max(7.4, 7.3 / cam.aspect);
     const dist =
       (radius *
-        (1 + 0.22 * entrance - (garden ? 0.38 : car ? -0.094 : 0.085) * arc)) /
+        (1 +
+          (browsing ? 0.52 : 0.22) * entrance -
+          (garden ? 0.38 : car ? -0.094 : 0.085) * arc)) /
         zoom +
       z;
     const pitch =
@@ -276,16 +280,18 @@ export function gallery(canvas: HTMLCanvasElement) {
       w,
       h,
       0,
-      h *
-        (cam.aspect < 0.8
-          ? car
-            ? -0.032
-            : animal
-              ? -0.007
-              : 0.015
-          : h < 650
-            ? 0.091
-            : 0.036),
+      browsing
+        ? 0
+        : h *
+            (cam.aspect < 0.8
+              ? car
+                ? -0.032
+                : animal
+                  ? -0.007
+                  : 0.015
+              : h < 650
+                ? 0.091
+                : 0.036),
       w,
       h,
     );

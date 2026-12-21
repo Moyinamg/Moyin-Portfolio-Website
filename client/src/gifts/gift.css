@@ -27,7 +27,7 @@
   overflow: hidden;
   background: #261f17;
 }
-.gift-world :is(header, nav, article, .actions, .quick),
+.gift-world :is(header, nav, article, .actions),
 .gift-dialog header {
   display: flex;
   align-items: center;
@@ -99,7 +99,6 @@
 }
 .gift-world canvas,
 .gift-world:before,
-.pan,
 .vista {
   position: absolute;
   inset: 0;
@@ -123,7 +122,6 @@
     #19160ff2
   );
 }
-.pan,
 .vista {
   overflow: auto;
   scrollbar-width: none;
@@ -134,13 +132,6 @@
     center/cover;
   animation: arrive 0.85s ease-out;
 }
-.villa {
-  height: 100%;
-  width: max(100%, 145svh, 860px);
-  position: relative;
-  background: url(/estate/villa.webp) center/100% 100% no-repeat;
-  animation: arrive 1.35s ease-out;
-}
 @keyframes arrive {
   from {
     opacity: 0.18;
@@ -150,24 +141,6 @@
     opacity: 1;
     transform: none;
   }
-}
-.gift-world .villa button {
-  position: absolute;
-  transform: translate(-50%, -50%);
-  font-size: 13px;
-  padding: 9px 13px;
-  min-height: 34px;
-  white-space: nowrap;
-}
-.villa button span {
-  width: 8px;
-  height: 8px;
-  border-radius: 12px;
-  background: #fff3cf;
-  box-shadow: 0 0 0 4px #fff3cf35;
-}
-.gift-world .quick {
-  display: none;
 }
 .gift-dialog {
   position: fixed;
@@ -275,20 +248,6 @@
   .gift-world .actions {
     gap: 6px;
   }
-  .gift-world .quick {
-    display: flex;
-    position: absolute;
-    left: var(--edge);
-    right: var(--edge);
-    top: 78px;
-    gap: 4px;
-    flex-wrap: wrap;
-  }
-  .gift-world .quick button {
-    font-size: 12px;
-    min-height: 36px;
-    padding: 8px 11px;
-  }
   .gift-world :is(a, button),
   .gift-world .send {
     font-size: 13px;
@@ -325,7 +284,7 @@
     top: 14px;
   }
 }
-.gift-world[data-still="true"] :is(.villa, .vista, dialog) {
+.gift-world[data-still="true"] :is(.vista, dialog) {
   animation: none;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -388,11 +347,31 @@
   border-radius: 12px;
 }
 @media (max-height: 563px) and (orientation: landscape) {
-  .gift-world { min-height: 100svh; }
-  .gift-world header { top: 8px; }
-  .gift-world article { bottom: 66px; flex-direction: row; align-items: center; }
-  .gift-world article h1 { font-size: 21px; max-width: 32vw; }
-  .gift-world article p, .gift-world .quick { display: none; }
-  .gift-world .actions { justify-content: flex-end; gap: 4px; }
-  .gift-world .actions button { font-size: 11px; padding: 8px; min-height: 36px; }
+  .gift-world {
+    min-height: 100svh;
+  }
+  .gift-world header {
+    top: 8px;
+  }
+  .gift-world article {
+    bottom: 66px;
+    flex-direction: row;
+    align-items: center;
+  }
+  .gift-world article h1 {
+    font-size: 21px;
+    max-width: 32vw;
+  }
+  .gift-world article p {
+    display: none;
+  }
+  .gift-world .actions {
+    justify-content: flex-end;
+    gap: 4px;
+  }
+  .gift-world .actions button {
+    font-size: 11px;
+    padding: 8px;
+    min-height: 36px;
+  }
 }

@@ -1,6 +1,6 @@
 # Gift Room visual approval build
 
-The recovery tag `gift-room-before-redesign-66b7e62` points to the previous implementation. This checkpoint covers the villa, AMG, Garri, Goat and Flower Garden. Explore lists all 26 gifts. The other 22 reuse the previous gift models and motions in a shared neutral view, without the old arch and plinth.
+The recovery tag `gift-room-before-redesign-66b7e62` points to the previous implementation. The collection stage replaces the villa entrance. Its filmstrip uses 26 transparent WebP renders of the existing models. AMG, Garri, Goat and Flower Garden have illustrated settings. The other 22 reuse the previous gift models and motions in a shared neutral view, without the old arch and plinth.
 
 ## Art and rights
 
@@ -12,4 +12,4 @@ The recovery tag `gift-room-before-redesign-66b7e62` points to the previous impl
 
 ## Review path
 
-Enter from the main portfolio navigation, invitation near the end, or footer. Use Explore or the scene labels. A phone can pan across the room or use quick destinations. Choose Camera for turn, zoom and movement. Dragging in the garden moves the view. Return through Gift Room, then Portfolio. No account details are needed to review the visuals. Approval of this checkpoint does not authorize production or the remaining redesign.
+Enter from the main portfolio navigation, invitation near the end, or footer. The opening plays once unless motion is reduced. Swipe the stage or use the arrows, collection tabs or Index. Explore gift opens the selected environment. Choose Camera for turn, zoom and movement. Dragging in the garden moves the view. Return through Gift Room, then Portfolio. No account details are needed to review the visuals. Approval of this checkpoint does not authorize production or the remaining redesign.

@@ -1,0 +1,462 @@
+.gift-world[data-room="hall"] {
+  --ink: #102f28;
+  --air: #d8dfd1;
+  --glint: #fcf9eb;
+  --foot: clamp(146px, 22svh, 206px);
+  --top: clamp(116px, 16svh, 160px);
+  --stage: calc(100% - var(--top) - var(--foot));
+  background: #f7f5eb;
+  color: var(--ink);
+  min-height: 610px;
+}
+.gift-world:has([data-tone="linen"]) {
+  --air: #e6d5c6;
+  --ink: #412c26;
+}
+.gift-world:has([data-tone="sky"]) {
+  --air: #bfcfd7;
+  --ink: #162d43;
+}
+.gift-world:has([data-tone="fern"]) {
+  --air: #b4c6ac;
+  --ink: #142e1e;
+}
+.gift-world:has([data-tone="clay"]) {
+  --air: #dfcbb2;
+  --ink: #39291e;
+}
+.gift-world[data-room="hall"]:before {
+  background:
+    radial-gradient(ellipse at 66% 60%, var(--glint), transparent 59%),
+    var(--air);
+  bottom: var(--foot);
+  height: auto;
+  z-index: -4;
+  transition: background-color 0.65s;
+}
+.gift-world[data-room="hall"]:after {
+  content: "";
+  position: absolute;
+  inset: 0 0 var(--foot);
+  z-index: -3;
+  pointer-events: none;
+  opacity: 0.46;
+  background: linear-gradient(
+    116deg,
+    transparent 55%,
+    #44524312 55%,
+    #233a2a24 70%,
+    transparent 70%,
+    transparent 72%,
+    #20322727 72%,
+    transparent 92%
+  );
+}
+.gift-world[data-room="hall"] header {
+  top: clamp(14px, 2.8vh, 35px);
+  z-index: 3;
+}
+.gift-world[data-room="hall"] :is(a, button) {
+  color: inherit;
+  border-radius: 3px;
+  backdrop-filter: none;
+  background: none;
+  font-weight: 500;
+  min-height: 40px;
+  padding: 8px 10px;
+  line-height: 1.2;
+}
+.gift-world[data-room="hall"] :is(a, button):focus-visible {
+  outline-color: currentColor;
+  outline-offset: -2px;
+}
+.gift-world[data-room="hall"] header :is(a, button):hover,
+.gift-world[data-room="hall"] .reel > button:hover {
+  background: #ffffff65;
+}
+.collection-logo {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font:
+    normal 26px Georgia,
+    serif;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+}
+.gift-world .collection-logo svg {
+  width: 36px;
+  height: 32px;
+}
+.gift-world[data-room="hall"] .categories {
+  display: flex;
+  justify-content: safe center;
+  gap: clamp(10px, 2.3vw, 40px);
+  overflow: auto;
+  scrollbar-width: none;
+  position: absolute;
+  inset: calc(var(--top) - 49px) 0 auto;
+  padding: 0 var(--edge);
+}
+.gift-world[data-room="hall"] .categories button {
+  white-space: nowrap;
+  font-size: 14px;
+  padding: 9px 4px;
+  color: color-mix(in srgb, var(--ink) 78%, transparent);
+}
+.gift-world[data-room="hall"]
+  .categories
+  button:is([aria-pressed="true"], :hover) {
+  color: var(--ink);
+  font-weight: 700;
+}
+.categories button[aria-pressed="true"]:before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  background: currentColor;
+  transform: rotate(45deg);
+}
+.curation {
+  position: absolute;
+  inset: var(--top) 0 var(--foot);
+  display: flex;
+  align-items: center;
+  touch-action: pan-y;
+}
+.caption {
+  position: relative;
+  z-index: 1;
+  padding-left: 7vw;
+  width: 43%;
+}
+.caption > div {
+  animation: catalog-text 0.48s both;
+}
+@keyframes catalog-text {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+.caption small {
+  text-transform: uppercase;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.19em;
+}
+.gift-world .caption h1 {
+  font:
+    normal clamp(44px, min(5.7vw, 9svh), 108px)/0.99 Georgia,
+    serif;
+  letter-spacing: -0.065em;
+  margin: 16px 0 32px;
+  overflow-wrap: break-word;
+}
+.caption h1 em {
+  font-weight: 400;
+}
+.gift-world[data-room="hall"] .enter {
+  background: var(--ink);
+  color: #fffdf5;
+  min-height: 51px;
+  padding: 13px 23px;
+  gap: 30px;
+  font-weight: 600;
+}
+.enter svg {
+  transition: transform 0.28s;
+}
+.enter:hover svg {
+  transform: translateX(6px);
+}
+.gift-world[data-room="hall"] canvas,
+.gift-world[data-room="hall"] .display {
+  position: absolute;
+  inset: var(--top) 2% auto auto;
+  width: 57%;
+  height: var(--stage);
+  padding: 0;
+  pointer-events: none;
+}
+.gift-world[data-room="hall"] .display {
+  top: 0;
+  height: 100%;
+  pointer-events: auto;
+  cursor: zoom-in;
+  touch-action: pan-y;
+}
+.display img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.gift-world[data-room="hall"] canvas[data-changing="true"] {
+  opacity: 0;
+}
+.reel {
+  position: absolute;
+  bottom: 64px;
+  left: 4%;
+  right: 4%;
+  height: calc(var(--foot) - 64px);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.gift-world .reel svg {
+  height: 26px;
+  width: 26px;
+  stroke-width: 1.4;
+}
+.rail {
+  display: flex;
+  align-items: stretch;
+  overflow: auto;
+  scrollbar-width: none;
+  height: 100%;
+  flex: 1;
+  justify-content: safe center;
+  scroll-snap-type: x proximity;
+}
+.gift-world[data-room="hall"] .rail button {
+  flex: 0 0 clamp(124px, 11.8vw, 208px);
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 0;
+  scroll-snap-align: center;
+  font-size: 13px;
+  padding: 7px 3px;
+  justify-items: center;
+  justify-content: stretch;
+}
+.rail img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: transform 0.3s;
+}
+.rail button:is(:hover, [aria-pressed="true"]) img {
+  transform: scale(1.13) translateY(-3px);
+}
+.rail button[aria-pressed="true"] span {
+  font-weight: 700;
+}
+.rail button[aria-pressed="true"] span:before {
+  content: "◆";
+  font-size: 9px;
+  margin-right: 6px;
+  vertical-align: 2px;
+}
+.catalogue output {
+  position: absolute;
+  bottom: 26px;
+  left: 50%;
+  transform: translateX(-50%);
+  font: 500 13px/1 monospace;
+  letter-spacing: 0.1em;
+}
+.gift-world[data-room="hall"]:has(.collection[data-leaving="true"]) canvas {
+  transform: scale(1.35);
+  transition: transform 0.46s cubic-bezier(0.5, 0, 0.93, 0.64);
+}
+.collection[data-leaving="true"] .catalogue {
+  opacity: 0;
+  transition: opacity 0.32s;
+}
+.gift-world[data-room="hall"]:has(.collection[data-leaving="true"]):before {
+  opacity: 0;
+  transition: opacity 0.46s;
+}
+.collection:not([hidden]) .catalogue {
+  animation: catalog-text 0.5s ease-out;
+}
+.premiere {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  background: #0e2b25;
+  color: #faf5e9;
+  z-index: 5;
+  animation: unveil 2.45s both;
+}
+.premiere span {
+  font:
+    normal clamp(44px, 7vw, 112px)/1.2 Georgia,
+    serif;
+  letter-spacing: -0.055em;
+  display: block;
+  animation: letter 1.65s both;
+}
+.gift-world .premiere svg {
+  margin: auto;
+  width: 72px;
+  height: 54px;
+}
+.premiere em {
+  font:
+    italic 21px Georgia,
+    serif;
+  animation: catalog-text 0.6s 0.64s both;
+}
+.gift-world[data-room="hall"] .premiere button {
+  position: absolute;
+  bottom: 34px;
+  left: var(--edge);
+  color: #fffdf0;
+}
+.gift-world .premiere button svg {
+  width: 16px;
+  height: 16px;
+}
+@keyframes letter {
+  from {
+    opacity: 0;
+    letter-spacing: 0.015em;
+    transform: translateY(12px);
+  }
+}
+@keyframes unveil {
+  0%,
+  65% {
+    clip-path: inset(0);
+  }
+  100% {
+    clip-path: inset(0 0 100%);
+  }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .gift-world[data-room="hall"] {
+    --top: 110px;
+    --foot: clamp(157px, 21svh, 187px);
+    --label: 142px;
+  }
+  .gift-world .collection-logo svg {
+    display: none;
+  }
+  .collection-logo {
+    font-size: 20px;
+  }
+  .gift-world[data-room="hall"] header {
+    top: 12px;
+  }
+  .gift-world[data-room="hall"] header :is(a, button) {
+    font-size: 12px;
+    gap: 4px;
+    padding: 5px;
+  }
+  .gift-world[data-room="hall"] header nav {
+    gap: 3px;
+  }
+  .gift-world[data-room="hall"] .categories {
+    top: 60px;
+    gap: 16px;
+  }
+  .gift-world[data-room="hall"] .categories button {
+    font-size: 13px;
+  }
+  .gift-world[data-room="hall"] canvas,
+  .gift-world[data-room="hall"] .display {
+    width: 100%;
+    right: 0;
+    height: calc(var(--stage) - var(--label));
+  }
+  .gift-world[data-room="hall"] .display {
+    height: calc(100% - var(--label));
+  }
+  .curation {
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .caption {
+    padding: 0;
+    width: 100%;
+    height: var(--label);
+    text-align: center;
+  }
+  .caption small {
+    font-size: 9px;
+  }
+  .gift-world .caption h1 {
+    font-size: clamp(26px, 7.5vw, 48px);
+    margin: 6px 0 16px;
+  }
+  .caption br {
+    display: none;
+  }
+  .caption em {
+    margin-left: 0.2em;
+  }
+  .gift-world[data-room="hall"] .enter {
+    min-height: 44px;
+    padding: 11px 19px;
+  }
+  .reel {
+    left: 0;
+    right: 0;
+    gap: 0;
+  }
+  .gift-world[data-room="hall"] .rail button {
+    flex-basis: 109px;
+    font-size: 11px;
+  }
+  .gift-world[data-room="hall"] .reel > button {
+    padding: 0;
+    width: 28px;
+  }
+  .catalogue output {
+    left: 24px;
+    transform: none;
+  }
+}
+@media (orientation: landscape) and (max-height: 610px) {
+  .gift-world[data-room="hall"] {
+    min-height: 360px;
+    --top: 86px;
+    --foot: 122px;
+  }
+  .gift-world[data-room="hall"] header {
+    top: 1px;
+  }
+  .gift-world .caption h1 {
+    font-size: clamp(24px, 7vh, 41px);
+    margin: 4px 0 12px;
+  }
+  .gift-world[data-room="hall"] .enter {
+    min-height: 34px;
+    padding: 7px 16px;
+  }
+  .gift-world[data-room="hall"] .categories {
+    top: 42px;
+    gap: 14px;
+  }
+  .gift-world[data-room="hall"] .categories button {
+    font-size: 12px;
+  }
+  .reel {
+    bottom: 56px;
+    height: 66px;
+  }
+  .gift-world[data-room="hall"] .rail button {
+    font-size: 11px;
+    flex-basis: 110px;
+    padding: 2px;
+  }
+}
+.gift-world[data-still="true"] .collection * {
+  animation: none !important;
+  transition: none !important;
+}
+.catalogue {
+  position: absolute;
+  inset: 0;
+}
+.gift-world[data-room="hall"] .premiere button.premiere-sound {
+  left: var(--edge);
+  bottom: 82px;
+}
