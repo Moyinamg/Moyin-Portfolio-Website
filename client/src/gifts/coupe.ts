@@ -1,3 +1,4 @@
+import { surface } from "./materials";
 import * as T from "three";
 import {
   group,
@@ -31,7 +32,7 @@ export function coupe(p: Node, o: Parcel) {
   const chrome = mat(colors[o.rims], 0.85, 0.21),
     base = mat("#11131a", 0.55, 0.23),
     rubber = mat("#111118", 0.1, 0.72),
-    seat = colors[o.interior];
+    seat = surface("hide", colors[o.interior], 1.25, 0.54);
   const glass = new T.MeshPhysicalMaterial({
     color: "#182630",
     metalness: 0.34,
@@ -160,7 +161,7 @@ export function coupe(p: Node, o: Parcel) {
       0.023,
       0.006,
     );
-  label(car, o.plate, 0, 0.325, 2.466, 0.542, 0.111);
+  label(car, "MOYIN AMG", 0, 0.325, 2.466, 0.542, 0.111);
   ring(car, chrome, 0, 0.54, 2.45, 0.118, 0.013);
   for (let i = 0; i < 3; i++) {
     let a = (i * tau) / 3;
@@ -364,7 +365,7 @@ export function coupe(p: Node, o: Parcel) {
   box(key, chrome, 0, 0, 0, 0.52, 0.89, 0.14, 0.066);
   box(key, base, 0, 0, 0.057, 0.464, 0.825, 0.089, 0.04);
   ring(key, chrome, 0, 0.491, 0, 0.133, 0.026);
-  label(key, o.plate, 0, -0.224, 0.107, 0.405, 0.095);
+  label(key, "MOYIN AMG", 0, -0.224, 0.107, 0.405, 0.095);
   for (let i = 0; i < 3; i++)
     box(key, chrome, 0, 0.26 - 0.126 * i, 0.107, 0.235, 0.055, 0.018, 0.008);
   const shine = new T.PointLight("#d2faff", 0, 4);

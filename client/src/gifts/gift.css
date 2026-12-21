@@ -375,3 +375,33 @@
     min-height: 36px;
   }
 }
+.gift-world article p a[href="/gift-assets/credits.txt"] {
+  display: inline;
+  padding: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-decoration: underline;
+}
+.gift-world:is([data-room="island"], [data-room="house"]) .vista {
+  background-size: max(165%, 200svh) auto;
+  background-position: 50% 47%;
+  background-repeat: no-repeat;
+  background-color: #55728a;
+}
+.gift-world[data-room="bear"] .vista {
+  background: radial-gradient(
+    ellipse at 50% 37%,
+    #eff2de,
+    #728c7a 68%,
+    #21382c
+  );
+}
+.gift-world[data-room="drum"] .vista {
+  background: radial-gradient(
+    ellipse at 50% 37%,
+    #66828b,
+    #244254 64%,
+    #162633
+  );
+}

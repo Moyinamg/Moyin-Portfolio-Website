@@ -1,7 +1,9 @@
+import { destination, furnish } from "./destinations";
+import { lighting, carvedBowls } from "./materials";
 import * as T from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { type Parcel } from "@shared/gifts";
-import { group, mesh, free, tex, pi } from "./shapes";
+import { colors, group, mesh, free, tex, pi } from "./shapes";
 import { model } from "./models";
 import { goat, breakfast, roses } from "./estate";
 
@@ -94,6 +96,10 @@ export function gallery(canvas: HTMLCanvasElement) {
     doors = false,
     dirty = true,
     active = false;
+  const redraw = () => {
+    dirty = true;
+  };
+  const lights = lighting(scene, env.texture, redraw);
   let spin = 0,
     tilt = 0,
     zoom = 1,
@@ -119,6 +125,7 @@ export function gallery(canvas: HTMLCanvasElement) {
     if (browsing !== (room === 0)) {
       reset();
       arrive = t;
+      performanceAudio = undefined;
       reveal = -20;
     }
     browsing = room === 0;
@@ -128,9 +135,15 @@ export function gallery(canvas: HTMLCanvasElement) {
     if (doors !== open) arrive = t - 1;
     doors = open;
     p = o;
-    const id = [o.kind, o.finish, o.name, o.interior, o.rims, o.plate].join(
-      "|",
-    );
+    const id = [
+      o.kind,
+      o.kind === "island" || o.kind === "house" ? room : "",
+      o.finish,
+      o.name,
+      o.interior,
+      o.rims,
+      o.plate,
+    ].join("|");
     if (key === id) return;
     if (key.startsWith(o.kind + "|") && !still)
       canvas.animate([{ opacity: 0.6 }, { opacity: 1 }], { duration: 340 });
@@ -138,25 +151,46 @@ export function gallery(canvas: HTMLCanvasElement) {
     if (!key.startsWith(o.kind + "|")) {
       reset();
       arrive = t;
+      performanceAudio = undefined;
       reveal = -20;
     }
     key = id;
     const wrap = group(root),
       base = group(wrap);
-    animation =
-      o.kind === "goat"
+    const seaside = o.kind === "island" || o.kind === "house";
+    animation = seaside
+      ? destination(
+          base,
+          o.kind === "island",
+          colors[o.finish],
+          !browsing,
+          o.name,
+        )
+      : o.kind === "goat"
         ? goat(base, o)
         : o.kind === "garri"
-          ? breakfast(base, o)
+          ? breakfast(base, o, !!small)
           : o.kind === "garden"
             ? roses(base, o)
             : model(base, o);
+    if (seaside || o.kind === "goat")
+      furnish(base, o.kind, () => active && wrap.parent === root, redraw);
+    lights.set(o.kind);
+    base.traverse((node) => {
+      if (
+        node instanceof T.Mesh &&
+        node.material instanceof T.MeshStandardMaterial
+      )
+        node.material.userData.onReady = redraw;
+    });
+    if (o.kind === "garri")
+      carvedBowls(base, () => active && wrap.parent === root, redraw);
     animation(0, 0, doors);
     const bb = new T.Box3().setFromObject(base),
       size = bb.getSize(new T.Vector3()),
       mid = bb.getCenter(new T.Vector3());
     const custom = ["garden", "amg", "garri", "goat"].includes(p.kind);
-    if (!custom) {
+    if (!custom && !seaside) {
       const k = Math.min(2.5 / size.y, 3.5 / Math.max(size.x, size.z));
       wrap.scale.setScalar(k);
       wrap.position.set(-mid.x * k, -bb.min.y * k, -mid.z * k);
@@ -168,7 +202,8 @@ export function gallery(canvas: HTMLCanvasElement) {
       car ? 6.6 : animal ? 3.6 : 3.6,
       1,
     );
-    shadow.visible = p.kind !== "garden";
+    shadow.visible = p.kind !== "garden" && !seaside;
+    plane.visible = !seaside;
     shadow.rotation.z = car ? -0.78 : animal ? -1.05 : 0;
     scene.environmentIntensity = car ? 0.87 : 0.38;
     sun.intensity = car ? 1.1 : 2.15;
@@ -177,6 +212,7 @@ export function gallery(canvas: HTMLCanvasElement) {
   // Avoid queuing costly software frames behind an unfinished render.
   let pending: WebGLSync | null = null;
   const context = gl;
+  let performanceAudio: HTMLAudioElement | undefined;
   function draw(ms: number) {
     raf = requestAnimationFrame(draw);
     if (
@@ -212,7 +248,7 @@ export function gallery(canvas: HTMLCanvasElement) {
       !dirty &&
       cpu &&
       t - arrive > 1.92 &&
-      t - reveal > 7.5 &&
+      t - reveal > (p.kind === "island" || p.kind === "house" ? 9.5 : 7.5) &&
       !["goat", "garden", "earth", "fish", "butterfly", "fireworks"].includes(
         p.kind,
       )
@@ -220,11 +256,26 @@ export function gallery(canvas: HTMLCanvasElement) {
       return;
     dirty = false;
     t += Math.min(0.24, dt);
-    const u = reduced
-      ? reveal > 0
-        ? 0.53
-        : 0
-      : clamp((t - reveal) / (p.kind === "amg" ? 7 : 5), 0, 1);
+    const u =
+      performanceAudio &&
+      p.kind === "drum" &&
+      !reduced &&
+      !performanceAudio.paused
+        ? clamp(performanceAudio.currentTime / 5, 0, 1)
+        : reduced
+          ? reveal > 0
+            ? 0.53
+            : 0
+          : clamp(
+              (t - reveal) /
+                (p.kind === "island" || p.kind === "house"
+                  ? 9
+                  : p.kind === "amg"
+                    ? 7
+                    : 5),
+              0,
+              1,
+            );
     const car = p.kind === "amg",
       meal = p.kind === "garri",
       garden = p.kind === "garden",
@@ -248,37 +299,58 @@ export function gallery(canvas: HTMLCanvasElement) {
     if (p.kind === "generator")
       renderer.toneMappingExposure = u > 0.09 && u < 0.39 ? 0.12 : 1;
     else renderer.toneMappingExposure = p.show === "Moonlight" ? 0.74 : 1;
-    const radius = car
-      ? Math.max(7.8, 9.55 / cam.aspect)
-      : meal
-        ? Math.max(5.1, 6.6 / cam.aspect)
-        : animal
-          ? Math.max(7.65, 6.4 / cam.aspect)
-          : garden
-            ? cam.aspect < 0.8
-              ? 7
-              : 5.7
-            : Math.max(7.4, 7.3 / cam.aspect);
+    const villa = p.kind === "house",
+      bay = p.kind === "island";
+    const radius = bay
+      ? Math.max(7.3, 9.25 / cam.aspect)
+      : villa
+        ? Math.max(6.94, 9.45 / cam.aspect)
+        : car
+          ? Math.max(7.8, 9.55 / cam.aspect)
+          : meal
+            ? Math.max(5.1, 6.6 / cam.aspect)
+            : animal
+              ? Math.max(7.65, 6.4 / cam.aspect)
+              : garden
+                ? cam.aspect < 0.8
+                  ? 7
+                  : 5.7
+                : Math.max(7.4, 7.3 / cam.aspect);
     const dist =
       (radius *
         (1 +
           (browsing ? 0.52 : 0.22) * entrance -
-          (garden ? 0.38 : car ? -0.094 : 0.085) * arc)) /
+          (villa ? 0.71 : bay ? 0.24 : garden ? 0.38 : car ? -0.094 : 0.085) *
+            arc)) /
         zoom +
       z;
     const pitch =
-      (meal ? 0.39 : garden ? 0.12 : car ? 0.15 : 0.109) +
+      (bay
+        ? 0.427
+        : villa
+          ? 0.17
+          : meal
+            ? 0.39
+            : garden
+              ? 0.12
+              : car
+                ? 0.15
+                : 0.109) +
       tilt +
-      (meal ? 0.3 : car ? -0.072 : 0.05) * arc;
-    const target = car
-      ? 0.81
-      : meal
-        ? 0.61
-        : animal
-          ? 1.14
-          : garden
-            ? 0.76
-            : 1.17;
+      (bay ? 0.58 : villa ? -0.1 : meal ? 0.3 : car ? -0.072 : 0.05) * arc;
+    const target = bay
+      ? 0.65
+      : villa
+        ? 0.74 - 0.34 * arc
+        : car
+          ? 0.81
+          : meal
+            ? 0.61
+            : animal
+              ? 1.14
+              : garden
+                ? 0.76
+                : 1.17;
     cam.position.set(
       x,
       target + dist * Math.sin(pitch),
@@ -350,7 +422,8 @@ export function gallery(canvas: HTMLCanvasElement) {
     reset,
     move,
     magnify,
-    reveal() {
+    reveal(recording?: HTMLAudioElement) {
+      performanceAudio = recording;
       dirty = true;
       reveal = reduced && reveal > 0 ? -20 : t || 0.001;
     },
@@ -359,6 +432,8 @@ export function gallery(canvas: HTMLCanvasElement) {
       if (pending) context.deleteSync(pending);
       canvas.onwheel = canvas.onpointerdown = canvas.onpointermove = null;
       sun.shadow.dispose();
+      active = false;
+      lights.dispose();
       env.dispose();
       free(scene);
       renderer.dispose();

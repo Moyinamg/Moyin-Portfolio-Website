@@ -46,7 +46,7 @@ def check(browser, width):
     click("Mercedes-AMG GT 63 PRO")
     click("Open doors")
     click("Give this gift")
-    p.get_by_label("License plate").fill("SUNSET")
+    assert p.get_by_label("License plate").is_editable() is False
     p.get_by_label("Exterior").select_option("Pearl")
     p.get_by_label("Private note for Moyin").fill("Browser test")
     click("Review gift")
@@ -55,7 +55,7 @@ def check(browser, width):
     click("Retry delivery")
     p.wait_for_selector(".gift-dialog [role=alert]")
     assert requests[0] == requests[1] and len(requests) == 2
-    assert requests[0]["finish"] == "Pearl" and requests[0]["plate"] == "SUNSET"
+    assert requests[0]["finish"] == "Pearl" and requests[0]["plate"] == "MOYIN AMG"
     assert p.locator(".gift-dialog h2").text_content() == "Review"
     assert p.evaluate("document.body.scrollWidth") <= width
     click("Close")

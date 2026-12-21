@@ -1,6 +1,14 @@
 # Gift Room visual approval build
 
-The recovery tag `gift-room-before-redesign-66b7e62` points to the previous implementation. The collection stage replaces the villa entrance. Its filmstrip uses 26 transparent WebP renders of the existing models. AMG, Garri, Goat and Flower Garden have illustrated settings. The other 22 reuse the previous gift models and motions in a shared neutral view, without the old arch and plinth.
+The recovery tag `gift-room-before-redesign-66b7e62` points to the previous implementation. The collection stage replaces the villa entrance. Its filmstrip uses 26 transparent WebP renders of the existing models. AMG, Garri, Goat and Flower Garden have illustrated settings. Only the seven priority gifts are in scope for the current asset pass. The earlier villa setting is archived. No other gift has a new model.
+
+## Priority asset review
+
+- The AMG keeps the original design study and moving doors, with a fixed MOYIN AMG inscription, leather upholstery and studio HDR reflections. The teddy keeps its rig with new fleece, joined paws and an eased hug. The goat keeps its articulated body, with ferns, outdoor lighting and a recorded bleat.
+- The two destination scenes use original architecture and palm geometry. The estate has an opening door, furnished levels and a camera approach. The island has a contoured beach and animated water. They share a CC0 panorama, and support separate editable dedications.
+- The Garri scene loads a carved bowl and keeps the existing bowls as a network fallback. The drum uses a recorded performance and a beater animation based on excerpt transients. Its source documents a Nigerian performer, without naming a specific Yoruba pattern.
+- See [credits](../../public/gift-assets/credits.txt) for attribution, license links and changes. Poly Haven assets are CC0. The adapted Bamidele S. Ajayi performance and synchronized drum sequence are CC BY-SA 4.0. The goat excerpt is CC0. All files are served locally, without live provider requests.
+- [Source manifest](./asset-sources.json) lists original file URLs and SHA-256 values. Poly Haven downloads were checked against published MD5 values before conversion. The five resized glTF sets were imported in Blender 4.3.2 to check geometry, UVs and materials. The two 256 × 128 Radiance files are downsampled in linear light. Test recordings use Chromium software WebGL and cannot predict physical device frame rates.
 
 ## Art and rights
 
@@ -8,7 +16,7 @@ The recovery tag `gift-room-before-redesign-66b7e62` points to the previous impl
 - The coupe is an independent design study made in Three.js. It uses an interpolated body mesh, split glass, hinged doors, custom interior, wheels and a tracking shot. It is not an accurate manufacturer CAD model, an official collaboration or a licensed game asset. Mercedes and AMG marks belong to their respective owners. No recordings or game meshes were imported.
 - The carved bowl, toasted cassava grains, groundnuts, grassland goat, articulated limbs, plant geometry and petal surfaces are original procedural work. The presentation takes inspiration from Nigerian garri served with groundnuts or water. The goat is a stylized interpretation with joint animation, not motion capture. The garden uses procedural foreground beds and a bounded camera.
 - Three.js including RoomEnvironment uses the MIT license. Existing QR code, geography and typeface notices remain in [gift-licenses.txt](../../public/gift-licenses.txt), world-atlas-LICENSE.txt and ../welcome/Anton-OFL.txt. No third-party marketplace models or new dependencies were added.
-- The local rig uses a synthetic studio environment for image-based lighting and shadow maps where available. Software rendering uses a contact shadow, reduced pixel ratio and lower update frequency. No hardware frame rate is guaranteed.
+- Outside the seven gifts the local rig uses a synthetic studio environment for image-based lighting and shadow maps where available. Software rendering uses a contact shadow, reduced pixel ratio and lower update frequency. No hardware frame rate is guaranteed.
 
 ## Review path
 

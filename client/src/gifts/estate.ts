@@ -43,7 +43,7 @@ function instances(
   p.add(a);
   return a;
 }
-export function breakfast(p: Node, o: Parcel) {
+export function breakfast(p: Node, o: Parcel, small: boolean) {
   const rand = random();
   const wood = tex(1024, 512, (c) => {
     c.fillStyle = "#713916";
@@ -65,7 +65,9 @@ export function breakfast(p: Node, o: Parcel) {
     }
   });
   const walnut = new T.MeshStandardMaterial({ map: wood, roughness: 0.32 });
-  function bowl(q: Node) {
+  function bowl(parent: Node) {
+    const q = group(parent);
+    q.name = "dish-shell";
     const outline = [
       [0, 0],
       [0.48, 0.012],
@@ -111,20 +113,25 @@ export function breakfast(p: Node, o: Parcel) {
     0,
     0,
   );
-  instances(cereal, new T.IcosahedronGeometry(1, 0), 16500, (m) => {
-    const a = rand() * tau,
-      r = Math.sqrt(rand()) * 0.939;
-    m.position.set(
-      cos(a) * r,
-      1 - 0.45 * Math.pow(r, 1.25) + 0.017 * rand(),
-      sin(a) * r,
-    );
-    m.rotation.set(a, rand() * 3, rand() * 3);
-    m.scale.setScalar(0.006 + rand() * 0.012);
-    return ["#fff0c3", "#efce94", "#e6bc71", "#fff3d9", "#ffedb8"][
-      Math.floor(rand() * 5)
-    ];
-  });
+  instances(
+    cereal,
+    new T.IcosahedronGeometry(1, 0),
+    small ? 3800 : 11500,
+    (m) => {
+      const a = rand() * tau,
+        r = Math.sqrt(rand()) * 0.939;
+      m.position.set(
+        cos(a) * r,
+        1 - 0.45 * Math.pow(r, 1.25) + 0.017 * rand(),
+        sin(a) * r,
+      );
+      m.rotation.set(a, rand() * 3, rand() * 3);
+      m.scale.setScalar((small ? 1.68 : 1.12) * (0.006 + rand() * 0.012));
+      return ["#fff0c3", "#efce94", "#e6bc71", "#fff3d9", "#ffedb8"][
+        Math.floor(rand() * 5)
+      ];
+    },
+  );
   const nuts = group(p, 0.98, 0, 0.66);
   nuts.scale.setScalar(0.457);
   if (o.finish !== "Cold water") {

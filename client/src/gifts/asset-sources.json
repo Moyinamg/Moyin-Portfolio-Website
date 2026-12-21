@@ -1,0 +1,316 @@
+[
+  {
+    "source": "https://polyhaven.com/a/wooden_bowl_01",
+    "authors": {
+      "Oliver Harries": "All"
+    },
+    "files": [
+      [
+        "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/wooden_bowl_01/wooden_bowl_01_1k.gltf",
+        "7fe0d6aa4b58e1b9bfc704a8142f4f23f651640c5701b26037fbee3c01613c3b"
+      ],
+      [
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_bowl_01/wooden_bowl_01_diff_1k.jpg",
+        "7c33269d85411cf905d5bb53d95bd148c174b26a3cfb86ee58a26735123098b1"
+      ],
+      [
+        "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/wooden_bowl_01/wooden_bowl_01.bin",
+        "2659e19ea140aed29edca6761b6ee117e0a488ac14cd32c30fd0f1116f645761"
+      ],
+      [
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_bowl_01/wooden_bowl_01_nor_gl_1k.jpg",
+        "f25955450f21c80e8db34b4621ceec3778199f73c8d5c3350367640cac8cc214"
+      ],
+      [
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_bowl_01/wooden_bowl_01_arm_1k.jpg",
+        "206e84e320ebc4eb538a1509d3a59cfce5feb96596f7cae3700382d1a0790c81"
+      ]
+    ],
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "https://polyhaven.com/a/curly_teddy_natural",
+    "authors": {
+      "colormass": "Photography",
+      "Rico Cilliers": "Processing"
+    },
+    "files": [
+      [
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/curly_teddy_natural/curly_teddy_natural_nor_gl_1k.jpg",
+        "a6cea84bddf31c9d4643a25a09c3ec8fa8884e3c3e2d8ac291623e3f702159b8"
+      ],
+      [
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/curly_teddy_natural/curly_teddy_natural_diff_1k.jpg",
+        "3e524df3f6b35bfd87b71ed6a1e2d0c96797e55ec4c1a5b2f7c4332b635a1d79"
+      ],
+      [
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/curly_teddy_natural/curly_teddy_natural_arm_1k.jpg",
+        "22dbdda2552ad143d93e34d83b38034fe5d48f7a20df1b2ac35802d61feedbb3"
+      ]
+    ],
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "https://polyhaven.com/a/damp_beach_sand",
+    "authors": {
+      "Dimitrios Savva": "All"
+    },
+    "files": [
+      [
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/damp_beach_sand/damp_beach_sand_nor_gl_1k.jpg",
+        "91e167ebe090703dc05861c296fa897e9e3ddb53227f108e29cc46688bf248b2"
+      ],
+      [
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/damp_beach_sand/damp_beach_sand_diff_1k.jpg",
+        "99420d879aa16e6f262a83048bca7cd022e2b41533916d21cb5ccb97b1d3ff0c"
+      ],
+      [
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/damp_beach_sand/damp_beach_sand_arm_1k.jpg",
+        "d9af73684e9cff8299105620e1bbd420071b657e2a913dd5134731a7372c5b87"
+      ]
+    ],
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "https://polyhaven.com/a/white_plaster_02",
+    "authors": {
+      "Rob Tuytel": "All"
+    },
+    "files": [
+      [
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/white_plaster_02/white_plaster_02_nor_gl_1k.jpg",
+        "eb572ca3630d5bfde72e2601b1f02412da23ca005cd19384dced8690be4cb783"
+      ],
+      [
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/white_plaster_02/white_plaster_02_diff_1k.jpg",
+        "a1ebbe091bd1ae93d2abd5de8d69f9003a8d0ee6532bcf9a87c2492c97051f23"
+      ]
+    ],
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "https://polyhaven.com/a/fine_grained_wood",
+    "authors": {
+      "Rob Tuytel": "All"
+    },
+    "files": [
+      [
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/fine_grained_wood/fine_grained_wood_nor_gl_1k.jpg",
+        "ba95eadc009818e161d0f753191f1bacc3fc861e593be0bc6d82b437f9ec8044"
+      ],
+      [
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/fine_grained_wood/fine_grained_wood_col_1k.jpg",
+        "d171f45ef01bc6e239b00dfaa4961bcd27f7d8e93e3962da3bd3d0ce703d802c"
+      ]
+    ],
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "https://polyhaven.com/a/leather_white",
+    "authors": {
+      "Rob Tuytel": "All"
+    },
+    "files": [
+      [
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/leather_white/leather_white_nor_gl_1k.jpg",
+        "51bdac4b76da70dc54c288cffea4ecaf837ebb6ed9264664bf5c9a1fc79aa074"
+      ],
+      [
+        "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/leather_white/leather_white_diff_1k.jpg",
+        "4d916dfe89c9d2b88bf52e0c70c6a9798a5c29c8c2fcb6ba1ab7b7ded9ef3ed5"
+      ]
+    ],
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "https://polyhaven.com/a/studio_small_09",
+    "authors": {
+      "Sergej Majboroda": "All"
+    },
+    "files": [
+      [
+        "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/studio_small_09_1k.hdr",
+        "e7cfda5f4e98e623db12b8bfd0184e048488e4855d9c83e2751fb44a32e80c45"
+      ]
+    ],
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "https://polyhaven.com/a/spruit_sunrise",
+    "authors": {
+      "Greg Zaal": "All"
+    },
+    "files": [
+      [
+        "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/spruit_sunrise_1k.hdr",
+        "38199a31e945906f6778431e989256a92d9d78b0cfc0f902accad9f5244bf50f"
+      ]
+    ],
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "https://polyhaven.com/a/shrub_03",
+    "authors": {
+      "Rico Cilliers": "All"
+    },
+    "files": [
+      [
+        "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/shrub_03/shrub_03_1k.gltf",
+        "b76d7c14bc027e834e82d3f984c32b5d060e62908aa90ff9420a637ca253a8ea"
+      ],
+      [
+        "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/shrub_03/shrub_03.bin",
+        "bf4df21e6d2a2bc5f00b4c9142f776171fe7da00cf960001825748067af542b6"
+      ],
+      [
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/shrub_03/shrub_03_arm_1k.jpg",
+        "3e2b16812a623037138eedace958210c5f3443a827bbe69663045bba5612f815"
+      ],
+      [
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/shrub_03/shrub_03_diff_1k.jpg",
+        "3cadc7aba46d3aabbd7d6d2b1d04aa32e2a7da0bc87c2d38ef3cb1ee42cb03ec"
+      ],
+      [
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/shrub_03/shrub_03_alpha_1k.jpg",
+        "a696908aa8144a2697eb528815acf103ac6c5e3511aace8383f771b2f9c4ade8"
+      ],
+      [
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/shrub_03/shrub_03_nor_gl_1k.jpg",
+        "ff856bacfce859b8a7555dd9a3b92fbd36b2e775d486be71df485afb4235d6c9"
+      ]
+    ],
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "https://polyhaven.com/a/fern_02",
+    "authors": {
+      "Rob Tuytel": "scanning",
+      "Rico Cilliers": "modeling"
+    },
+    "files": [
+      [
+        "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/fern_02/fern_02_1k.gltf",
+        "33974295ee19670af4877705fc7d91f33f42d6302f0d44a625e072271223031f"
+      ],
+      [
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fern_02/fern_02_arm_1k.jpg",
+        "ebfb5d76ce9cbdaec20bcd22dce9b755f0b1b8650ef29ca13555e3e6961025d7"
+      ],
+      [
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fern_02/fern_02_diff_1k.jpg",
+        "a828a6e7b4c01c826911e2eac4b3afc7457dab7b3b392a31c681ed88b7d50029"
+      ],
+      [
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fern_02/fern_02_alpha_1k.jpg",
+        "4d8c4d57373651e500f1a3b2071cd59d2d9cc031bc30ff73bc8a5d2b2c91571a"
+      ],
+      [
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fern_02/fern_02_nor_gl_1k.jpg",
+        "45bce132c6e96a0864bc89ab5da51361ab3f4afa83a6669ae499ab5ca811f621"
+      ],
+      [
+        "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/fern_02/fern_02.bin",
+        "fe1abb762bcbbc7ad9e86925c8080437a62add257d9280e9142fdc85c226e64c"
+      ]
+    ],
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "https://polyhaven.com/a/sofa_02",
+    "authors": {
+      "Kirill Sannikov": "All"
+    },
+    "files": [
+      [
+        "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/sofa_02/sofa_02_1k.gltf",
+        "5df114209f9b956ccd4831eaeef469a81339ab371d0056eb6d5d29eee08eb431"
+      ],
+      [
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/sofa_02/sofa_02_diff_1k.jpg",
+        "4ff65c782578b52eee89cb96cc4e258ce1b6848e1a7655019af1f7207c749840"
+      ],
+      [
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/sofa_02/sofa_02_arm_1k.jpg",
+        "f2813f32cd9ec42a9080590d0953ac9e272d9baa0b22fdb5910bf325157393c6"
+      ],
+      [
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/sofa_02/sofa_02_nor_gl_1k.jpg",
+        "c97a359703a8ce1cee62cbd9dc4013b611d821afb7769810983b464ebc5d0cfe"
+      ],
+      [
+        "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/sofa_02/sofa_02.bin",
+        "cb337e03211be0309afa1ded2b6cbb2d402c0f794aaf8828fba559d27a42d3f5"
+      ]
+    ],
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "https://polyhaven.com/a/mid_century_lounge_chair",
+    "authors": {
+      "Kuutti Siitonen": "All"
+    },
+    "files": [
+      [
+        "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/mid_century_lounge_chair/mid_century_lounge_chair_1k.gltf",
+        "47c5769ee4dfa350e2506a6a76d8ef58a1e1060344acda35c503ddff46645d26"
+      ],
+      [
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/mid_century_lounge_chair/mid_century_lounge_chair_nor_gl_1k.jpg",
+        "4bb4b325e4478f5d9063e4e061cf34bc6ccc3067abda608c1548c4a367f50397"
+      ],
+      [
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/mid_century_lounge_chair/mid_century_lounge_chair_diff_1k.jpg",
+        "ae1f80e964426b49f70b402403c444a655bdaa363d8d43fee5b57fcb3b492c54"
+      ],
+      [
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/mid_century_lounge_chair/mid_century_lounge_chair_arm_1k.jpg",
+        "9fa5fa4af5306576a3a27886767feec5431f41d94df9119f2ccced8f0b024f1a"
+      ],
+      [
+        "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/mid_century_lounge_chair/mid_century_lounge_chair.bin",
+        "26346cdc548ad74b1b6db5734c8c231c3c740656b012de2cc3bbc2b3b975200c"
+      ]
+    ],
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "https://polyhaven.com/a/secluded_beach",
+    "authors": {
+      "Greg Zaal": "All",
+      "Rico Cilliers": "Backplates"
+    },
+    "files": [
+      [
+        "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/secluded_beach.jpg",
+        "32d8c1b2d8a738c6b1cf34e3090aa7b388df1b31b962a2d2c7cfd3021852f1af"
+      ]
+    ],
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "https://commons.wikimedia.org/wiki/File:The_sound_of_the_talking_drum_when_its_been_played.ogg",
+    "license": "CC-BY-SA-4.0",
+    "authors": {
+      "Bamidele S. Ajayi": "Recording"
+    },
+    "files": [
+      [
+        "https://upload.wikimedia.org/wikipedia/commons/2/24/The_sound_of_the_talking_drum_when_its_been_played.ogg",
+        "1e58cff2875dfac7dcb42a4bb9da3e7e6c6569681c864740b95387df6826a948"
+      ]
+    ]
+  },
+  {
+    "source": "https://freesound.org/people/jsbarrett/sounds/200333/",
+    "license": "CC0-1.0",
+    "authors": {
+      "jsbarrett": "Recording"
+    },
+    "files": [
+      [
+        "https://cdn.freesound.org/previews/200/200333_3159560-lq.mp3",
+        "2228d83cb28b5af3130904712c7f71cee3aeb0b47ffb65296090e454d2b14d63"
+      ]
+    ]
+  }
+]

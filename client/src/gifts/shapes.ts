@@ -202,6 +202,10 @@ export function free(root: Node) {
   });
   all.forEach((m) => {
     if ("map" in m && m.map instanceof T.Texture) m.map.dispose();
+    if (m instanceof T.MeshStandardMaterial) {
+      m.normalMap?.dispose();
+      m.roughnessMap?.dispose();
+    }
     m.dispose();
   });
   root.removeFromParent();

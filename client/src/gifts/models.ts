@@ -1,3 +1,4 @@
+import { surface } from "./materials";
 import * as T from "three";
 import { coupe } from "./coupe";
 import {
@@ -47,31 +48,13 @@ function bloom(p: Node, x: number, y: number, z: number, c: string, r: number) {
   ball(b, gold, 0, 0.35, 0, 0.15);
   return b;
 }
-function palm(p: Node, x: number, z: number, h: number) {
-  const base = group(p, x, 0, z);
-  cyl(base, root, 0, h / 2, 0, 0.038, h, 0.082).rotation.z = 0.1;
-  for (let i = 0; i < 9; i++) {
-    const arm = group(base, -0.05 * h, h, 0);
-    arm.rotation.y = i * 2.4;
-    ball(
-      arm,
-      i % 2 ? leaf : "#689044",
-      0,
-      0.12 * sin(i * 3),
-      0.31,
-      0.107,
-      0.033,
-      0.48,
-    ).rotation.x = 0.39 * sin(i * 2);
-  }
-}
 function animal(p: Node, o: Parcel) {
   const bear = o.kind === "bear",
     lion = o.kind === "lion",
     goat = o.kind === "goat",
     horse = o.kind === "horse";
   const fur = bear
-    ? "#bc7c49"
+    ? surface("fleece", "#ebb27c", 2.6)
     : lion
       ? "#d6994b"
       : goat
@@ -91,7 +74,16 @@ function animal(p: Node, o: Parcel) {
     bear ? 0.55 : 1.03,
   );
   if (bear) {
-    ball(body, "#edc496", 0, 0.92, 0.255, 0.483, 0.553, 0.322);
+    ball(
+      body,
+      surface("fleece", "#fff4d9", 1.4),
+      0,
+      0.92,
+      0.255,
+      0.483,
+      0.553,
+      0.322,
+    );
     cyl(body, colors[o.finish], 0, 1.415, 0, 0.586, 0.136, 0.592);
     for (const s of [-1, 1])
       ball(
@@ -104,28 +96,26 @@ function animal(p: Node, o: Parcel) {
         0.115,
         0.062,
       ).rotation.z = s * 0.31;
-    gem(body, 0, 1.4, 0.68, gold, 0.093);
-    const tufts = new T.InstancedMesh(
-      new T.SphereGeometry(1, 5, 4),
-      mat(fur),
-      1400,
-    );
-    head.add(tufts);
-    tufts.count = 0;
-    const tuft = new T.Object3D();
-    for (let i = 0; i < 1400; i++) {
-      const a = i * 2.4,
-        v = 1 - i / 700,
-        k = Math.sqrt(1 - v * v),
-        x = k * cos(a),
-        z = k * sin(a);
-      if (z > 0.69 && v < 0.34) continue;
-      tuft.position.set(0.77 * x, 0.68 * v, 0.629 * z);
-      tuft.lookAt(x, v, z);
-      tuft.scale.set(0.018, 0.013, 0.053);
-      tuft.updateMatrix();
-      tufts.setMatrixAt(tufts.count++, tuft.matrix);
+    for (const sign of [-1, 1]) {
+      line(
+        body,
+        colors[o.finish],
+        0.036,
+        [0, 1.405, 0.687],
+        [0.174 * sign, 1.51, 0.71],
+        [0.254 * sign, 1.42, 0.674],
+        [0, 1.4, 0.69],
+      );
+      line(
+        body,
+        colors[o.finish],
+        0.036,
+        [0, 1.4, 0.686],
+        [0.097 * sign, 1.32, 0.69],
+        [0.176 * sign, 1.172, 0.624],
+      );
     }
+    ball(body, colors[o.finish], 0, 1.4, 0.715, 0.071, 0.081, 0.057);
   } else {
     ball(body, fur, 0, 1.365, 0.768, 0.377, 0.672, 0.384).rotation.x = 0.49;
     line(
@@ -229,12 +219,14 @@ function animal(p: Node, o: Parcel) {
     for (const front of [-1, 1]) {
       const leg = group(
         body,
-        s * (bear ? 0.575 : 0.3),
-        bear ? (front === 1 ? 1.25 : 0.41) : 1.04,
+        s * (bear ? (front === 1 ? 0.575 : 0.398) : 0.3),
+        bear ? (front === 1 ? 1.25 : 0.49) : 1.04,
         bear ? (front === 1 ? 0.039 : 0.35) : front * 0.656,
       );
       limbs.push(leg);
       if (bear) {
+        if (front === -1)
+          ball(leg, fur, -s * 0.061, 0.04, -0.048, 0.293, 0.312, 0.333);
         ball(
           leg,
           fur,
@@ -245,7 +237,18 @@ function animal(p: Node, o: Parcel) {
           front === 1 ? 0.49 : 0.29,
           0.325,
         ).rotation.x = -0.58;
-        ball(leg, "#fed7b8", 0, -0.328, 0.44, 0.169, 0.158, 0.126);
+        ball(leg, "#ebbc91", 0, -0.351, 0.46, 0.146, 0.122, 0.108);
+        for (const toe of [-1, 0, 1])
+          ball(
+            leg,
+            "#f2cba4",
+            toe * 0.098,
+            -0.2 - 0.03 * toe * toe,
+            0.49,
+            0.043,
+            0.054,
+            0.049,
+          );
       } else {
         ball(leg, fur, 0, -0.185, 0, 0.161, 0.399, 0.172);
         cyl(leg, fur, 0, -0.711, 0, 0.091, 0.52, 0.075);
@@ -295,7 +298,14 @@ function animal(p: Node, o: Parcel) {
       : 0.027 * sin(t * 1.8);
     body.position.z = lion ? -1.3 * (u > 0 ? (1 - u) ** 3 : 0) : 0;
     limbs.forEach((leg, i) => {
-      if (bear && i % 2) leg.rotation.y = (i < 2 ? 1 : -1) * w * 1.19;
+      if (bear && i % 2) {
+        const hug = Math.min(1, w * 1.45);
+        const reach = hug * hug * (3 - 2 * hug);
+        leg.rotation.y = (i < 2 ? 1 : -1) * reach * 0.77;
+        leg.rotation.x = -0.55 * reach;
+        leg.position.z = 0.039 + 0.54 * reach;
+        leg.position.x = (i < 2 ? -1 : 1) * (0.575 - 0.267 * reach);
+      }
       if (!bear)
         leg.rotation.x =
           sin(26 * u + (i === 1 || i === 2 ? pi : 0)) *
@@ -429,57 +439,6 @@ export function model(p: Node, o: Parcel): Motion {
             (u ? Math.max(0.01, Math.min(1, u * 3 - i * 0.068)) : 1),
         );
       });
-  }
-  if (id === "island" || id === "house") {
-    const island = id === "island";
-    cyl(p, "#119caa", 0, 0.084, 0, 1.82, 0.166, 1.77);
-    cyl(p, "#edd192", 0, 0.21, 0, 1.46, 0.134, 1.66);
-    const roof = group(p);
-    if (island) {
-      for (const [x, z, h] of [
-        [-0.76, -0.18, 1.92],
-        [0.54, -0.47, 1.67],
-        [0.93, 0.36, 1.07],
-      ])
-        palm(p, x, z, h);
-      for (const x of [-0.65, 0.25]) {
-        cyl(p, cream, x, 0.573, 0.757, 0.018, 0.67);
-        cyl(p, c, x, 0.99, 0.757, 0.018, 0.211, 0.4, 12);
-        box(p, cream, x, 0.37, 1, 0.246, 0.14, 0.47, 0.03);
-      }
-      for (let j = 0; j < 5; j++)
-        ring(p, cream, 0, 0.174, 0, 1.69 + j * 0.024, 0.006, true);
-    } else {
-      for (let i = 0; i < 2; i++) {
-        const level = group(
-          i ? roof : p,
-          i ? 0.19 : -0.22,
-          0.29 + i * 0.76,
-          -0.25,
-        );
-        box(level, c, 0, 0.369, 0, 2, 0.75, 1.25);
-        box(
-          level,
-          mat("#385667", 0.5, 0.11),
-          0,
-          0.36,
-          0.636,
-          1.78,
-          0.644,
-          0.05,
-        );
-        for (let j = -2; j <= 2; j++)
-          box(level, ink, j * 0.44, 0.36, 0.667, 0.024, 0.64, 0.066);
-        box(level, cream, 0, 0.76, 0, 2.34, 0.09, 1.53);
-        box(level, light("#ffc36a"), 0, 0.69, 0.678, 1.76, 0.019, 0.02);
-      }
-      palm(p, -1.21, 0.43, 1.24);
-      box(p, "#3de7e2", 0.14, 0.317, 0.878, 1.2, 0.068, 0.528);
-    }
-    return (t, u) => {
-      p.rotation.y = tau * u;
-      roof.position.y = 0.535 * sin(pi * u);
-    };
   }
   if (id === "earth") {
     const globe = group(p, 0, 1.39);
@@ -768,10 +727,12 @@ function everyday(p: Node, o: Parcel, c: string): Motion {
     };
   }
   if (id === "drum") {
+    const shell = surface("wood", "#9b593c", 1, 0.49),
+      skin = surface("hide", "#f9dbad", 1);
     for (const s of [-1, 1]) {
       cyl(
         p,
-        "#77321c",
+        shell,
         0,
         1 + s * 0.476,
         0,
@@ -779,10 +740,10 @@ function everyday(p: Node, o: Parcel, c: string): Motion {
         0.918,
         s > 0 ? 0.29 : 0.686,
       );
-      cyl(p, cream, 0, 1 + s * 0.935, 0, 0.715, 0.1);
+      cyl(p, skin, 0, 1 + s * 0.935, 0, 0.715, 0.1);
       ring(p, c, 0, 1 + s * 0.865, 0, 0.686, 0.059, true);
     }
-    for (let i = 0; i < 37; i++) {
+    for (let i = 0; i < 36; i++) {
       const a = (i * tau) / 36;
       line(
         p,
@@ -804,7 +765,16 @@ function everyday(p: Node, o: Parcel, c: string): Motion {
     );
     return (t, u) => {
       p.rotation.x = 0.213;
-      stick.rotation.z = -Math.abs(sin(31 * u)) * 0.69;
+      // Spectral onsets measured in the five-second Ajayi excerpt.
+      const hits = [
+        0.32, 0.88, 1.44, 1.64, 1.86, 2.08, 2.3, 2.5, 3.18, 3.3, 3.4, 3.6, 3.7,
+        3.8, 4.04, 4.26, 4.46, 4.74, 4.94,
+      ];
+      const distance = Math.min(...hits.map((t) => Math.abs(5 * u - t)));
+      const impact = 1 - T.MathUtils.smoothstep(distance, 0, 0.069);
+      stick.rotation.z = -0.36 + impact * 0.415;
+      stick.position.y = 2.235;
+      p.rotation.z = 0.024 * impact;
     };
   }
   if (id === "bag") {

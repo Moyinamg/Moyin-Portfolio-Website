@@ -45,7 +45,12 @@ function draft(kind: Kind): Parcel {
     sender: "",
     message: "",
     id: crypto.randomUUID(),
-    name: "",
+    name:
+      kind === "island"
+        ? "Moyin Island"
+        : kind === "house"
+          ? "Moyin Estate"
+          : "",
     plate: "MOYIN AMG",
     rims: "Silver",
     interior: "Cognac",
@@ -325,9 +330,9 @@ export default function GiftRoom({
       75,
     );
     const i = scenes.indexOf(selection);
-    if (i >= 0) {
+    if (i >= 0 || selection === "house" || selection === "island") {
       const img = new Image();
-      img.src = "/estate/set" + i + ".webp";
+      img.src = i < 0 ? "/gift-assets/bay.webp" : "/estate/set" + i + ".webp";
     }
     return () => clearTimeout(timer);
   }, [selection, p, room]);
@@ -440,38 +445,54 @@ export default function GiftRoom({
       sound.current = undefined;
     }
   }, [quiet, sfx]);
+  const giftAudio = useRef<HTMLAudioElement>();
+  useEffect(() => {
+    if (
+      (item.kind !== "drum" && item.kind !== "goat") ||
+      !room ||
+      quiet ||
+      !sfx
+    )
+      return;
+    const audio = new Audio(
+      item.kind === "goat"
+        ? "/gift-assets/goat.mp3"
+        : "/gift-assets/dundun.mp3",
+    );
+    audio.volume = 0.47;
+    giftAudio.current = audio;
+    return () => {
+      audio.pause();
+      giftAudio.current = undefined;
+    };
+  }, [item.kind, room, quiet, sfx]);
   function play() {
-    world.current?.reveal();
-    if (!sfx || quiet || !window.AudioContext) return;
+    world.current?.reveal(item.kind === "drum" ? giftAudio.current : undefined);
+    if (!sfx || quiet) return;
+    if (item.kind === "drum" || item.kind === "goat") {
+      const recording = giftAudio.current;
+      if (recording) {
+        recording.currentTime = 0;
+        void recording.play().catch(() => {});
+      }
+      return;
+    }
+    if (!window.AudioContext) return;
     const ctx = (sound.current ??= new AudioContext());
     void ctx.resume();
-    const drum = item.kind === "drum",
-      horn = item.kind === "keke",
-      goat = item.kind === "goat";
-    const notes = drum
-      ? [162, 111, 0, 184, 108, 0, 171, 193, 109]
-      : horn
-        ? [390, 0, 460]
-        : goat
-          ? [448, 420, 466, 392]
-          : [523, 659, 784, 1046];
+    const horn = item.kind === "keke";
+    const notes = horn ? [390, 0, 460] : [523, 659, 784, 1046];
     notes.forEach((hz, i) => {
       if (!hz) return;
       const osc = ctx.createOscillator(),
         gain = ctx.createGain(),
         at = ctx.currentTime + i * 0.164;
-      osc.type = horn || goat ? "triangle" : "sine";
+      osc.type = horn ? "triangle" : "sine";
       osc.frequency.setValueAtTime(hz, at);
-      osc.frequency.exponentialRampToValueAtTime(
-        drum ? hz * 0.42 : goat ? hz * 0.74 : hz,
-        at + 0.13,
-      );
+      osc.frequency.exponentialRampToValueAtTime(hz, at + 0.13);
       gain.gain.setValueAtTime(0.0001, at);
       gain.gain.linearRampToValueAtTime(0.065, at + 0.009);
-      gain.gain.exponentialRampToValueAtTime(
-        0.0001,
-        at + (drum || horn ? 0.16 : 0.57),
-      );
+      gain.gain.exponentialRampToValueAtTime(0.0001, at + (horn ? 0.16 : 0.57));
       osc.connect(gain).connect(ctx.destination);
       osc.start(at);
       osc.stop(at + 0.6);
@@ -576,9 +597,12 @@ export default function GiftRoom({
           key={"vista-" + item.kind}
           className="vista"
           style={{
-            backgroundImage: scenes.includes(item.kind)
-              ? "url(/estate/set" + scenes.indexOf(item.kind) + ".webp)"
-              : undefined,
+            backgroundImage:
+              item.kind === "house" || item.kind === "island"
+                ? "url(/gift-assets/bay.webp)"
+                : scenes.includes(item.kind)
+                  ? "url(/estate/set" + scenes.indexOf(item.kind) + ".webp)"
+                  : undefined,
           }}
         />
       )}
@@ -644,9 +668,19 @@ export default function GiftRoom({
               <p>Preparing your view…</p>
             ) : (
               <p>
-                {item.kind === "garden"
-                  ? "Drag to explore the garden"
-                  : "Drag to turn · Camera to zoom"}
+                {item.kind === "drum" ? (
+                  <a
+                    href="/gift-assets/credits.txt"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Drum · Bamidele S. Ajayi · CC BY-SA 4.0
+                  </a>
+                ) : item.kind === "garden" ? (
+                  "Drag to explore the garden"
+                ) : (
+                  "Drag to turn · Camera to zoom"
+                )}
               </p>
             )}
           </div>
@@ -811,25 +845,17 @@ export default function GiftRoom({
                   />
                   <label>
                     License plate
-                    <input
-                      value={p.plate}
-                      maxLength={12}
-                      required
-                      pattern=".*[A-Z0-9].*"
-                      onChange={(e) =>
-                        change({
-                          plate: e.target.value
-                            .toUpperCase()
-                            .replace(/[^A-Z0-9 -]/g, ""),
-                        })
-                      }
-                    />
+                    <input readOnly value="MOYIN AMG" />
                   </label>
                 </>
               )}
-              {["goat", "fireworks"].includes(p.kind) && (
+              {["goat", "fireworks", "house", "island"].includes(p.kind) && (
                 <label>
-                  {p.kind === "goat" ? "Name your goat" : "Celebration name"}
+                  {p.kind === "goat"
+                    ? "Name your goat"
+                    : p.kind === "fireworks"
+                      ? "Celebration name"
+                      : "Dedication"}
                   <input
                     maxLength={26}
                     value={p.name}
