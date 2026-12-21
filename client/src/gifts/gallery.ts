@@ -1,485 +1,350 @@
 import * as T from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { rooms, type Parcel } from "@shared/gifts";
+import { type Parcel } from "@shared/gifts";
+import { group, mesh, free, tex, pi } from "./shapes";
 import { model } from "./models";
-import {
-  group,
-  box,
-  ring,
-  light,
-  mesh,
-  cyl,
-  mat,
-  tex,
-  pi,
-  tau,
-  gold,
-  ink,
-  free,
-  label,
-  cream,
-  teal,
-} from "./shapes";
+import { goat, breakfast, roses } from "./estate";
 
-function atrium(scene: T.Scene) {
-  const sky = tex(2048, 1024, (c) => {
-    const g = c.createLinearGradient(0, 150, 0, 540);
-    for (const [k, v] of Object.entries({
-      0: "#101d3c",
-      0.51: "#447480",
-      0.77: "#efa179",
-      0.94: "#ffdd99",
-      1: "#a15246",
-    }))
-      g.addColorStop(+k, v);
-    c.fillStyle = g;
-    c.fillRect(0, 0, 2048, 1024);
-    for (let j = 0; j < 3; j++) {
-      c.beginPath();
-      c.moveTo(0, 1024);
-      for (let i = 0; i <= 2048; i++) {
-        const ridge =
-          9 * Math.sin(i * 0.039) +
-          3 * Math.cos(i * 0.112) +
-          1.1 * Math.sin(0.42 * i);
-        c.lineTo(i, 508 + j * 15 + ridge + 14 * Math.cos(i * 0.021 + j));
-      }
-      c.lineTo(2048, 1024);
-      c.fillStyle = ["#a86859", "#6b4951", "#263543"][j];
-      c.fill();
-    }
-  });
-  const dome = mesh(
-    scene,
-    new T.SphereGeometry(60, 64, 48),
-    new T.MeshBasicMaterial({ side: T.BackSide, map: sky }),
-    0,
-    0,
-    0,
-  );
-  dome.castShadow = false;
-  const stone = mat("#243e48", 0.37, 0.27),
-    gilt = mat(gold, 0.77, 0.23),
-    strip = light("#ffe7a8");
-  const floor = cyl(scene, stone, 0, -0.19, 0, 14, 0.22, 14, 96);
-  floor.receiveShadow = true;
-  for (const r of [3, 3.12, 6, 11.7])
-    ring(scene, gilt, 0, -0.08, 0, r, 0.024, true);
-  const portals: T.Object3D[] = [];
-  for (let i = 0; i < rooms.length; i++) {
-    const axis = group(scene);
-    axis.rotation.y = (i * tau) / 7;
-    const bay = group(axis, 0, 0, -9);
-    const trim = light(
-      [gold, "#ffd577", teal, "#ffc0aa", "#81e7b2", "#ebf5ff", "#ff8762"][i],
-    );
-    for (const s of [-1, 1]) {
-      if (i === 5) {
-        for (let j = 0; j < 4; j++) {
-          const rail = group(bay, s * (3.35 - j * 0.18), 0, -0.8 - j * 0.77);
-          box(rail, trim, 0, 1.5, 0, 0.055, 3, 0.048).rotation.z = 0.19 * s;
-          box(rail, trim, -s * 1.66, 3, 0, 2.78, 0.038, 0.04);
-        }
-      } else if (i === 2 || i === 3) {
-        const plant = group(bay, s * 3.14, 0.07, -0.32);
-        cyl(plant, gilt, 0, 0.33, 0, 0.43, 0.7, 0.29);
-        for (let j = 0; j < 12; j++) {
-          const leaf = group(plant, 0, 0.651);
-          leaf.rotation.y = j * 2.4;
-          leaf.rotation.x = 0.13 + j * 0.09;
-          const length = 0.84 + 0.22 * Math.cos(j * 3);
-          mesh(
-            leaf,
-            new T.SphereGeometry(1, 9, 8),
-            j % 2 ? "#22554c" : "#629c64",
-            0,
-            length,
-            0,
-          ).scale.set(0.116, length, 0.037);
-        }
-      } else if (i === 4) {
-        for (let j = 0; j < 9; j++)
-          box(
-            bay,
-            j % 2 ? trim : gilt,
-            s * 3.14,
-            0.3 + j * 0.26,
-            -0.2,
-            0.65,
-            0.052,
-            0.061,
-          ).rotation.z = j % 2 ? 0.62 : -0.62;
-      }
-      const side = group(bay, s * 4.41, 0, -1.31);
-      for (let j = 0; j < 6; j++) {
-        const x = s * (j * 0.142 - 0.38);
-        box(side, stone, x, 3, 0.13 * Math.cos(j), 0.139, 6, 1.95);
-        box(
-          side,
-          j === 0 ? strip : gilt,
-          x,
-          3,
-          1.06 + 0.13 * Math.cos(j),
-          0.026,
-          6,
-          0.035,
-        );
-      }
-      for (let j = 0; j < 4; j++) {
-        const h = 1.2 + 1.5 * Math.abs(Math.cos(j * 4 + i));
-        const x = s * (2.34 + 0.33 * j);
-        cyl(bay, gilt, x, 6 - h / 2, -1.7, 0.012, h);
-        cyl(bay, strip, x, 5.64 - h, -1.7, 0.045, 0.74);
-      }
-    }
-    for (let j = 0; j < 3; j++) {
-      const arch = group(bay, 0, 1, -1.3 - j * 0.44);
-      const r = 3.98 - j * 0.22;
-      mesh(arch, new T.TorusGeometry(r, 0.14, 10, 60, pi), stone, 0, 0, 0);
-      mesh(
-        arch,
-        new T.TorusGeometry(r, 0.024, 8, 60, pi),
-        j ? gilt : trim,
-        0,
-        0,
-        0.14,
-      );
-      for (const s of [-1, 1]) cyl(arch, stone, s * r, 0.0, 0, 0.14, 2);
-    }
-    const sign = label(
-      bay,
-      rooms[i].toUpperCase(),
-      0,
-      3.56,
-      -1.45,
-      2.25,
-      0.36,
-      ink,
-      cream,
-    );
-    sign.userData.room = i;
-    portals.push(sign);
-    cyl(bay, ink, 0, 0.015, 0, 3, 0.19, 3.12, 84);
-    cyl(bay, stone, 0, 0.15, 0, 2.86, 0.095, 2.92, 84);
-    for (const r of [2.5, 2.79, 3])
-      ring(
-        bay,
-        r === 2.79 ? trim : gilt,
-        0,
-        r === 3 ? 0.11 : 0.195,
-        0,
-        r,
-        0.019,
-        true,
-      );
-  }
-  const shadow = tex(128, 128, (c) => {
-    const g = c.createRadialGradient(64, 64, 2, 64, 64, 64);
-    g.addColorStop(0, "#050404eb");
-    g.addColorStop(1, "#05040400");
-    c.fillStyle = g;
-    c.fillRect(0, 0, 128, 128);
-  });
-  return { portals, shadow };
-}
-
-export function gallery(canvas: HTMLCanvasElement, visit: (r: number) => void) {
-  const gl = canvas.getContext("webgl2", {
-    antialias: !matchMedia("(pointer:coarse)").matches,
-  });
+export function gallery(canvas: HTMLCanvasElement) {
+  const gl = canvas.getContext("webgl2", { alpha: true, antialias: true });
   if (!gl) throw Error("WebGL unavailable");
   const info = gl.getExtension("WEBGL_debug_renderer_info");
-  const software =
+  const cpu =
     info &&
     /swiftshader|llvmpipe/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL));
-  const r = new T.WebGLRenderer({ canvas, context: gl, alpha: false });
+  const small = cpu || matchMedia("(pointer:coarse)").matches;
+  const renderer = new T.WebGLRenderer({ canvas, context: gl, alpha: true });
   const scene = new T.Scene(),
-    cam = new T.PerspectiveCamera(38, 1, 0.062, 90);
-  const small = !!software || matchMedia("(pointer:coarse)").matches;
-  const env = new RoomEnvironment(),
-    pm = new T.PMREMGenerator(r),
-    ref = pm.fromScene(env, 0.03, 0.1, 100, { size: small ? 64 : 128 });
-  env.dispose();
+    cam = new T.PerspectiveCamera(32, 1, 0.03, 62);
+  const pm = new T.PMREMGenerator(renderer),
+    studio = new RoomEnvironment();
+  const env = pm.fromScene(studio, 0.015, 0.1, 100, { size: small ? 64 : 128 });
   pm.dispose();
-  scene.environment = ref.texture;
-  const { portals, shadow } = atrium(scene);
-  const pivot = group(scene),
-    stage = group(pivot, 0, 0.21, -9),
-    turn = group(stage);
-  const shade = mesh(
-    stage,
-    new T.PlaneGeometry(4.85, 3.8),
-    new T.MeshBasicMaterial({
-      map: shadow,
-      transparent: true,
-      depthWrite: false,
-    }),
-    0,
-    0.002,
-    0,
-  );
-  shade.rotation.x = -pi / 2;
-  shade.castShadow = false;
-  const sun = new T.DirectionalLight("#ffe1bd", 2.12),
-    rim = new T.DirectionalLight("#93ffff", 1.45);
-  stage.add(sun, sun.target, rim, rim.target);
-  sun.position.set(3, 5, 4);
-  rim.position.set(-2, 4, -3);
-  r.shadowMap.enabled = !small;
-  sun.castShadow = !small;
+  studio.dispose();
+  scene.environment = env.texture;
+  renderer.toneMapping = T.ACESFilmicToneMapping;
+  const sun = new T.DirectionalLight("#ffe0ae", 3),
+    rim = new T.DirectionalLight("#ffdc9b", 3),
+    fill = new T.HemisphereLight("#fff6ec", "#765641", 0.84);
+  sun.position.set(-4, 6, 3);
+  rim.position.set(2, 3, -4);
+  scene.add(sun, rim, fill);
+  renderer.shadowMap.enabled = !cpu;
+  renderer.shadowMap.type = T.PCFSoftShadowMap;
+  sun.castShadow = true;
   Object.assign(sun.shadow.camera, {
-    left: -3,
-    right: 3,
+    left: -4,
+    right: 4,
     top: 4,
-    bottom: -3,
-    near: 0.1,
-    far: 14,
+    bottom: -4,
+    far: 18,
   });
-  sun.shadow.normalBias = 0.022;
-  sun.shadow.mapSize.set(1024, 1024);
-  const hemi = new T.HemisphereLight("#fff2e4", "#e49265", 1.13);
-  scene.add(hemi);
-  const specks = new T.BufferGeometry();
-  specks.setAttribute(
-    "position",
-    new T.Float32BufferAttribute(
-      Array.from({ length: 420 }, (_, i) =>
-        i % 3 === 1 ? Math.random() * 5 : Math.random() * 7 - 3.5,
-      ),
-      3,
-    ),
+  sun.shadow.normalBias = 0.014;
+  sun.shadow.mapSize.setScalar(small ? 512 : 1024);
+  const plane = mesh(
+    scene,
+    new T.PlaneGeometry(24, 24),
+    new T.ShadowMaterial({ opacity: 0.39 }),
+    0,
+    0,
+    0,
   );
-  const dust = new T.Points(
-    specks,
-    new T.PointsMaterial({
-      size: 0.023,
-      color: gold,
-      transparent: true,
-      opacity: 0.76,
-    }),
+  plane.rotation.x = -pi / 2;
+  plane.castShadow = false;
+  const table = group(scene);
+  const map = tex(256, 256, (c) => {
+    const a = c.createRadialGradient(128, 128, 6, 128, 128, 128);
+    a.addColorStop(0, "#160b05ed");
+    a.addColorStop(0.54, "#160b0599");
+    a.addColorStop(1, "#160b0500");
+    c.fillStyle = a;
+    c.fillRect(0, 0, 256, 256);
+  });
+  const shadow = mesh(
+    table,
+    new T.PlaneGeometry(1, 1),
+    new T.MeshBasicMaterial({ transparent: true, map, depthWrite: false }),
+    0,
+    0.003,
+    0,
   );
-  stage.add(dust);
-  let dirty = true;
-  let current = "",
-    motion: ReturnType<typeof model> | undefined,
-    opts: Parcel,
-    angle = -0.34,
-    to = 0,
+  shadow.rotation.x = -pi / 2;
+  shadow.castShadow = false;
+  const root = group(table);
+  const ribbons = group(scene);
+  // Only the explicit Confetti presentation uses this short ribbon fall.
+  for (let i = 0; i < 38; i++) {
+    const ribbon = mesh(
+      ribbons,
+      new T.PlaneGeometry(0.034, 0.096),
+      new T.MeshBasicMaterial({
+        color: ["#d1a253", "#ffebc2", "#698967"][i % 3],
+        side: T.DoubleSide,
+      }),
+      2.58 * Math.sin(i * 81),
+      0,
+      Math.cos(i * 21) + 1,
+    );
+    ribbon.castShadow = false;
+  }
+  let animation: ReturnType<typeof model> | undefined,
+    key = "",
+    p: Parcel,
+    reduced = false,
+    doors = false,
+    dirty = true,
+    active = false;
+  let spin = 0,
+    tilt = 0,
     zoom = 1,
-    walk = 0,
-    side = 0,
-    pitch = 0,
-    rotation = 0,
-    door = false,
-    start = -10,
-    clock = 0,
-    still = false;
-  let quality = software
-      ? 0.56
-      : Math.min(small ? 1.15 : 1.55, devicePixelRatio),
+    x = 0,
+    z = 0,
+    raf = 0,
     last = 0,
+    t = 0,
+    reveal = -20,
+    arrive = 0,
     w = 0,
     h = 0,
     slow = 0,
-    raf = 0;
-  function resize() {
+    ratio = cpu ? 0.67 : Math.min(devicePixelRatio, small ? 1.25 : 1.65);
+  const clamp = T.MathUtils.clamp;
+  function reset() {
+    x = z = tilt = spin = 0;
+    zoom = 1;
     dirty = true;
-    w = canvas.clientWidth;
-    h = canvas.clientHeight;
-    portals.forEach((o) => (o.visible = w >= 850));
-    r.setPixelRatio(quality);
-    r.setSize(w, h, false);
+  }
+  function update(room: number, o: Parcel, still: boolean, open: boolean) {
+    active = !!room;
+    dirty = true;
+    reduced = still;
+    if (doors !== open) arrive = t - 1;
+    doors = open;
+    p = o;
+    if (!active) {
+      key = "";
+      for (const c of [...root.children]) free(c);
+      return;
+    }
+    const id = [o.kind, o.finish, o.name, o.interior, o.rims, o.plate].join(
+      "|",
+    );
+    if (key === id) return;
+    if (key.startsWith(o.kind + "|") && !still)
+      canvas.animate([{ opacity: 0.6 }, { opacity: 1 }], { duration: 340 });
+    for (const c of [...root.children]) free(c);
+    if (!key.startsWith(o.kind + "|")) {
+      reset();
+      arrive = t;
+      reveal = -20;
+    }
+    key = id;
+    const wrap = group(root),
+      base = group(wrap);
+    animation =
+      o.kind === "goat"
+        ? goat(base, o)
+        : o.kind === "garri"
+          ? breakfast(base, o)
+          : o.kind === "garden"
+            ? roses(base, o)
+            : model(base, o);
+    animation(0, 0, doors);
+    const bb = new T.Box3().setFromObject(base),
+      size = bb.getSize(new T.Vector3()),
+      mid = bb.getCenter(new T.Vector3());
+    const custom = ["garden", "amg", "garri", "goat"].includes(p.kind);
+    if (!custom) {
+      const k = Math.min(2.5 / size.y, 3.5 / Math.max(size.x, size.z));
+      wrap.scale.setScalar(k);
+      wrap.position.set(-mid.x * k, -bb.min.y * k, -mid.z * k);
+    }
+    const car = p.kind === "amg",
+      animal = p.kind === "goat";
+    shadow.scale.set(
+      car ? 3.7 : animal ? 2.2 : 4,
+      car ? 6.6 : animal ? 3.6 : 3.6,
+      1,
+    );
+    shadow.visible = p.kind !== "garden";
+    shadow.rotation.z = car ? -0.78 : animal ? -1.05 : 0;
+    scene.environmentIntensity = car ? 0.87 : 0.38;
+    sun.intensity = car ? 1.1 : 2.15;
+    rim.intensity = animal ? 3 : 1.9;
+  }
+  function draw(ms: number) {
+    raf = requestAnimationFrame(draw);
+    if (
+      !active ||
+      !animation ||
+      document.hidden ||
+      ms - last < (cpu ? 125 : small ? 32 : 16)
+    )
+      return;
+    const dt = (ms - last) / 1000;
+    last = ms;
+    if (!reduced && dt > 0.055 && ++slow === 24 && ratio > 1) {
+      ratio = 1;
+      w = 0;
+    }
+    if (w !== canvas.clientWidth || h !== canvas.clientHeight) {
+      w = canvas.clientWidth;
+      h = canvas.clientHeight;
+      if (!w || !h) return;
+      renderer.setPixelRatio(ratio);
+      renderer.setSize(w, h, false);
+      cam.aspect = w / h;
+      dirty = true;
+    }
+    if (!dirty && reduced && p.kind !== "earth") return;
+    if (
+      !dirty &&
+      cpu &&
+      t - arrive > 1.92 &&
+      t - reveal > 7.5 &&
+      !["goat", "garden", "earth", "fish", "butterfly", "fireworks"].includes(
+        p.kind,
+      )
+    )
+      return;
+    dirty = false;
+    t += Math.min(0.24, dt);
+    const u = reduced
+      ? reveal > 0
+        ? 0.53
+        : 0
+      : clamp((t - reveal) / (p.kind === "amg" ? 7 : 5), 0, 1);
+    const car = p.kind === "amg",
+      meal = p.kind === "garri",
+      garden = p.kind === "garden",
+      animal = p.kind === "goat";
+    ribbons.visible = p.show === "Confetti" && !reduced && u > 0.03 && u < 1;
+    if (ribbons.visible)
+      ribbons.children.forEach((r, i) => {
+        r.position.y = 4.3 + (i % 7) * 0.21 - 8 * u;
+        r.rotation.set(i + 8 * u, i * 2 + 12 * u, u * 9);
+      });
+    const entrance = reduced ? 0 : Math.exp(-2.8 * (t - arrive));
+    const arc = Math.sin(pi * u);
+    if (car) {
+      shadow.rotation.z =
+        -0.78 - 0.49 * Math.sin(pi * clamp((u - 0.36) / 0.5, 0, 1));
+      shadow.position.x = -0.38 * arc;
+    } else shadow.position.x = 0;
+    table.rotation.y = spin + 0.28 * entrance;
+    animation(reduced ? 0 : t, u, doors);
+    sun.color.set(p.show === "Moonlight" ? "#bedfff" : "#ffecd2");
+    if (p.kind === "generator")
+      renderer.toneMappingExposure = u > 0.09 && u < 0.39 ? 0.12 : 1;
+    else renderer.toneMappingExposure = p.show === "Moonlight" ? 0.74 : 1;
+    const radius = car
+      ? Math.max(7.8, 9.55 / cam.aspect)
+      : meal
+        ? Math.max(5.1, 6.6 / cam.aspect)
+        : animal
+          ? Math.max(7.65, 6.4 / cam.aspect)
+          : garden
+            ? cam.aspect < 0.8
+              ? 7
+              : 5.7
+            : Math.max(7.4, 7.3 / cam.aspect);
+    const dist =
+      (radius *
+        (1 + 0.22 * entrance - (garden ? 0.38 : car ? -0.094 : 0.085) * arc)) /
+        zoom +
+      z;
+    const pitch =
+      (meal ? 0.39 : garden ? 0.12 : car ? 0.15 : 0.109) +
+      tilt +
+      (meal ? 0.3 : car ? -0.072 : 0.05) * arc;
+    const target = car
+      ? 0.81
+      : meal
+        ? 0.61
+        : animal
+          ? 1.14
+          : garden
+            ? 0.76
+            : 1.17;
+    cam.position.set(
+      x,
+      target + dist * Math.sin(pitch),
+      dist * Math.cos(pitch),
+    );
+    cam.lookAt(garden ? x * 0.82 : 0, target, 0);
     cam.setViewOffset(
       w,
       h,
-      w >= 850 ? -w * 0.153 : 0,
-      w < 850 ? h * 0.068 : h * 0.046,
+      0,
+      h *
+        (cam.aspect < 0.8
+          ? car
+            ? -0.032
+            : animal
+              ? -0.007
+              : 0.015
+          : h < 650
+            ? 0.091
+            : 0.036),
       w,
       h,
     );
+    renderer.render(scene, cam);
   }
-  function update(room: number, p: Parcel, reduced: boolean, opened: boolean) {
+  raf = requestAnimationFrame(draw);
+  function turn(a: number, b = 0) {
     dirty = true;
-    opts = p;
-    still = reduced;
-    door = opened;
-    const a = (room * tau) / 7;
-    if (pivot.rotation.y !== a) {
-      pivot.rotation.y = a;
-      to = a;
-      angle = a + Math.atan2(Math.sin(angle - a), Math.cos(angle - a));
-      side = walk = 0;
-    }
-    const key = [p.kind, p.finish, p.interior, p.rims, p.plate, p.name].join(
-      "|",
-    );
-    if (current === key) return;
-    current = key;
-    start = -10;
-    zoom = 1;
-    pitch = rotation = 0;
-    for (const child of [...turn.children]) free(child);
-    const wrap = group(turn),
-      root = group(wrap);
-    motion = model(root, p);
-    motion(0, 0, false);
-    const bounds = new T.Box3().setFromObject(root),
-      size = bounds.getSize(new T.Vector3()),
-      center = bounds.getCenter(new T.Vector3());
-    const scale = Math.min(
-      3 / size.y,
-      (p.kind === "amg" ? 4.81 : 3.65) / Math.max(size.x, size.z),
-    );
-    wrap.scale.setScalar(scale);
-    wrap.position.set(
-      -center.x * scale,
-      -bounds.min.y * scale,
-      -center.z * scale,
-    );
+    spin += a;
+    tilt = clamp(tilt + b, -0.085, 0.7);
   }
-  function frame(ms: number) {
-    raf = requestAnimationFrame(frame);
-    if (
-      document.hidden ||
-      !motion ||
-      ms - last < (software ? 220 : still ? 95 : small ? 32 : 16)
-    )
-      return;
-    const delta = (ms - last) / 1000;
-    last = ms;
-    if (delta > 0.052 && quality > 0.84 && ++slow > 20 && !still) {
-      quality = Math.max(0.81, quality - 0.25);
-      slow = 0;
-      resize();
-    }
-    if (w !== canvas.clientWidth || h !== canvas.clientHeight) resize();
-    if (!h || !w || (still && !dirty && opts.kind !== "earth")) return;
-    dirty = false;
-    clock += Math.min(0.6, delta);
-    const t = still ? 0 : clock,
-      u = still
-        ? start >= 0
-          ? 0.49
-          : 0
-        : Math.min(1, Math.max(0, (clock - start) / 4.6));
-    angle += (to - angle) * (still ? 1 : 1 - Math.exp(-delta * 6));
-    const dark = opts.kind === "generator" && u > 0.075 && u < 0.4;
-    scene.environmentIntensity = dark ? 0.1 : 0.91;
-    sun.intensity = dark ? 0 : 2;
-    rim.intensity = dark ? 0.2 : 1.48;
-    hemi.intensity = dark ? 0.12 : 1;
-    sun.color.set(opts.show === "Moonlight" ? "#aacaff" : "#ffe3bf");
-    dust.rotation.y = t * 0.053;
-    dust.position.y = opts.show === "Confetti" && u ? 3 - 5 * u : 0;
-    dust.material.size = opts.show === "Confetti" ? 0.055 : 0.02;
-    dust.material.color.set(opts.show === "Moonlight" ? teal : gold);
-    turn.rotation.y = rotation + 0.094 * Math.sin(t * 0.53);
-    motion(t, u, door);
-    const baseDistance =
-      w < 850
-        ? Math.max(10.8, ((opts.kind === "amg" ? 7.8 : 6.2) * h) / w)
-        : Math.max(9.2, (h / w) * 10);
-    const distance = Math.min(12, baseDistance) / zoom + walk;
-    cam.zoom = Math.min(1, 12 / baseDistance);
-    cam.updateProjectionMatrix();
-    const tilt =
-      0.192 +
-      pitch +
-      (["island", "slippers", "garden", "garri"].includes(opts.kind)
-        ? 0.306
-        : 0) +
-      (opts.kind === "island" ? 0.46 * Math.sin(pi * u) : 0);
-    const y = 1.45 + distance * Math.sin(tilt);
-    cam.position
-      .set(
-        side,
-        y,
-        -9 + distance * Math.cos(tilt) + Math.min(2, Math.abs(to - angle) * 2),
-      )
-      .applyAxisAngle(new T.Vector3(0, 1, 0), angle);
-    cam.lookAt(-9 * Math.sin(angle), 1.45, -9 * Math.cos(angle));
-    r.render(scene, cam);
-  }
-  raf = requestAnimationFrame(frame);
-  const clamp = T.MathUtils.clamp;
-  function move(x: number, y: number) {
+  function magnify(f: number) {
     dirty = true;
-    side = clamp(side + x, -4, 4);
-    walk = clamp(walk + y, -2, 3);
+    zoom = clamp(f * zoom, 0.8, 1.95);
   }
-  function spin(x: number, y = 0) {
+  function move(a: number, b: number) {
     dirty = true;
-    rotation += x;
-    pitch = clamp(pitch + y, -0.14, 0.82);
+    x = clamp(x + a, -2.1, 2.1);
+    z = clamp(z + b, -1.7, 2);
   }
-  function magnify(n: number) {
-    dirty = true;
-    zoom = clamp(zoom * n, 0.84, 1.9);
-  }
-  let x = 0,
-    y = 0,
-    travel = 0;
+  let px = 0,
+    py = 0;
   canvas.onpointerdown = (e) => {
     canvas.setPointerCapture(e.pointerId);
-    x = e.clientX;
-    y = e.clientY;
-    travel = 0;
+    px = e.clientX;
+    py = e.clientY;
   };
   canvas.onpointermove = (e) => {
-    if (canvas.hasPointerCapture(e.pointerId)) {
-      const dx = e.clientX - x,
-        dy = e.clientY - y;
-      travel += Math.abs(dx) + Math.abs(dy);
-      spin(dx * 0.012, dy * 0.005);
-      x = e.clientX;
-      y = e.clientY;
-    }
-  };
-  canvas.onpointerup = (e) => {
-    if (travel > 6) return;
-    const rect = canvas.getBoundingClientRect(),
-      ray = new T.Raycaster();
-    ray.setFromCamera(
-      new T.Vector2(
-        ((e.clientX - rect.left) * 2) / w - 1,
-        1 - ((e.clientY - rect.top) * 2) / h,
-      ),
-      cam,
-    );
-    const item = ray.intersectObjects(portals.filter((o) => o.visible))[0];
-    if (item && (item.object.userData.room * tau) / 7 !== to)
-      visit(item.object.userData.room);
+    if (!canvas.hasPointerCapture(e.pointerId)) return;
+    const a = e.clientX - px,
+      b = e.clientY - py;
+    if (p.kind === "garden") move(-a * 0.009, b * 0.008);
+    else turn(a * 0.01, b * 0.004);
+    px = e.clientX;
+    py = e.clientY;
   };
   canvas.onwheel = (e) => {
-    if (e.ctrlKey) return;
-    e.preventDefault();
-    magnify(e.deltaY < 0 ? 1.08 : 0.925);
+    if (!e.ctrlKey) {
+      e.preventDefault();
+      magnify(e.deltaY > 0 ? 0.91 : 1.1);
+    }
   };
   return {
     update,
-    spin,
+    spin: turn,
+    reset,
     move,
     magnify,
     reveal() {
       dirty = true;
-      start = still && start >= 0 ? -10 : clock;
-    },
-    reset() {
-      dirty = true;
-      zoom = 1;
-      side = walk = pitch = rotation = 0;
+      reveal = reduced && reveal > 0 ? -20 : t || 0.001;
     },
     dispose() {
       cancelAnimationFrame(raf);
+      canvas.onwheel = canvas.onpointerdown = canvas.onpointermove = null;
       sun.shadow.dispose();
-      ref.dispose();
+      env.dispose();
       free(scene);
-      r.dispose();
-      canvas.onwheel =
-        canvas.onpointerdown =
-        canvas.onpointermove =
-        canvas.onpointerup =
-          null;
+      renderer.dispose();
     },
   };
 }

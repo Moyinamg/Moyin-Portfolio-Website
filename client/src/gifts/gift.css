@@ -11,315 +11,388 @@
 }
 .gift-world,
 .gift-dialog {
-  --paper: #fff3da;
-  --sun: #ff5935;
-  --mint: #64f2dd;
-  --edge: clamp(18px, 5vw, 100px);
-  font-family: "Space Grotesk", sans-serif;
-  background: #101b23;
+  --paper: #faf5e9;
+  --moss: #233c30;
+  --edge: clamp(16px, 4vw, 72px);
+  font:
+    500 15px/1.5 "Space Grotesk",
+    sans-serif;
   color: var(--paper);
-  font-size: 15px;
 }
 .gift-world {
+  height: 100svh;
+  min-height: 564px;
   position: relative;
   isolation: isolate;
-  height: 100svh;
-  min-height: 620px;
   overflow: hidden;
-  background: radial-gradient(circle at 70% 32%, #305669, #10141b);
+  background: #261f17;
 }
-.gift-world canvas,
-.gift-world:before {
+.gift-world :is(header, nav, article, .actions, .quick),
+.gift-dialog header {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.gift-world :is(header, article),
+.gift-dialog header {
+  justify-content: space-between;
+}
+.gift-world :is(header, article) {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: -2;
-  cursor: grab;
-  touch-action: none;
-}
-.gift-world:before {
-  content: "";
-  background:
-    linear-gradient(90deg, #090e18f7, #090e18a8 27%, transparent 54%),
-    linear-gradient(
-      #0c1321b5,
-      transparent 23%,
-      transparent 63%,
-      #08101bec 88%,
-      #08101b
-    );
-  z-index: -1;
+  left: var(--edge);
+  right: var(--edge);
   pointer-events: none;
 }
+.gift-world header {
+  top: clamp(16px, 4vh, 44px);
+}
+.gift-world article {
+  bottom: 86px;
+  gap: 16px;
+}
+.gift-world article p {
+  font-size: 14px;
+  margin-top: 6px;
+  color: #f8f3e8;
+}
 .gift-world :is(a, button),
-.gift-dialog :is(button, a) {
+.gift-dialog :is(a, button) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  font-weight: 600;
-  min-height: 42px;
-  border-radius: 32px;
-  padding: 9px 16px;
-  border: 1px solid #fff3da56;
-  background: #0c1723c9;
+  border-radius: 40px;
+  padding: 10px 17px;
+  min-height: 43px;
   font-size: 14px;
+  line-height: 1.25;
+  pointer-events: auto;
+  background: #201d18c7;
+  color: #fffaf1;
+  backdrop-filter: blur(14px);
   transition:
-    color 0.2s,
-    background 0.2s;
+    background 0.25s,
+    transform 0.25s;
 }
-.gift-world svg:not([role]),
+.gift-world [aria-label="Gift sounds"],
+.gift-world [aria-label="Camera"] {
+  padding: 12px;
+}
+.gift-world svg,
 .gift-dialog button svg {
   width: 18px;
   height: 18px;
 }
-.gift-world :is(header, nav, .actions, aside),
-.gift-dialog header {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.gift-world > header,
-.gift-dialog header {
-  justify-content: space-between;
-}
-.gift-world > header {
-  padding: clamp(14px, 4vh, 42px) var(--edge);
-}
-.gift-world article {
-  position: absolute;
-  top: 46%;
-  transform: translateY(-50%);
-  left: var(--edge);
-  width: 34%;
-  max-width: 520px;
-}
-.gift-world small,
-.gift-dialog h3 {
-  color: var(--mint);
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  font-weight: bold;
-  font-size: 12px;
-}
-.gift-world i {
-  width: 32px;
-  height: 1px;
-  background: currentColor;
+.gift-world .send {
+  color: #1d3025;
+  background: var(--paper);
+  font-weight: 700;
+  padding: 15px 24px;
 }
 .gift-world h1,
 .gift-dialog h2 {
   font:
-    normal clamp(52px, min(7.5vw, 11vh), 142px)/1.04 Universe,
-    sans-serif;
-  text-transform: uppercase;
+    normal clamp(30px, 3.6vw, 56px)/1.03 Georgia,
+    serif;
+  letter-spacing: -0.045em;
   text-wrap: balance;
-  margin: 22px 0;
-  letter-spacing: -0.02em;
 }
-.gift-world h1 span {
-  color: var(--sun);
-}
-.gift-world article p {
-  max-width: 31ch;
-  font-size: clamp(15px, 1.35vw, 22px);
-  line-height: 1.48;
-}
-.gift-world .actions {
-  margin-top: 24px;
-  flex-wrap: wrap;
-}
-.gift-world .send,
-.gift-dialog .send {
-  background: var(--sun);
-  color: #100d0b;
-  border-color: var(--sun);
-  padding: 12px 20px;
-  font-weight: 700;
-}
-.gift-world aside {
+.gift-world canvas,
+.gift-world:before,
+.pan,
+.vista {
   position: absolute;
-  left: 65%;
-  transform: translateX(-50%);
-  bottom: 23%;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.gift-world canvas {
+  touch-action: none;
+  cursor: grab;
+  z-index: -2;
+}
+.gift-world:before {
+  content: "";
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    #21190847,
+    transparent 20%,
+    transparent 57%,
+    #17130dce 88%,
+    #19160ff2
+  );
+}
+.pan,
+.vista {
+  overflow: auto;
+  scrollbar-width: none;
+  z-index: -3;
+}
+.vista {
+  background: radial-gradient(ellipse at 50% 26%, #d1b997, #765640 55%, #201913)
+    center/cover;
+  animation: arrive 0.85s ease-out;
+}
+.villa {
+  height: 100%;
+  width: max(100%, 145svh, 860px);
+  position: relative;
+  background: url(/estate/villa.webp) center/100% 100% no-repeat;
+  animation: arrive 1.35s ease-out;
+}
+@keyframes arrive {
+  from {
+    opacity: 0.18;
+    transform: scale(1.05);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.gift-world .villa button {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-size: 13px;
+  padding: 9px 13px;
+  min-height: 34px;
   white-space: nowrap;
 }
-.gift-world .bays {
-  position: absolute;
-  bottom: 78px;
-  left: var(--edge);
-  right: var(--edge);
-  border-top: 1px solid #fff3da4a;
-  justify-content: space-between;
-  overflow-x: auto;
-  scrollbar-width: thin;
-  padding: 7px 0;
+.villa button span {
+  width: 8px;
+  height: 8px;
+  border-radius: 12px;
+  background: #fff3cf;
+  box-shadow: 0 0 0 4px #fff3cf35;
 }
-.gift-world .bays button {
-  white-space: nowrap;
-  background: none;
-  border: 0;
-  border-radius: 0;
-  padding: 8px 3px;
-}
-.gift-world button[aria-current],
-.gift-world button[aria-pressed="true"] {
-  color: var(--mint);
-}
-.gift-world :is(a, button):hover,
-.gift-dialog :is(button, a):hover {
-  color: #0c1723;
-  background: var(--paper);
-}
-.gift-world :focus-visible,
-.gift-dialog :focus-visible {
-  outline: 3px solid var(--mint);
-  outline-offset: 2px;
+.gift-world .quick {
+  display: none;
 }
 .gift-dialog {
   position: fixed;
+  max-height: 86svh;
   margin: auto auto auto var(--edge);
-  width: min(410px, 90vw);
-  max-height: 85svh;
-  padding: 0 22px 22px;
-  border: 1px solid #fff3da52;
-  border-radius: 19px;
+  width: min(430px, 92vw);
+  padding: 0 24px 24px;
   overflow: auto;
   overscroll-behavior: contain;
-  box-shadow: 0 22px 78px #0006;
+  background: var(--paper);
+  color: #28251c;
+  border: 0;
+  border-radius: 18px;
+  box-shadow: 0 14px 70px #12090044;
   overflow-wrap: anywhere;
 }
+.gift-dialog[open] {
+  animation: note 0.32s ease-out;
+}
+@keyframes note {
+  from {
+    opacity: 0.35;
+    transform: translateY(18px);
+  }
+}
 .gift-dialog::backdrop {
-  background: #07111938;
+  background: #1d160e38;
 }
 .gift-dialog header {
   position: sticky;
   top: 0;
-  background: #101b23;
-  padding: 20px 0;
+  background: var(--paper);
+  padding: 21px 0 12px;
   z-index: 1;
 }
 .gift-dialog h2 {
-  font-size: 38px;
-  margin: 0;
+  font-size: 35px;
 }
-.gift-dialog button {
-  margin: 3px;
-  padding: 9px 12px;
-}
-.gift-dialog section,
-.gift-dialog label,
-.gift-dialog p,
 .gift-dialog h3 {
-  display: block;
+  font:
+    normal 22px Georgia,
+    serif;
   margin: 14px 0;
 }
-.gift-dialog section {
-  border-top: 1px solid #fff3da36;
-  padding-top: 12px;
-}
-.gift-dialog :is(input, textarea, select) {
-  width: 100%;
-  margin-top: 5px;
+.gift-dialog :is(label, section, p) {
   display: block;
-  background: #fff3da;
-  color: #141518;
-  padding: 10px;
-  border-radius: 8px;
+  margin: 13px 0;
+}
+.gift-dialog section {
+  margin-top: 22px;
+}
+.gift-dialog :is(button, a) {
+  color: var(--moss);
+  background: #e8e6d9;
+  margin: 3px 3px 3px 0;
+  min-height: 40px;
+  padding: 9px 13px;
+}
+.gift-dialog :is(select, input, textarea) {
+  display: block;
+  width: 100%;
+  border: none;
+  border-radius: 9px;
+  padding: 11px;
+  background: #fffdf6;
+  margin-top: 5px;
   font-size: 16px;
 }
+.gift-dialog textarea,
 .gift-dialog blockquote {
   white-space: pre-wrap;
-  border-left: 2px solid var(--sun);
-  padding-left: 12px;
+  font:
+    italic 20px/1.6 Georgia,
+    serif;
+  padding: 16px;
+}
+.gift-dialog .send,
+.gift-world [aria-pressed="true"] {
+  color: var(--paper);
+  background: var(--moss);
+}
+.gift-world :is(button, a):hover,
+.gift-dialog :is(button, a):hover {
+  background: #4e664c;
+  color: white;
+}
+.gift-world :focus-visible,
+.gift-dialog :focus-visible {
+  outline: 3px solid #deae50;
+  outline-offset: 2px;
 }
 .gift-dialog button:disabled {
-  opacity: 0.55;
+  opacity: 0.54;
 }
-@media (max-width: 849px) {
-  .gift-world {
-    min-height: 710px;
-  }
-  .gift-world:before {
-    background: linear-gradient(
-      #09142199,
-      transparent 23%,
-      transparent 46%,
-      #09111bed 65%,
-      #09111b 85%
-    );
-  }
+.gift-world .actions {
+  flex-wrap: wrap;
+}
+@media (max-width: 960px) {
   .gift-world article {
-    top: auto;
-    bottom: 137px;
-    width: 90%;
-    transform: none;
-    max-width: none;
+    flex-direction: column;
+    align-items: flex-start;
+    bottom: 74px;
+    gap: 11px;
   }
-  .gift-world article p {
-    font-size: 14px;
-    max-width: 43ch;
-  }
-  .gift-world h1 {
-    font-size: clamp(30px, 7vw, 52px);
-    margin: 7px 0;
-  }
-  .gift-world h1 br {
-    display: none;
-  }
-
   .gift-world .actions {
-    margin-top: 10px;
+    gap: 6px;
+  }
+  .gift-world .quick {
+    display: flex;
+    position: absolute;
+    left: var(--edge);
+    right: var(--edge);
+    top: 78px;
     gap: 4px;
+    flex-wrap: wrap;
   }
-  .gift-world aside {
-    top: 12%;
-    bottom: auto;
-    left: 50%;
-    gap: 3px;
+  .gift-world .quick button {
+    font-size: 12px;
+    min-height: 36px;
+    padding: 8px 11px;
   }
-
   .gift-world :is(a, button),
   .gift-world .send {
     font-size: 13px;
-    padding: 9px 11px;
-    gap: 5px;
+    padding: 10px 12px;
   }
-  .gift-world small {
-    font-size: 10px;
-  }
-  .gift-world .bays {
-    bottom: 68px;
-    gap: 22px;
+  .gift-world article p {
+    font-size: 13px;
+    margin-top: 4px;
   }
   .gift-dialog {
     margin: auto;
   }
+  .gift-world:before {
+    background: linear-gradient(
+      #24190863,
+      transparent 23%,
+      transparent 51%,
+      #19140ef5 86%
+    );
+  }
+}
+@media (max-width: 425px) {
+  .gift-world article h1 {
+    font-size: 26px;
+  }
+  .gift-world .actions button {
+    font-size: 12px;
+    padding: 9px;
+  }
+  .gift-world article p {
+    max-width: 37ch;
+  }
+  .gift-world header {
+    top: 14px;
+  }
+}
+.gift-world[data-still="true"] :is(.villa, .vista, dialog) {
+  animation: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  .gift-world *,
-  .gift-dialog * {
+  .gift-world * {
+    animation: none !important;
     transition: none !important;
   }
 }
-@media (min-width: 850px) {
-  .gift-world aside {
-    bottom: max(19%, 148px);
-  }
+.gift-world article {
+  animation: note 0.55s ease-out;
 }
-@media (max-width: 849px) {
-  .gift-world aside {
-    top: 84px;
-  }
-  .gift-world .actions {
-    max-width: 100%;
-  }
+.gift-world[data-still="true"] article {
+  animation: none;
 }
-
-.gift-world[data-still="true"] * {
+.gift-world:has(dialog[open]) article {
+  visibility: hidden;
+}
+.gift-world:has(dialog[open]) canvas {
+  transform: translateX(14%) scale(0.84);
+}
+.gift-world canvas {
+  transition: transform 0.5s ease;
+}
+.gift-world[data-still="true"] canvas {
   transition: none;
+}
+@media (max-width: 960px) {
+  .gift-world:has(dialog[open]) canvas {
+    transform: none;
+  }
+}
+.gift-world[data-room="hall"] ~ .booth .dock.raised {
+  top: auto;
+  bottom: 12px;
+}
+@media (max-height: 650px) and (min-width: 650px) {
+  .gift-world article {
+    bottom: 75px;
+    flex-direction: row;
+    align-items: center;
+  }
+  .gift-world article p {
+    display: none;
+  }
+  .gift-world article h1 {
+    max-width: 40vw;
+    font-size: 25px;
+  }
+  .gift-world .actions button {
+    padding: 9px;
+    font-size: 12px;
+  }
+}
+.gift-dialog[aria-label="Delivered"] h3 {
+  font-size: 30px;
+  font-style: italic;
+}
+.gift-dialog[aria-label="Review"] blockquote {
+  background: #fffdf5;
+  border-radius: 12px;
+}
+@media (max-height: 563px) and (orientation: landscape) {
+  .gift-world { min-height: 100svh; }
+  .gift-world header { top: 8px; }
+  .gift-world article { bottom: 66px; flex-direction: row; align-items: center; }
+  .gift-world article h1 { font-size: 21px; max-width: 32vw; }
+  .gift-world article p, .gift-world .quick { display: none; }
+  .gift-world .actions { justify-content: flex-end; gap: 4px; }
+  .gift-world .actions button { font-size: 11px; padding: 8px; min-height: 36px; }
 }

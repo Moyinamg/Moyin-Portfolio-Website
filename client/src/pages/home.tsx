@@ -250,6 +250,7 @@ export default function Home() {
                 </Button>
               ))}
             </div>
+            <GiftLink href="/gift-room" onClick={()=>setMobileMenuOpen(false)} className="ml-auto md:ml-0 px-3 py-2 rounded-full text-sm font-semibold bg-[#151a2d] text-[#fff9e8] hover:text-[#20e6d6]">Gift Room</GiftLink>
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
                className="md:hidden p-2 text-[#151a2d] hover:bg-[#20e6d6] rounded-md"
@@ -856,6 +857,10 @@ export default function Home() {
       </section>
 
       {/* FOOTER */}
+      <GiftLink href="/gift-room" className="group flex flex-wrap items-center justify-between gap-4 bg-[#ffd84d] text-[#151a2d] py-9 px-[7vw] border-y-2 border-[#151a2d]">
+        <span className="font-display text-xl sm:text-3xl font-bold">One last stop? I left the Gift Room open.</span>
+        <span className="rounded-full bg-[#151a2d] px-5 py-3 text-[#fff9e8] group-hover:text-[#20e6d6]">Take a look →</span>
+      </GiftLink>
       <footer className="border-t-2 border-[#fff9e8]/20 bg-[#151a2d] py-10 text-[#fff9e8] md:py-12" data-testid="footer">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-8 mb-8">

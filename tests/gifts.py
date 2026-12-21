@@ -29,7 +29,9 @@ def check(browser, width):
     p.locator(".choices .accent").click()
     audio = p.locator("audio").first.element_handle()
     start = audio.evaluate("a=>a.currentTime")
-    p.get_by_role("link", name="Gift Room").click()
+    links = p.locator('a[href="/gift-room"]')
+    assert links.count() == 3
+    links.nth({1280: 0, 768: 1, 390: 2}[width]).click()
     p.wait_for_selector(".gift-world h1")
     click("Explore")
     assert p.locator(".gift-dialog section button").count() == 26
@@ -50,6 +52,7 @@ def check(browser, width):
     assert p.evaluate("document.body.scrollWidth") <= width
     click("Close")
     assert audio.evaluate("a=>a.isConnected && !a.paused && a.currentTime") > start
+    click("Gift Room")
     p.get_by_role("link", name="Portfolio", exact=True).click()
     p.wait_for_selector(".gift-world", state="detached")
     assert audio.evaluate("a=>a.isConnected && !a.paused && a.currentTime") > start
