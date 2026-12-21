@@ -222,7 +222,7 @@
   color: var(--paper);
   background: var(--moss);
 }
-.gift-world :is(button, a):hover,
+.gift-world:where(:not([data-room="hall"])) :is(button, a):hover,
 .gift-dialog :is(button, a):hover {
   background: #4e664c;
   color: white;

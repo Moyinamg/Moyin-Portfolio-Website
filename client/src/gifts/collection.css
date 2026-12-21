@@ -316,7 +316,7 @@
 }
 @keyframes letter {
   from {
-    opacity: 0;
+    opacity: 0.75;
     letter-spacing: 0.015em;
     transform: translateY(12px);
   }

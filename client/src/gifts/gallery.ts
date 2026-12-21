@@ -174,6 +174,9 @@ export function gallery(canvas: HTMLCanvasElement) {
     sun.intensity = car ? 1.1 : 2.15;
     rim.intensity = animal ? 3 : 1.9;
   }
+  // Avoid queuing costly software frames behind an unfinished render.
+  let pending: WebGLSync | null = null;
+  const context = gl;
   function draw(ms: number) {
     raf = requestAnimationFrame(draw);
     if (
@@ -183,6 +186,12 @@ export function gallery(canvas: HTMLCanvasElement) {
       ms - last < (cpu ? 125 : small ? 32 : 16)
     )
       return;
+    if (pending) {
+      if (context.clientWaitSync(pending, 0, 0) === context.TIMEOUT_EXPIRED)
+        return;
+      context.deleteSync(pending);
+      pending = null;
+    }
     const dt = (ms - last) / 1000;
     last = ms;
     if (!reduced && dt > 0.055 && ++slow === 24 && ratio > 1) {
@@ -296,6 +305,7 @@ export function gallery(canvas: HTMLCanvasElement) {
       h,
     );
     renderer.render(scene, cam);
+    if (cpu) pending = context.fenceSync(context.SYNC_GPU_COMMANDS_COMPLETE, 0);
   }
   raf = requestAnimationFrame(draw);
   function turn(a: number, b = 0) {
@@ -346,6 +356,7 @@ export function gallery(canvas: HTMLCanvasElement) {
     },
     dispose() {
       cancelAnimationFrame(raf);
+      if (pending) context.deleteSync(pending);
       canvas.onwheel = canvas.onpointerdown = canvas.onpointermove = null;
       sun.shadow.dispose();
       env.dispose();
