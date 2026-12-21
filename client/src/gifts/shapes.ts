@@ -210,3 +210,25 @@ export function free(root: Node) {
   });
   root.removeFromParent();
 }
+
+export function instances(
+  p: Node,
+  geo: T.BufferGeometry,
+  n: number,
+  setup: (m: T.Object3D, i: number) => string,
+) {
+  const a = new T.InstancedMesh(
+    geo,
+    new T.MeshStandardMaterial({ roughness: 0.79, side: T.DoubleSide }),
+    n,
+  );
+  const m = new T.Object3D();
+  for (let i = 0; i < n; i++) {
+    const color = setup(m, i);
+    m.updateMatrix();
+    a.setMatrixAt(i, m.matrix);
+    a.setColorAt(i, new T.Color(color));
+  }
+  p.add(a);
+  return a;
+}

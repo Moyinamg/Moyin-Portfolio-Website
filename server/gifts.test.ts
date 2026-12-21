@@ -60,6 +60,11 @@ test("gift gateway and Apps Script contract with in-memory Google service double
   const parcel = {
     id,
     kind: "bear",
+    answers: [
+      { id: 0, answer: "Abuja" },
+      { id: 1, answer: "Cassava" },
+    ],
+    ownerName: "Sunset",
     finish: "Coral",
     show: "Moonlight",
     sender: "hidden",
@@ -70,8 +75,21 @@ test("gift gateway and Apps Script contract with in-memory Google service double
     interior: "Red",
     rims: "Gold",
   };
-  assert.equal(kinds.length, 26);
-  assert.equal(new Set(kinds.map((k) => gifts[k][0])).size, 26);
+  assert.equal(kinds.length, 25);
+  assert.equal(new Set(kinds.map((k) => gifts[k][0])).size, 25);
+  for (const answers of [
+    undefined,
+    [],
+    [parcel.answers[0]],
+    [parcel.answers[0], parcel.answers[0]],
+    [parcel.answers[0], { id: 1, answer: "Rice" }],
+  ]) {
+    assert.equal((await post("send", { ...parcel, answers })).status, 400);
+  }
+  assert.equal(
+    (await post("send", { ...parcel, kind: "bag", finish: "Navy" })).status,
+    400,
+  );
   delete process.env.GIFT_SCRIPT_URL;
   assert.equal((await post("send", parcel)).status, 503);
   process.env.GIFT_SCRIPT_URL = "https://script.google.com/macros/s/test/exec";
@@ -116,6 +134,8 @@ test("gift gateway and Apps Script contract with in-memory Google service double
   };
   const items = await vault("list");
   assert.equal(items.length, 1);
+  assert.equal(items[0].ownerName, "Sunset");
+  assert.equal(items[0].answers, undefined);
   assert.equal(items[0].sender, "");
   assert.equal(items[0].opened, false);
   for (const op of ["opened", "favorite", "archived"])

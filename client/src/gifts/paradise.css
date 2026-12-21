@@ -1,0 +1,255 @@
+.gift-world .premiere {
+  isolation: isolate;
+  overflow: hidden;
+}
+.gift-world .premiere::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: center 59% / cover url("/gift-assets/bay.webp");
+  opacity: 0.36;
+  animation: coast 2.6s ease-out both;
+}
+@keyframes coast {
+  from {
+    transform: scale(1.23) translateY(4%);
+  }
+}
+.gift-world .premiere span {
+  font-size: clamp(68px, 11vw, 164px);
+  font-style: italic;
+}
+.gift-world .caption h1 {
+  margin-bottom: 12px;
+}
+.difficulty {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-size: 13px;
+  margin-bottom: 24px;
+}
+.difficulty span {
+  font-size: 10px;
+  letter-spacing: 3px;
+}
+.gift-dialog .challenge progress {
+  accent-color: var(--moss);
+  width: 100%;
+  height: 7px;
+  display: block;
+  margin-top: 10px;
+}
+.gift-dialog .challenge h3,
+.gift-dialog .award h3 {
+  font-size: clamp(23px, 4vw, 32px);
+  line-height: 1.15;
+}
+.gift-dialog .challenge button {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  text-align: left;
+  margin: 8px 0;
+  border-radius: 9px;
+  transition: transform 0.2s;
+}
+.gift-dialog .challenge button b {
+  font-size: 12px;
+  opacity: 0.7;
+}
+.gift-dialog .challenge button:hover {
+  transform: translateX(3px);
+}
+.gift-dialog .challenge p,
+.gift-dialog .award small {
+  font-size: 14px;
+}
+.gift-dialog .award {
+  text-align: center;
+  padding: 20px 12px;
+  background: #e7ebde;
+  border-radius: 60% 60% 10px 10px / 24px 24px 10px 10px;
+}
+.gift-dialog .award img,
+.wrapping img {
+  object-fit: contain;
+  width: 100%;
+  height: min(26svh, 205px);
+  margin: auto;
+  animation: take-key 0.86s cubic-bezier(0.23, 0.93, 0.41, 1.25);
+}
+@keyframes take-key {
+  from {
+    opacity: 0;
+    transform: perspective(550px) rotateY(-64deg) scale(0.32);
+  }
+}
+.gift-dialog .rooms {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.gift-dialog .rooms button[aria-pressed="true"] {
+  color: white;
+  background: var(--moss);
+}
+.gift-world .actions select,
+.gift-world .served {
+  padding: 10px;
+  border-radius: 9px;
+  color: #18342d;
+  background: #fffbee;
+  font-size: 13px;
+}
+.wrapping {
+  --paper-fold: #315a4a;
+  position: relative;
+  margin: 14px auto;
+  width: min(210px, 65%);
+  overflow: hidden;
+  border-radius: 8px;
+}
+.wrapping[data-level="5"] {
+  --paper-fold: #283540;
+}
+.wrapping[data-level="4"] {
+  --paper-fold: #4d696a;
+}
+.wrapping img {
+  height: min(18svh, 133px);
+}
+.wrapping i,
+.wrapping b {
+  position: absolute;
+  inset: 0 50% 0 0;
+  background: var(--paper-fold);
+  border-right: 6px solid #eed9ad;
+  animation: wrap-left 0.56s ease-in 0.78s both;
+}
+.wrapping b {
+  inset: 0 0 0 50%;
+  border-right: 0;
+  border-left: 6px solid #eed9ad;
+  animation-name: wrap-right;
+}
+.wrapping:after {
+  content: "";
+  position: absolute;
+  inset: 46% 0;
+  background: #eed9ad;
+  animation: wrap-left 0.32s ease-out 1.29s both;
+}
+@keyframes wrap-left {
+  from {
+    transform: translateX(-101%);
+  }
+}
+@keyframes wrap-right {
+  from {
+    transform: translateX(101%);
+  }
+}
+.wrapping[data-flight="true"] {
+  animation: pass-gift 0.85s ease-in both;
+}
+@keyframes pass-gift {
+  to {
+    transform: translateY(-38px) scale(0.3);
+    opacity: 0.32;
+  }
+}
+.gift-dialog .thank {
+  font: 78px Georgia;
+  color: var(--moss);
+  animation: take-key 0.75s ease-out;
+}
+@media (max-width: 960px), (max-height: 660px) {
+  .gift-world .caption h1 {
+    margin-bottom: 5px;
+  }
+  .difficulty {
+    margin-bottom: 9px;
+    font-size: 11px;
+    gap: 7px;
+  }
+  .gift-world .actions select {
+    font-size: 12px;
+    max-width: 114px;
+  }
+}
+@media (max-width: 760px) {
+  .difficulty {
+    justify-content: center;
+  }
+}
+.gift-world[data-still="true"]
+  :is(.wrapping, .wrapping *, .award img, .thank, .premiere)::after,
+.gift-world[data-still="true"]
+  :is(.wrapping, .wrapping *, .award img, .thank, .premiere) {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wrapping:after,
+  .premiere:before {
+    animation: none;
+  }
+}
+.gift-world .actions select {
+  pointer-events: auto;
+  cursor: pointer;
+}
+.gift-world[data-room="generator"] .vista {
+  background: radial-gradient(
+    ellipse at 50% 28%,
+    #50616a,
+    #152730 66%,
+    #101415
+  );
+}
+.gift-world[data-room="generator"] .vista:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 50% 29%,
+    #fff3cf,
+    #665c45 68%,
+    #17202d
+  );
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.gift-world[data-powered="true"] .vista:after {
+  opacity: 0.87;
+  transition-delay: 0.76s;
+}
+.gift-world[data-still="true"] .vista:after {
+  transition: none;
+}
+.gift-world[data-room="broom"] .vista {
+  background: #b19b76;
+}
+.gift-world[data-room="fish"] .vista {
+  background: radial-gradient(ellipse at 50% 12%, #83c7bf, #103544 73%);
+}
+.gift-world[data-room="fireworks"] .vista,
+.gift-world[data-room="earth"] .vista {
+  background: #0c1724;
+}
+.gift-world[data-room="jet"] .vista {
+  background: linear-gradient(#406886, #d0e2e3 68%, #506472);
+}
+.gift-world[data-room="fan"] .vista,
+.gift-world[data-room="peacock"] .vista,
+.gift-world[data-room="flowers"] .vista {
+  background: radial-gradient(ellipse at 50% 28%, #849981, #183a32);
+}
+
+.gift-world .premiere em {
+  animation-delay: 0.14s;
+}
+.gift-world .premiere em:last-child {
+  animation-delay: 0.38s;
+}

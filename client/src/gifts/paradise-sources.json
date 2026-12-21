@@ -1,0 +1,220 @@
+[
+  {
+    "source": "https://polyhaven.com/a/portable_generator",
+    "authors": {
+      "James Ray Cock": "All"
+    },
+    "files": [
+      [
+        "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/portable_generator/portable_generator_1k.gltf",
+        "d5afe27834f824dfe753391713c45be03479e8100831f320796030531f61b848"
+      ],
+      [
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/portable_generator/portable_generator_spec_1k.jpg",
+        "acf30e81c367898eb846f353d77e404f6831ac23bf071e0e718fddb8881b86cb"
+      ],
+      [
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/portable_generator/portable_generator_nor_gl_1k.jpg",
+        "8a868edab1a2f5ffa50b2b1680c2c342491b3eeeac443734178c445c7286c25d"
+      ],
+      [
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/portable_generator/portable_generator_diff_1k.jpg",
+        "32acc300105a2df2290d872889b24e1b29ff1ca2c56c0a0cf8fbba0c5966a063"
+      ],
+      [
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/portable_generator/portable_generator_arm_1k.jpg",
+        "10236e967baddd90ec7d4ab68969b06fb419f98782a2796db94edc0249b0dad2"
+      ],
+      [
+        "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/portable_generator/portable_generator.bin",
+        "fb7dcfedec1331ad541569e4ca8d4157284b2164084b7fe5a97928d4abc0ea2d"
+      ]
+    ],
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "https://polyhaven.com/a/dining_table",
+    "authors": {
+      "Aron \u0141yczek": "All"
+    },
+    "files": [
+      [
+        "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/dining_table/dining_table_1k.gltf",
+        "6af2b850b0524d364b4c89869c6c70112b8d340317a256cf35fbe739040654c7"
+      ],
+      [
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/dining_table/dining_table_nor_gl_1k.jpg",
+        "156d4bd665864b806973290c1c702dda3fc80736c91623311992f2ca2e773d84"
+      ],
+      [
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/dining_table/dining_table_diff_1k.jpg",
+        "af239dc33b8444c5d9ca653d502ee1a1f0bac1845a7a522a00eae6c3a0d62b97"
+      ],
+      [
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/dining_table/dining_table_arm_1k.jpg",
+        "f50a5105bb4c25985c726b1fa65b04bbfc5972794d08a970bd1a97c435159ad4"
+      ],
+      [
+        "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/dining_table/dining_table.bin",
+        "63a493a0bf2eeea4ecc94e5e4cb90c7780fd6cb79e82feed1d3db89ed2b63305"
+      ]
+    ],
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "https://polyhaven.com/a/metal_office_desk",
+    "authors": {
+      "Ulan Cabanilla": "All"
+    },
+    "files": [
+      [
+        "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/metal_office_desk/metal_office_desk_1k.gltf",
+        "f07032a5ee89aacceebf10fd9fa192c22775ae81861cfb0bdb1594497179373c"
+      ],
+      [
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_office_desk/metal_office_desk_nor_gl_1k.jpg",
+        "f57eb004937e46392151b803e0cb1d88983958d01ad11d93df78a82cfcc6c407"
+      ],
+      [
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_office_desk/metal_office_desk_diff_1k.jpg",
+        "1f02e3e77e8f82a3600664c991bd45c1c187452d61e9ede4336c6f90f7fa3139"
+      ],
+      [
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_office_desk/metal_office_desk_arm_1k.jpg",
+        "752916dd9bf8a163dc7e0d3673900791ee6d558bbe23894263ac92b42387f51b"
+      ],
+      [
+        "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/metal_office_desk/metal_office_desk.bin",
+        "65b558f41a75ad4822e31cc2a97eb34ed359199279a6bfbd650deb27cef78767"
+      ]
+    ],
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "https://polyhaven.com/a/modern_ceiling_lamp_01",
+    "authors": {
+      "James Ray Cock": "All"
+    },
+    "files": [
+      [
+        "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/modern_ceiling_lamp_01/modern_ceiling_lamp_01_1k.gltf",
+        "f88b5d0a81fa813457a77474e7e4e812f97ad5fac2109ba03ddb183274be3f8c"
+      ],
+      [
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modern_ceiling_lamp_01/modern_ceiling_lamp_01_arm_1k.jpg",
+        "f4c6a8e7c86b1deaaf0f74099539ff635063b63f594b0fadfc3ec8fac805df4e"
+      ],
+      [
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modern_ceiling_lamp_01/modern_ceiling_lamp_01_diff_1k.jpg",
+        "c08bfbf7576a86a4a09d386ae9f0a92965fc652bf82f3a8dba1c796b1aa9e535"
+      ],
+      [
+        "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/modern_ceiling_lamp_01/modern_ceiling_lamp_01.bin",
+        "ae5140a64e12e639554158901a5e92340bb37c706096ff255804e3220fb96367"
+      ],
+      [
+        "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modern_ceiling_lamp_01/modern_ceiling_lamp_01_nor_gl_1k.jpg",
+        "dd75bd21a901581325f5c363bd89b45430b8531cb27dead314cd087196a33c27"
+      ]
+    ],
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "https://freesound.org/people/Skybonator/sounds/709272/",
+    "license": "CC0-1.0",
+    "authors": {
+      "Skybonator": "Recording"
+    },
+    "files": [
+      [
+        "https://cdn.freesound.org/previews/709/709272_14566981-lq.mp3",
+        "ed79edbced18613a3ceadb2adb26aa6df979051901db43a8b3cc4d9feaa802ee"
+      ]
+    ],
+    "clip": "start"
+  },
+  {
+    "source": "https://freesound.org/people/kyles/sounds/450929/",
+    "license": "CC0-1.0",
+    "authors": {
+      "kyles": "Recording"
+    },
+    "files": [
+      [
+        "https://cdn.freesound.org/previews/450/450929_612689-lq.mp3",
+        "c74ecbc487e268006bc81fdb92eb3ad2f87194d8e5ad4fd465ca0e2372041bb7"
+      ]
+    ],
+    "clip": "pull"
+  },
+  {
+    "source": "https://freesound.org/people/Qvantor/sounds/883870/",
+    "license": "CC0-1.0",
+    "authors": {
+      "Qvantor": "Recording"
+    },
+    "files": [
+      [
+        "https://cdn.freesound.org/previews/883/883870_19512113-lq.mp3",
+        "b8372b7051e001d0cb96d418626ea5534c562ecadc8c220642c0e2ee20ce4309"
+      ]
+    ],
+    "clip": "idle"
+  },
+  {
+    "source": "https://freesound.org/people/Lewooz/sounds/634782/",
+    "license": "CC0-1.0",
+    "authors": {
+      "Lewooz": "Recording"
+    },
+    "files": [
+      [
+        "https://cdn.freesound.org/previews/634/634782_4984902-lq.mp3",
+        "bd6e933e3a026dd84006ac658bce57d625c04423d8c1dfee2e8fa379de39adb5"
+      ]
+    ],
+    "clip": "ice"
+  },
+  {
+    "source": "https://freesound.org/people/pbimal/sounds/751717/",
+    "license": "CC0-1.0",
+    "authors": {
+      "pbimal": "Recording"
+    },
+    "files": [
+      [
+        "https://cdn.freesound.org/previews/751/751717_11830391-lq.mp3",
+        "97d09d967b7f4943f8c381ebea1c9c77b5bc68f777f327e4dd6dcf8e50924141"
+      ]
+    ],
+    "clip": "stir"
+  },
+  {
+    "source": "https://freesound.org/people/craigsmith/sounds/482857/",
+    "license": "CC0-1.0",
+    "authors": {
+      "craigsmith": "Recording"
+    },
+    "files": [
+      [
+        "https://cdn.freesound.org/previews/482/482857_2524442-lq.mp3",
+        "d6a9291bd9c202cb261d0a2f28ea330e6c64059693f86f97aed83f924841d3ce"
+      ]
+    ],
+    "clip": "pour"
+  },
+  {
+    "source": "https://freesound.org/people/SavReese/sounds/595485/",
+    "license": "CC0-1.0",
+    "authors": {
+      "SavReese": "Recording"
+    },
+    "files": [
+      [
+        "https://cdn.freesound.org/previews/595/595485_12672587-lq.mp3",
+        "8c7d81488d6762d704cf624cfbb8376aaa5611e115bbd243ce87afc5a7ab2fae"
+      ]
+    ],
+    "clip": "sweep"
+  }
+]

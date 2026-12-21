@@ -1,5 +1,14 @@
+import { Challenge, Award } from "./Earn";
+import { countFor, earned, type Answer } from "@shared/paradise";
+import { stops, recipe, cues } from "./timeline";
 import { Collection, Ribbon, shelves } from "./Collection";
-import { useState, useEffect, useRef, type ReactNode } from "react";
+import {
+  useCallback,
+  useState,
+  useEffect,
+  useRef,
+  type ReactNode,
+} from "react";
 import { Link } from "wouter";
 import {
   ArrowLeft,
@@ -25,12 +34,15 @@ import {
 } from "@shared/gifts";
 import type { gallery } from "./gallery";
 import "./gift.css";
+import "./paradise.css";
 
 type Panel =
   | "Explore"
   | "Vault"
   | "Support"
-  | "Quick quiz"
+  | "Earn your gift"
+  | "It’s yours"
+  | "Explore the estate"
   | "Personalize"
   | "Review"
   | "Delivered"
@@ -46,12 +58,17 @@ function draft(kind: Kind): Parcel {
     message: "",
     id: crypto.randomUUID(),
     name:
-      kind === "island"
-        ? "Moyin Island"
-        : kind === "house"
-          ? "Moyin Estate"
-          : "",
+      kind === "jet"
+        ? "MOYIN"
+        : kind === "earth"
+          ? "For Moyin"
+          : kind === "island"
+            ? "Moyin Island"
+            : kind === "house"
+              ? "Moyin Estate"
+              : "",
     plate: "MOYIN AMG",
+    ownerName: "",
     rims: "Silver",
     interior: "Cognac",
   };
@@ -145,37 +162,6 @@ function Support() {
     </>
   );
 }
-const quiz = [
-  [
-    "Which project won Best Community Impact at the Amazon Hackathon?",
-    "Everbite",
-    "Ada’s Journey",
-  ],
-  ["What does Ada want to become?", "A computer scientist", "An architect"],
-];
-function Quiz() {
-  const [n, next] = useState(0),
-    [hint, set] = useState(false);
-  if (n === quiz.length)
-    return <p>Two for two. You really did explore my universe!</p>;
-  return (
-    <>
-      <p>{quiz[n][0]}</p>
-      {(n ? [2, 1] : [1, 2]).map((i) => (
-        <button
-          key={i}
-          onClick={() => {
-            set(i !== 1);
-            if (i === 1) next(n + 1);
-          }}
-        >
-          {quiz[n][i]}
-        </button>
-      ))}
-      {hint && <p role="status">One more guess?</p>}
-    </>
-  );
-}
 function Notes({ p }: { p: Parcel }) {
   return (
     <>
@@ -190,6 +176,7 @@ function Notes({ p }: { p: Parcel }) {
           .filter(Boolean)
           .join(" · ")}
       </p>
+      {p.ownerName && <p>Virtual ownership · {p.ownerName}</p>}
       <blockquote>{p.message}</blockquote>
       <p>From {p.anonymous ? "Anonymous" : p.sender}</p>
     </>
@@ -363,6 +350,9 @@ export default function GiftRoom({
     matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
   const still = reduced || motion;
+  const [wins, unlock] = useState<Partial<Record<Kind, Answer[]>>>({});
+  const proof = wins[p.kind] || [];
+  const owns = earned(p.kind, proof);
   const item = reading || p;
   const [title, area, action, finish, options] = gifts[item.kind];
   const visit = useRef((r: number) => {});
@@ -371,7 +361,7 @@ export default function GiftRoom({
     open(false);
     show(undefined);
     error("");
-    if (r !== 0) select(kind);
+    if (r !== 0 && kind !== "bag") select(kind);
     if (r !== 0 && kind !== p.kind)
       set({
         ...draft(kind),
@@ -392,7 +382,7 @@ export default function GiftRoom({
           : kinds.find((k) => gifts[k][1] === r)!,
       r,
     );
-    if (r === 6) show("Personalize");
+    if (r === 6) personalize();
   };
   function step(n: number) {
     const group =
@@ -407,7 +397,18 @@ export default function GiftRoom({
     m.addEventListener("change", sync);
     return () => m.removeEventListener("change", sync);
   }, []);
+  // Let the first visit finish its intro before GPU initialization.
+  const [arrived, enterGallery] = useState(false);
+  const arrive = useCallback(() => enterGallery(true), []);
+  useEffect(
+    () => () => {
+      void sound.current?.close();
+      sound.current = undefined;
+    },
+    [],
+  );
   useEffect(() => {
+    if (!arrived) return;
     let active = true;
     const el = canvas.current!;
     function fail() {
@@ -432,10 +433,8 @@ export default function GiftRoom({
       el.removeEventListener("webglcontextlost", fail);
       world.current?.dispose();
       world.current = undefined;
-      void sound.current?.close();
-      sound.current = undefined;
     };
-  }, []);
+  }, [arrived]);
   useEffect(() => {
     world.current?.update(room, room ? item : preview, still, !!room && doors);
   }, [room, item, preview, ready, still, doors]);
@@ -445,38 +444,136 @@ export default function GiftRoom({
       sound.current = undefined;
     }
   }, [quiet, sfx]);
-  const giftAudio = useRef<HTMLAudioElement>();
+  const [stop, at] = useState(0),
+    [guided, guide] = useState(false);
+  const [running, run] = useState(false),
+    [stepIndex, stage] = useState(0),
+    [pitch, tune] = useState(1);
+  const sounds = useRef<HTMLAudioElement[]>([]),
+    clocks = useRef<number[]>([]);
+  function silence() {
+    sounds.current.forEach((a) => a.pause());
+    sounds.current = [];
+  }
+  function clear() {
+    clocks.current.forEach((n) => clearTimeout(n));
+    clocks.current = [];
+    silence();
+  }
   useEffect(() => {
-    if (
-      (item.kind !== "drum" && item.kind !== "goat") ||
-      !room ||
-      quiet ||
-      !sfx
-    )
-      return;
-    const audio = new Audio(
-      item.kind === "goat"
-        ? "/gift-assets/goat.mp3"
-        : "/gift-assets/dundun.mp3",
-    );
-    audio.volume = 0.47;
-    giftAudio.current = audio;
-    return () => {
-      audio.pause();
-      giftAudio.current = undefined;
-    };
-  }, [item.kind, room, quiet, sfx]);
-  function play() {
-    world.current?.reveal(item.kind === "drum" ? giftAudio.current : undefined);
-    if (!sfx || quiet) return;
-    if (item.kind === "drum" || item.kind === "goat") {
-      const recording = giftAudio.current;
-      if (recording) {
-        recording.currentTime = 0;
-        void recording.play().catch(() => {});
-      }
+    at(0);
+    guide(false);
+    run(false);
+    stage(0);
+    world.current?.stop();
+    return clear;
+  }, [room, item.kind]);
+  const muted = useRef(true);
+  muted.current = quiet || !sfx;
+  useEffect(() => {
+    if (quiet || !sfx) silence();
+  }, [quiet, sfx]);
+  useEffect(() => {
+    if (item.kind !== "house" || !room) {
+      world.current?.tour(0, false);
       return;
     }
+    world.current?.tour(stop, guided);
+    if (!guided || still) return;
+    const timer = setTimeout(
+      () => {
+        if (stop === stops.length - 1) guide(false);
+        else at(stop + 1);
+      },
+      stop ? 3900 : 8300,
+    );
+    return () => clearTimeout(timer);
+  }, [guided, stop, still, item.kind, room, ready]);
+  function jump(i: number) {
+    guide(false);
+    at(i);
+    show(undefined);
+  }
+  function play() {
+    const id = item.kind;
+    if (id === "house") {
+      if (still) jump((stop + 1) % stops.length);
+      else if (guided || stop) jump(0);
+      else guide(true);
+      return;
+    }
+    clear();
+    if (id === "generator" && running) {
+      run(false);
+      world.current?.stop();
+      return;
+    }
+    const enabled = !quiet && (sfx || id === "drum");
+    if (enabled && !sfx) enable(true);
+    function later(fn: () => void, ms: number) {
+      clocks.current.push(window.setTimeout(fn, ms));
+    }
+    function clip(name: string, delay = 0) {
+      if (!enabled) return;
+      const sample = name === "goat" || name === "dundun";
+      const a = new Audio(
+        (sample ? "/gift-assets/" : "/paradise/") + name + ".mp3",
+      );
+      a.volume = name === "idle" ? 0.19 : 0.49;
+      a.loop = name === "idle";
+      if (name === "dundun") {
+        a.preservesPitch = false;
+        a.playbackRate = pitch;
+      }
+      sounds.current.push(a);
+      const start = () => void a.play().catch(() => {});
+      if (delay)
+        later(() => {
+          if (!muted.current) start();
+        }, delay);
+      else start();
+      return a;
+    }
+    world.current?.reveal(id === "drum" ? clip("dundun") : undefined);
+    if (id === "drum") return;
+    if (id === "goat") {
+      clip("goat");
+      return;
+    }
+    if (id === "generator") {
+      run(true);
+      clip("pull");
+      clip("start", 510);
+      clip("idle", 3630);
+      return;
+    }
+    if (id === "garri") {
+      stage(still ? 7 : 0);
+      if (!still) {
+        run(true);
+        cues.forEach((u, i) =>
+          later(() => {
+            stage(i);
+            if (i === 7) run(false);
+          }, u * 10000),
+        );
+        clip("pour", 600);
+        clip("pour", 2300);
+        clip("ice", 5800);
+        clip("stir", 7000);
+      } else clip("ice");
+      return;
+    }
+    if (id === "broom") {
+      clip("sweep");
+      if (!still) clip("sweep", 2500);
+      return;
+    }
+    if (!still && (id === "amg" || id === "island")) {
+      run(true);
+      later(() => run(false), id === "amg" ? 7000 : 9000);
+    }
+    if (!enabled) return;
     if (!window.AudioContext) return;
     const ctx = (sound.current ??= new AudioContext());
     void ctx.resume();
@@ -530,20 +627,22 @@ export default function GiftRoom({
     error("");
   }
   async function send() {
-    if (busy) return;
+    if (busy || !owns) return;
     wait(true);
     error("");
     try {
       const r = await fetch("/api/gifts/send", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(p),
+        body: JSON.stringify({ ...p, answers: proof }),
       });
       if (r.status === 429)
         return error("The vault is busy. Please retry later.");
       if (r.status !== 201 || (await r.json()).id !== p.id) throw Error();
+      if (!still) await new Promise((resolve) => setTimeout(resolve, 850));
       show("Delivered");
-      play();
+      chime(true);
+      unlock(({ [p.kind]: _, ...rest }) => rest);
     } catch {
       error(
         "Delivery unconfirmed. Retry here with the same gift ID. Editing creates a new gift.",
@@ -563,6 +662,10 @@ export default function GiftRoom({
     show(undefined);
   }
   function personalize() {
+    if (!owns) {
+      show("Earn your gift");
+      return;
+    }
     go(6);
     show("Personalize");
   }
@@ -570,10 +673,13 @@ export default function GiftRoom({
     <main
       className="gift-world"
       data-still={still}
+      data-powered={item.kind === "generator" && running}
       aria-label="Gift Room"
       data-room={room ? item.kind : "hall"}
     >
       <Collection
+        arrived={arrive}
+        owned={wins}
         active={selection}
         hidden={!!room}
         select={select}
@@ -692,7 +798,12 @@ export default function GiftRoom({
               </>
             ) : (
               <button className="send" onClick={personalize}>
-                {room === 6 ? "Edit gift" : "Give this gift"} <ArrowRight />
+                {!owns
+                  ? "Earn this gift"
+                  : room === 6
+                    ? "Edit gift"
+                    : "Personalize gift"}{" "}
+                <ArrowRight />
               </button>
             )}
             {room === 6 && !reading && (
@@ -705,8 +816,72 @@ export default function GiftRoom({
                   play();
                 }}
               >
-                {action}
+                {item.kind === "house"
+                  ? still
+                    ? "Next room"
+                    : guided || stop
+                      ? "Exit tour"
+                      : action
+                  : item.kind === "generator" && running
+                    ? "Switch off"
+                    : action}
               </button>
+            )}
+            {running && (item.kind === "amg" || item.kind === "island") && (
+              <button
+                onClick={() => {
+                  clear();
+                  run(false);
+                  world.current?.skip();
+                }}
+              >
+                Skip animation
+              </button>
+            )}
+            {ready === "ready" && item.kind === "house" && (
+              <>
+                <button onClick={() => show("Explore the estate")}>
+                  Rooms · {stops[stop]}
+                </button>
+                {guided && (
+                  <button onClick={() => jump((stop + 1) % stops.length)}>
+                    Skip to next
+                  </button>
+                )}
+              </>
+            )}
+            {ready === "ready" && item.kind === "garri" && (
+              <>
+                {running ? (
+                  <button
+                    onClick={() => {
+                      clear();
+                      stage(7);
+                      run(false);
+                      world.current?.skip();
+                    }}
+                  >
+                    {recipe[stepIndex]} · Skip
+                  </button>
+                ) : (
+                  stepIndex === 7 && <span className="served">{recipe[7]}</span>
+                )}
+              </>
+            )}
+            {ready === "ready" && item.kind === "drum" && !quiet && (
+              <select
+                aria-label="Drum pitch"
+                value={pitch}
+                onChange={(e) => {
+                  const rate = Number(e.target.value);
+                  tune(rate);
+                  sounds.current.forEach((a) => (a.playbackRate = rate));
+                }}
+              >
+                <option value={0.81}>Low pitch</option>
+                <option value={1}>Natural pitch</option>
+                <option value={1.22}>High pitch</option>
+              </select>
             )}
             {!!room && item.kind === "amg" && (
               <button onClick={() => open(!doors)}>
@@ -718,13 +893,26 @@ export default function GiftRoom({
       )}
       {panel && (
         <Dialog key={panel} title={panel} close={close}>
+          {panel === "Explore the estate" && (
+            <section className="rooms">
+              {stops.map((name, i) => (
+                <button
+                  key={name}
+                  aria-pressed={stop === i}
+                  onClick={() => jump(i)}
+                >
+                  {name}
+                </button>
+              ))}
+            </section>
+          )}
           {panel === "Explore" && (
             <>
               {!!room && (
                 <button onClick={() => visit.current(0)}>Gift Room</button>
               )}
 
-              {(["Quick quiz", "Support", "Vault"] as const).map((x) => (
+              {(["Support", "Vault"] as const).map((x) => (
                 <button key={x} onClick={() => show(x)}>
                   {x}
                 </button>
@@ -790,7 +978,17 @@ export default function GiftRoom({
             </>
           )}
           {panel === "Support" && <Support />}
-          {panel === "Quick quiz" && <Quiz />}
+          {panel === "Earn your gift" && (
+            <Challenge
+              kind={p.kind}
+              win={(answers) => {
+                unlock({ ...wins, [p.kind]: answers });
+                chime(true);
+                show("It’s yours");
+              }}
+            />
+          )}
+          {panel === "It’s yours" && <Award kind={p.kind} next={personalize} />}
           {panel === "Vault" && (
             <Vault
               view={(v) => {
@@ -815,7 +1013,7 @@ export default function GiftRoom({
               </button>
             </>
           )}
-          {panel === "Personalize" && (
+          {panel === "Personalize" && owns && (
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -823,6 +1021,15 @@ export default function GiftRoom({
               }}
             >
               <h3>{title}</h3>
+              <label>
+                Virtual ownership name (optional)
+                <input
+                  maxLength={40}
+                  value={p.ownerName || ""}
+                  placeholder="Name on the certificate"
+                  onChange={(e) => change({ ownerName: e.target.value })}
+                />
+              </label>
               <Choices
                 name={finish}
                 options={options}
@@ -849,7 +1056,14 @@ export default function GiftRoom({
                   </label>
                 </>
               )}
-              {["goat", "fireworks", "house", "island"].includes(p.kind) && (
+              {[
+                "goat",
+                "fireworks",
+                "house",
+                "island",
+                "jet",
+                "earth",
+              ].includes(p.kind) && (
                 <label>
                   {p.kind === "goat"
                     ? "Name your goat"
@@ -905,8 +1119,17 @@ export default function GiftRoom({
               <button className="send">Review gift</button>
             </form>
           )}
-          {panel === "Review" && (
+          {panel === "Review" && owns && (
             <>
+              <div
+                className="wrapping"
+                data-flight={busy}
+                data-level={countFor(p.kind)}
+              >
+                <img src={"/collection/" + p.kind + ".webp"} alt="" />
+                <i />
+                <b />
+              </div>
               <Notes p={p} />
               <p>Free delivery to Moyin’s private vault.</p>
               {err && <p role="alert">{err}</p>}
@@ -920,6 +1143,7 @@ export default function GiftRoom({
           )}
           {panel === "Delivered" && (
             <>
+              <div className="thank">✧</div>
               <h3>Thank you{p.anonymous ? "" : ", " + p.sender}!</h3>
               <p>
                 Your {title} reached my vault. You just made my universe a

@@ -1,7 +1,9 @@
 """Local browser checks. Intercept all gift submissions, even if a vault exists."""
 from shutil import which
 from playwright.sync_api import sync_playwright
-import sys
+import json, subprocess, sys
+questions=json.loads(subprocess.check_output(["node_modules/.bin/tsx","-e",'import {questions} from "./shared/paradise";console.log(JSON.stringify(questions))']))
+answers={q[0]:q[1] for q in questions}
 
 
 def check(browser, width):
@@ -33,7 +35,7 @@ def check(browser, width):
     assert links.count() == 3
     links.nth({1280: 0, 768: 1, 390: 2}[width]).click()
     p.wait_for_selector(".gift-world h1")
-    assert p.locator(".rail button").count() == 26
+    assert p.locator(".rail button").count() == 25
     for section, gift in [("Something Sweet", "bear"), ("Made in Nigeria", "garri")]:
         click(section)
         click("Explore gift")
@@ -42,10 +44,23 @@ def check(browser, width):
         assert p.locator(".rail button[aria-pressed=true]").first.is_visible()
         assert p.locator(".categories [aria-pressed=true]").text_content() == section
     click("Index")
-    assert p.locator(".gift-dialog section button").count() == 26
+    names=p.locator(".gift-dialog section button").all_text_contents()
+    assert len(set(names))==25 and "Ghana Must Go" not in names
     click("Mercedes-AMG GT 63 PRO")
     click("Open doors")
-    click("Give this gift")
+    def earn(retry=False):
+        click("Earn this gift")
+        while p.locator(".challenge").count():
+            buttons=p.locator(".challenge button")
+            answer=answers[p.locator('.challenge h3').text_content()]
+            if retry:
+                buttons.filter(has_not_text=answer).first.click()
+                assert 'Try again' in p.locator('.challenge [role=status]').text_content()
+                retry=False
+            buttons.filter(has_text=answer).first.click()
+        click("Personalize gift")
+    earn(True)
+    p.get_by_label("Virtual ownership name").fill("A friend")
     assert p.get_by_label("License plate").is_editable() is False
     p.get_by_label("Exterior").select_option("Pearl")
     p.get_by_label("Private note for Moyin").fill("Browser test")
@@ -61,6 +76,16 @@ def check(browser, width):
     click("Close")
     assert audio.evaluate("a=>a.isConnected && !a.paused && a.currentTime") > start
     click("Gift Room")
+    if width==1280:
+        for name in names:
+            if name.startswith("Mercedes"): continue
+            click("Index")
+            click(name)
+            earn()
+            assert p.get_by_label("Virtual ownership name").is_editable()
+            click("Close")
+            click("Gift Room")
+            print(name)
     p.get_by_role("link", name="Portfolio", exact=True).click()
     p.wait_for_selector(".gift-world", state="detached")
     assert audio.evaluate("a=>a.isConnected && !a.paused && a.currentTime") > start

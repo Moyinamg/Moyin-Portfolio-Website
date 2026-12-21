@@ -1,3 +1,4 @@
+import { estateTour } from "./estateTour";
 import { destination, furnish } from "./destinations";
 import { lighting, carvedBowls } from "./materials";
 import * as T from "three";
@@ -8,7 +9,10 @@ import { model } from "./models";
 import { goat, breakfast, roses } from "./estate";
 
 export function gallery(canvas: HTMLCanvasElement) {
-  const gl = canvas.getContext("webgl2", { alpha: true, antialias: true });
+  const gl = canvas.getContext("webgl2", {
+    alpha: true,
+    antialias: !matchMedia("(pointer:coarse)").matches,
+  });
   if (!gl) throw Error("WebGL unavailable");
   const info = gl.getExtension("WEBGL_debug_renderer_info");
   const cpu =
@@ -113,14 +117,20 @@ export function gallery(canvas: HTMLCanvasElement) {
     w = 0,
     h = 0,
     slow = 0,
-    ratio = cpu ? 0.67 : Math.min(devicePixelRatio, small ? 1.25 : 1.65);
+    ratio = cpu ? 0.56 : Math.min(devicePixelRatio, small ? 1.25 : 1.65);
   const clamp = T.MathUtils.clamp;
   function reset() {
     x = z = tilt = spin = 0;
     zoom = 1;
     dirty = true;
   }
-  let browsing = false;
+  let browsing = false,
+    stop = 0,
+    guided = false,
+    stopAt = 0,
+    started = 0,
+    skip = false;
+  let villaView: ReturnType<typeof estateTour> | undefined;
   function update(room: number, o: Parcel, still: boolean, open: boolean) {
     if (browsing !== (room === 0)) {
       reset();
@@ -172,7 +182,7 @@ export function gallery(canvas: HTMLCanvasElement) {
           ? breakfast(base, o, !!small)
           : o.kind === "garden"
             ? roses(base, o)
-            : model(base, o);
+            : model(base, o, redraw);
     if (seaside || o.kind === "goat")
       furnish(base, o.kind, () => active && wrap.parent === root, redraw);
     lights.set(o.kind);
@@ -189,7 +199,16 @@ export function gallery(canvas: HTMLCanvasElement) {
     const bb = new T.Box3().setFromObject(base),
       size = bb.getSize(new T.Vector3()),
       mid = bb.getCenter(new T.Vector3());
-    const custom = ["garden", "amg", "garri", "goat"].includes(p.kind);
+    villaView =
+      p.kind === "house" && !browsing ? estateTour(base, redraw) : undefined;
+    const custom = [
+      "broom",
+      "generator",
+      "garden",
+      "amg",
+      "garri",
+      "goat",
+    ].includes(p.kind);
     if (!custom && !seaside) {
       const k = Math.min(2.5 / size.y, 3.5 / Math.max(size.x, size.z));
       wrap.scale.setScalar(k);
@@ -246,9 +265,35 @@ export function gallery(canvas: HTMLCanvasElement) {
     if (!dirty && reduced && p.kind !== "earth") return;
     if (
       !dirty &&
-      cpu &&
+      (cpu ||
+        [
+          "broom",
+          "generator",
+          "garri",
+          "house",
+          "necklace",
+          "crown",
+          "fan",
+          "peacock",
+          "slippers",
+          "jet",
+          "can",
+          "keke",
+          "drum",
+        ].includes(p.kind)) &&
+      !guided &&
+      !(p.kind === "generator" && reveal > 0) &&
       t - arrive > 1.92 &&
-      t - reveal > (p.kind === "island" || p.kind === "house" ? 9.5 : 7.5) &&
+      (reveal < 0 ||
+        skip ||
+        ms - started >
+          (p.kind === "garri"
+            ? 10400
+            : p.kind === "island"
+              ? 9500
+              : p.kind === "amg"
+                ? 7500
+                : 6500)) &&
       !["goat", "garden", "earth", "fish", "butterfly", "fireworks"].includes(
         p.kind,
       )
@@ -256,26 +301,38 @@ export function gallery(canvas: HTMLCanvasElement) {
       return;
     dirty = false;
     t += Math.min(0.24, dt);
-    const u =
-      performanceAudio &&
-      p.kind === "drum" &&
-      !reduced &&
-      !performanceAudio.paused
-        ? clamp(performanceAudio.currentTime / 5, 0, 1)
-        : reduced
-          ? reveal > 0
-            ? 0.53
-            : 0
-          : clamp(
-              (t - reveal) /
-                (p.kind === "island" || p.kind === "house"
-                  ? 9
-                  : p.kind === "amg"
-                    ? 7
-                    : 5),
-              0,
-              1,
-            );
+    const duration =
+      p.kind === "garri"
+        ? 10000
+        : p.kind === "generator"
+          ? 1600
+          : p.kind === "island"
+            ? 9000
+            : p.kind === "amg"
+              ? 7000
+              : 5000;
+    const progress =
+      reveal < 0
+        ? 0
+        : skip
+          ? 1
+          : performanceAudio && !reduced && !performanceAudio.paused
+            ? clamp(performanceAudio.currentTime / 5, 0, 1)
+            : reduced
+              ? [
+                  "generator",
+                  "broom",
+                  "garri",
+                  "necklace",
+                  "fan",
+                  "peacock",
+                ].includes(p.kind)
+                ? 1
+                : 0.53
+              : clamp((ms - started) / duration, 0, 1);
+    const u = ["drum", "garri", "broom", "generator"].includes(p.kind)
+      ? progress
+      : T.MathUtils.smoothstep(progress, 0, 1);
     const car = p.kind === "amg",
       meal = p.kind === "garri",
       garden = p.kind === "garden",
@@ -297,7 +354,7 @@ export function gallery(canvas: HTMLCanvasElement) {
     animation(reduced ? 0 : t, u, doors);
     sun.color.set(p.show === "Moonlight" ? "#bedfff" : "#ffecd2");
     if (p.kind === "generator")
-      renderer.toneMappingExposure = u > 0.09 && u < 0.39 ? 0.12 : 1;
+      renderer.toneMappingExposure = u < 0.48 ? 0.47 : 1.14;
     else renderer.toneMappingExposure = p.show === "Moonlight" ? 0.74 : 1;
     const villa = p.kind === "house",
       bay = p.kind === "island";
@@ -357,6 +414,7 @@ export function gallery(canvas: HTMLCanvasElement) {
       dist * Math.cos(pitch),
     );
     cam.lookAt(garden ? x * 0.82 : 0, target, 0);
+    cam.fov = 32;
     cam.setViewOffset(
       w,
       h,
@@ -376,6 +434,24 @@ export function gallery(canvas: HTMLCanvasElement) {
       w,
       h,
     );
+    if (villaView) {
+      table.rotation.y = 0;
+      cam.clearViewOffset();
+      villaView(
+        cam,
+        stop,
+        guided && !reduced
+          ? clamp((ms - stopAt) / (stop ? 3800 : 8200), 0, 1)
+          : stop
+            ? 0.5
+            : 0,
+        spin,
+        tilt,
+        zoom,
+        x,
+        z,
+      );
+    }
     renderer.render(scene, cam);
     if (cpu) pending = context.fenceSync(context.SYNC_GPU_COMMANDS_COMPLETE, 0);
   }
@@ -422,10 +498,33 @@ export function gallery(canvas: HTMLCanvasElement) {
     reset,
     move,
     magnify,
+    tour(index: number, play: boolean) {
+      if (!reduced && stop !== index && villaView)
+        canvas.animate(
+          [{ filter: "brightness(.6)" }, { filter: "brightness(1)" }],
+          { duration: 470 },
+        );
+      stop = index;
+      guided = play;
+      stopAt = performance.now();
+      reset();
+    },
+    stop() {
+      dirty = true;
+      reveal = -20;
+      performanceAudio = undefined;
+    },
+    skip() {
+      dirty = true;
+      skip = true;
+      performanceAudio = undefined;
+    },
     reveal(recording?: HTMLAudioElement) {
       performanceAudio = recording;
       dirty = true;
-      reveal = reduced && reveal > 0 ? -20 : t || 0.001;
+      started = performance.now();
+      skip = false;
+      reveal = t || 0.001;
     },
     dispose() {
       cancelAnimationFrame(raf);

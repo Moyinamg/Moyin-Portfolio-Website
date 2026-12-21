@@ -1,5 +1,8 @@
+import { surface } from "./materials";
+import { preparation } from "./actions";
 import * as T from "three";
 import {
+  instances,
   ball,
   box,
   cyl,
@@ -22,49 +25,11 @@ function random() {
   return () =>
     (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
 }
-function instances(
-  p: Node,
-  geo: T.BufferGeometry,
-  n: number,
-  setup: (m: T.Object3D, i: number) => string,
-) {
-  const a = new T.InstancedMesh(
-    geo,
-    new T.MeshStandardMaterial({ roughness: 0.79, side: T.DoubleSide }),
-    n,
-  );
-  const m = new T.Object3D();
-  for (let i = 0; i < n; i++) {
-    const color = setup(m, i);
-    m.updateMatrix();
-    a.setMatrixAt(i, m.matrix);
-    a.setColorAt(i, new T.Color(color));
-  }
-  p.add(a);
-  return a;
-}
 export function breakfast(p: Node, o: Parcel, small: boolean) {
   const rand = random();
-  const wood = tex(1024, 512, (c) => {
-    c.fillStyle = "#713916";
-    c.fillRect(0, 0, 1024, 512);
-    for (let i = 0; i < 1700; i++) {
-      const y = rand() * 512;
-      c.beginPath();
-      c.strokeStyle = i % 2 ? "#e9b88741" : "#260d0533";
-      c.lineWidth = rand() * 2;
-      for (let x = 0; x <= 1024; x += 8)
-        c.lineTo(
-          x,
-          y +
-            11 * sin(x * 0.019 + y * 0.02) +
-            2 * sin(x * 0.062 + y * 0.037) +
-            rand() * 1.2,
-        );
-      c.stroke();
-    }
-  });
-  const walnut = new T.MeshStandardMaterial({ map: wood, roughness: 0.32 });
+  // The carved model replaces this shell on load. Reuse the licensed wood
+  // texture instead of drawing 217,600 path segments on each visit.
+  const walnut = surface("wood", "#a5724f", 2, 0.32);
   function bowl(parent: Node) {
     const q = group(parent);
     q.name = "dish-shell";
@@ -201,14 +166,8 @@ export function breakfast(p: Node, o: Parcel, small: boolean) {
       );
     }
   }
-  return (_t: number, u: number) => {
-    const f = sin(pi * u) ** 2;
-    dish.position.z = 0.25 * f;
-    dish.rotation.y = 0.44 * f;
-    nuts.position.x = 0.98 + 0.68 * Math.max(0, sin(tau * u)) ** 2;
-    cup.position.y = 0.32 * f;
-    cup.rotation.z = 0.22 * f;
-  };
+  const serve = preparation(dish, cereal);
+  return (_t: number, u: number) => serve(u);
 }
 
 // Oval cross-sections follow a spine along local Z. Interpolate between

@@ -1,3 +1,4 @@
+import { sweeping, engine } from "./actions";
 import { surface } from "./materials";
 import * as T from "three";
 import { coupe } from "./coupe";
@@ -24,7 +25,7 @@ import {
   type Node,
   type XYZ,
 } from "./shapes";
-import { kinds, type Parcel } from "@shared/gifts";
+import { type Parcel } from "@shared/gifts";
 type Motion = (t: number, u: number, open: boolean) => void;
 const sin = Math.sin,
   cos = Math.cos,
@@ -296,7 +297,17 @@ function animal(p: Node, o: Parcel) {
     body.position.y = horse
       ? 0.22 * Math.abs(sin(23 * u)) * w
       : 0.027 * sin(t * 1.8);
-    body.position.z = lion ? -1.3 * (u > 0 ? (1 - u) ** 3 : 0) : 0;
+    body.position.z = lion
+      ? 0.54 * T.MathUtils.smoothstep(u, 0, 0.84)
+      : horse
+        ? 0.43 * w
+        : 0;
+    if (lion)
+      head.rotation.x = -0.24 * sin(pi * T.MathUtils.smoothstep(u, 0.53, 0.98));
+    if (horse) {
+      body.position.x = -0.45 * w;
+      head.rotation.x = 0.08 * w * sin(23 * u + 0.53);
+    }
     limbs.forEach((leg, i) => {
       if (bear && i % 2) {
         const hug = Math.min(1, w * 1.45);
@@ -314,7 +325,7 @@ function animal(p: Node, o: Parcel) {
     });
   };
 }
-export function model(p: Node, o: Parcel): Motion {
+export function model(p: Node, o: Parcel, redraw = () => {}): Motion {
   const id = o.kind,
     c = colors[o.finish] || gold,
     parts: Node[] = [];
@@ -395,8 +406,10 @@ export function model(p: Node, o: Parcel): Motion {
         ball(a, cream, j * 0.088, 0.555, 1 - j * j * 0.006, 0.035);
     }
     return (t, u) => {
-      p.position.y = 0.38 * sin(pi * u);
-      p.rotation.y = u * tau;
+      const rise = T.MathUtils.smoothstep(u, 0, 0.48);
+      p.position.y = 0.68 * rise - 0.61 * T.MathUtils.smoothstep(u, 0.54, 0.94);
+      p.rotation.x = -0.23 * sin(pi * rise);
+      p.rotation.y = (rise * pi) / 3;
     };
   }
   if (id === "necklace") {
@@ -411,11 +424,33 @@ export function model(p: Node, o: Parcel): Motion {
     }
     gem(lid, 0, -0.076, 0.156, c, 0.157);
     return (t, u) => {
-      lid.rotation.x = (u > 0 ? Math.min(1, u * 2.2) : 1) * -1.69;
+      lid.rotation.x = T.MathUtils.smoothstep(u, 0, 0.62) * -1.69;
     };
   }
   if (id === "flowers" || id === "garden") {
     const garden = id === "garden";
+    const paper = [-1, 1].map((side) => {
+      const fold = group(p, side * 0.18, 0.54, 0.08);
+      const sheet = mesh(
+        fold,
+        new T.CylinderGeometry(
+          0.79,
+          0.19,
+          0.97,
+          28,
+          1,
+          true,
+          side < 0 ? pi : 0,
+          pi,
+        ),
+        mat("#e9d5b0", 0.08, 0.7),
+        -side * 0.18,
+        0.48,
+        0,
+      );
+      sheet.material.side = T.DoubleSide;
+      return fold;
+    });
     if (garden) cyl(p, leaf, 0, 0.153, 0, 1.48, 0.295, 1.39);
     else {
       cyl(p, cream, 0, 0.625, 0, 0.56, 1.223, 0.145);
@@ -431,16 +466,26 @@ export function model(p: Node, o: Parcel): Motion {
         0.64;
       parts.push(bloom(p, x, y, z, i % 5 ? c : cream, garden ? 0.344 : 0.48));
     }
-    return (t, u) =>
+    return (t, u) => {
+      paper.forEach(
+        (fold, i) =>
+          (fold.rotation.z =
+            (i ? -1 : 1) *
+            1.22 *
+            T.MathUtils.smoothstep(u, 0.026 + i * 0.13, 0.63 + i * 0.13)),
+      );
       parts.forEach((a, i) => {
         a.rotation.z = 0.143 * sin(t + i);
         a.scale.setScalar(
           (garden ? 0.344 : 0.48) *
-            (u ? Math.max(0.01, Math.min(1, u * 3 - i * 0.068)) : 1),
+            (0.73 +
+              0.27 * T.MathUtils.smoothstep(u, i * 0.03, 0.53 + i * 0.03)),
         );
       });
+    };
   }
   if (id === "earth") {
+    label(p, o.name || "For Moyin", 0, 0.13, 1.2, 1.56, 0.21, ink, snow);
     const globe = group(p, 0, 1.39);
     const map = new T.TextureLoader().load("/gift-earth.webp");
     map.colorSpace = T.SRGBColorSpace;
@@ -510,7 +555,7 @@ export function model(p: Node, o: Parcel): Motion {
           (a.rotation.z =
             (i - 12) *
             (bird ? 0.125 : 0.098) *
-            (u ? Math.min(1, 0.12 + 2 * u) : 1)),
+            (0.12 + 0.88 * T.MathUtils.smoothstep(u, 0, 0.54))),
       );
       p.rotation.y = bird ? 0 : sin(19 * u) * 0.52;
     };
@@ -525,6 +570,17 @@ export function model(p: Node, o: Parcel): Motion {
     }
     runway.rotation.y = -0.735;
     const jet = group(p, 0, 0.847);
+    label(
+      jet,
+      o.name || "MOYIN",
+      0.29,
+      -0.034,
+      0,
+      0.95,
+      0.13,
+      snow,
+      ink,
+    ).rotation.y = pi / 2;
     jet.rotation.y = -0.735;
     ball(jet, snow, 0, 0, 0, 0.286, 0.316, 2.18);
     ball(jet, c, 0, 0.113, 1.828, 0.175, 0.124, 0.193);
@@ -592,7 +648,20 @@ export function model(p: Node, o: Parcel): Motion {
       cyl(f, c, 0, 0, -0.287, 0.02, 0.164, 0.128, 3).rotation.x = pi / 2;
       for (const s of [-1, 1]) ball(f, ink, s * 0.063, 0.032, 0.14, 0.021);
     }
-    return (t, u) =>
+    const flakes = Array.from({ length: 26 }, (_, i) =>
+      ball(p, i % 2 ? cream : "#c15d2b", 0, 2, 0, 0.031, 0.012, 0.023),
+    );
+    return (t, u) => {
+      flakes.forEach((flake, i) => {
+        const v = (u - 0.011 * (i % 14)) * 1.95;
+        flake.visible = v > 0 && v < 1;
+        flake.position.set(
+          0.47 * sin(i * 2.4),
+          2.28 - 0.52 * v,
+          0.39 * cos(i * 2.4),
+        );
+        flake.rotation.x = i + 6 * u;
+      });
       parts.forEach((f, i) => {
         let a = t * 0.49 + i * 2.4 + u * tau;
         f.position.set(
@@ -600,8 +669,15 @@ export function model(p: Node, o: Parcel): Motion {
           0.656 + i * 0.138 + 0.198 * sin(a * 2),
           0.881 * cos(a),
         );
+        const feed = sin(
+          pi * T.MathUtils.smoothstep(u, 0.02 * i, 0.83 + i * 0.02),
+        );
+        f.position.y += (1.86 - f.position.y) * feed;
+        f.position.x *= 1 - 0.38 * feed;
+        f.rotation.x = -0.39 * feed;
         f.rotation.y = a + pi / 2;
       });
+    };
   }
   if (id === "fireworks") {
     label(p, o.name || "MOYIN", 0, 0.33, 0, 1.74, 0.36, ink, c);
@@ -621,111 +697,11 @@ export function model(p: Node, o: Parcel): Motion {
         a.rotation.y = t * 0.35;
       });
   }
-  return everyday(p, o, c);
+  return everyday(p, o, c, redraw);
 }
-function everyday(p: Node, o: Parcel, c: string): Motion {
+function everyday(p: Node, o: Parcel, c: string, redraw: () => void): Motion {
   const id = o.kind;
-  if (id === "garri") {
-    const bowl = group(p);
-    const points = [
-      [0, 0.06],
-      [0.41, 0.06],
-      [0.747, 0.282],
-      [0.982, 0.772],
-      [0.926, 0.788],
-      [0.86, 0.703],
-      [0.01, 0.36],
-    ];
-    mesh(
-      bowl,
-      new T.LatheGeometry(
-        points.map(([r, y]) => new T.Vector2(r, y)),
-        52,
-      ),
-      mat("#fff5d1", 0.1, 0.19),
-    );
-    ring(bowl, gold, 0, 0.78, 0, 0.96, 0.028, true);
-    ball(bowl, "#efc978", 0, 0.654, 0, 0.9, 0.26, 0.9);
-    for (let i = 0; i < 310; i++) {
-      const r = 0.88 * Math.sqrt(i / 310),
-        x = r * cos(i * 2.4),
-        z = r * sin(i * 2.4);
-      ball(
-        bowl,
-        i % 3 ? cream : "#deb364",
-        x,
-        0.657 + 0.26 * Math.sqrt(1 - (r * r) / 0.81),
-        z,
-        0.032,
-        0.025,
-        0.032,
-      );
-    }
-    if (o.finish !== "Cold water")
-      for (let i = 0; i < 17; i++)
-        ball(
-          bowl,
-          "#a94b25",
-          sin(i * 8) * 0.55,
-          0.935 - (0.097 * (i % 3)) / 3,
-          cos(i * 2) * 0.456,
-          0.057,
-          0.05,
-          0.097,
-        ).rotation.y = i;
-    if (o.finish !== "Groundnuts") {
-      cyl(
-        p,
-        new T.MeshPhysicalMaterial({
-          color: "#9cd2ec",
-          transparent: true,
-          opacity: 0.47,
-        }),
-        1,
-        0.727,
-        -0.689,
-        0.323,
-        1.42,
-        0.277,
-      );
-      ring(p, cream, 1, 1.43, -0.689, 0.32, 0.012, true);
-      for (let i = 0; i < 3; i++)
-        box(
-          p,
-          "#dcf8ff",
-          1 + 0.118 * sin(4 * i),
-          1.129,
-          -0.68 + 0.117 * cos(4 * i),
-          0.178,
-          0.193,
-          0.189,
-          0.044,
-        ).rotation.y = i;
-    }
-    return (t, u) => {
-      bowl.position.y = 0.56 * sin(u * pi);
-      bowl.rotation.y = tau * u;
-    };
-  }
-  if (id === "broom") {
-    for (let i = 0; i < 79; i++) {
-      const a = i * 2.4,
-        r = 0.49 * Math.sqrt(i / 79);
-      line(
-        p,
-        i % 2 ? "#d5a359" : "#906229",
-        0.014,
-        [r * sin(a), 0.037, r * cos(a)],
-        [0.173 * sin(a), 1.345, 0.173 * cos(a)],
-        [0.075 * sin(a), 2.418, 0.075 * cos(a)],
-      );
-    }
-    cyl(p, c, 0, 1.947, 0, 0.115, 0.401, 0.158);
-    return (t, u) => {
-      p.rotation.z = -0.194 + sin(20 * u) * 0.296;
-      p.position.x = 0.781 * sin(20 * u);
-    };
-  }
+  if (id === "broom") return sweeping(p, c);
   if (id === "drum") {
     const shell = surface("wood", "#9b593c", 1, 0.49),
       skin = surface("hide", "#f9dbad", 1);
@@ -834,11 +810,13 @@ function everyday(p: Node, o: Parcel, c: string): Motion {
       [0.525, 2.194, 0],
       [0.553, 1.876, 0],
     );
-    cyl(p, black, -0.597, 1.976, 0, 0.157, 0.213);
+    const cap = cyl(p, black, -0.597, 1.976, 0, 0.157, 0.213);
     label(p, "AMG", 0, 1.04, 0.401, 0.564, 0.127);
     return (t, u) => {
-      p.rotation.y = tau * u;
-      p.position.y = 0.228 * sin(pi * u);
+      const twist = sin(pi * u) ** 2;
+      cap.rotation.y = twist * 2 * tau;
+      cap.position.y = 1.976 + 0.29 * twist;
+      p.rotation.y = 0.58 * sin(tau * u);
     };
   }
   if (id === "slippers") {
@@ -871,39 +849,7 @@ function everyday(p: Node, o: Parcel, c: string): Motion {
         a.position.y = 0.303 + 0.29 * Math.max(0, f);
       });
   }
-  if (id === "generator") {
-    box(p, black, 0, 0.139, 0, 2.45, 0.171, 1.36, 0.056);
-    for (const z of [-0.635, 0.635])
-      line(
-        p,
-        ink,
-        0.061,
-        [-1.161, 0.08, z],
-        [-1.16, 1.59, z],
-        [-1.071, 1.693, z],
-        [1.1, 1.69, z],
-        [1.16, 1.592, z],
-        [1.161, 0.08, z],
-      );
-    box(p, c, 0, 1.48, 0, 2.13, 0.406, 1.132, 0.113);
-    cyl(p, black, 0, 1.7, 0, 0.183, 0.097);
-    box(p, "#abab9d", 0, 0.76, 0, 1.826, 0.921, 0.86, 0.1);
-    for (const i of Array.from({ length: 13 }, (_, i) => i))
-      box(p, ink, 0.488, 0.35 + i * 0.063, 0.438, 0.69, 0.035, 0.08);
-    cyl(p, black, -0.39, 0.772, 0.456, 0.459, 0.21).rotation.x = pi / 2;
-    for (let i = 0; i < 16; i++) {
-      const g = group(p, -0.39, 0.772, 0.576);
-      g.rotation.z = (i * pi) / 8;
-      box(g, "#555867", 0, 0.281, 0, 0.045, 0.256, 0.038);
-    }
-    label(p, "MOYIN", -0.39, 0.76, 0.61, 0.329, 0.083);
-    const led = light(teal);
-    ball(p, led, 0.834, 1.47, 0.587, 0.066);
-    return (t, u) => {
-      p.position.y = u > 0.39 && u < 1 ? 0.019 * sin(89 * u) : 0;
-      led.color.set(u > 0.08 && u < 0.4 ? ink : teal);
-    };
-  }
+  if (id === "generator") return engine(p, c, redraw);
   // Keke
   const taxi = group(p);
   box(taxi, c, 0, 0.702, -0.329, 1.454, 0.815, 1.943, 0.099);
@@ -936,8 +882,9 @@ function everyday(p: Node, o: Parcel, c: string): Motion {
   }
   label(taxi, "LAGOS", 0, 0.779, 0.976, 0.44, 0.112);
   return (t, u) => {
-    taxi.position.x = u ? -2 * (1 - u) ** 4 : 0;
+    taxi.position.x = -0.61 * sin(tau * u);
+    taxi.position.z = 0.49 * sin(pi * u);
     taxi.rotation.y = -0.55 + 0.609 * sin(pi * u);
-    taxi.position.y = 0.022 * sin(32 * u);
+    taxi.position.y = 0.022 * sin(32 * u) * sin(pi * u);
   };
 }

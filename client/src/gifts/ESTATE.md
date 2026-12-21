@@ -1,6 +1,6 @@
 # Gift Room visual approval build
 
-The recovery tag `gift-room-before-redesign-66b7e62` points to the previous implementation. The collection stage replaces the villa entrance. Its filmstrip uses 26 transparent WebP renders of the existing models. AMG, Garri, Goat and Flower Garden have illustrated settings. Only the seven priority gifts are in scope for the current asset pass. The earlier villa setting is archived. No other gift has a new model.
+The recovery tag `gift-room-before-redesign-66b7e62` points to the previous implementation. The collection stage replaces the villa entrance. Its filmstrip uses 25 transparent WebP renders of the existing models. AMG, Garri, Goat and Flower Garden have illustrated settings. The earlier villa setting is archived. The checkpoint before Paradise is gift-room-before-paradise-25daa33.
 
 ## Priority asset review
 
@@ -20,4 +20,8 @@ The recovery tag `gift-room-before-redesign-66b7e62` points to the previous impl
 
 ## Review path
 
-Enter from the main portfolio navigation, invitation near the end, or footer. The opening plays once unless motion is reduced. Swipe the stage or use the arrows, collection tabs or Index. Explore gift opens the selected environment. Choose Camera for turn, zoom and movement. Dragging in the garden moves the view. Return through Gift Room, then Portfolio. No account details are needed to review the visuals. Approval of this checkpoint does not authorize production or the remaining redesign.
+Enter from the main portfolio navigation, invitation near the end, or footer. The opening plays once unless motion is reduced. Swipe the stage or use the arrows, collection tabs or Index. Explore gift opens the selected environment. Choose Camera for turn, zoom and movement. Dragging in the garden moves the view. Return through Gift Room, then Portfolio. No account details are needed to review the visuals. The new estate streams props by room. The guided path transitions between staged WebGL interiors. Rooms can be visited in any order. The pitch selector alters the speed of the licensed performance. Gift effects are quiet during portfolio music.
+
+[Paradise asset sources](./paradise-sources.json) and [credits](../../public/paradise/credits.txt) cover the generator, additional furniture and interaction audio. Derived files are local. The original estate attribution remains in place.
+
+The quiz is a game, not authentication. Answers are checked for count, uniqueness and correctness at the gateway and stripped before signing. Virtual ownership lasts for this visit and is consumed after confirmed delivery. Only historical records can render the retired bag. No Vault credentials are needed for gameplay. A delivery requires a matching ID and HTTP 201.

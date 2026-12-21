@@ -1,4 +1,5 @@
 import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
+import { earned } from "../shared/paradise.js";
 import { Router, json } from "express";
 import { z } from "zod";
 import { gifts, kinds, shows } from "../shared/gifts.js";
@@ -8,6 +9,14 @@ const text = z.string().trim();
 const parcel = z
   .object({
     id,
+    ownerName: text.max(40).optional(),
+    answers: z
+      .array(
+        z
+          .object({ id: z.number().int().nonnegative(), answer: text.max(100) })
+          .strict(),
+      )
+      .max(5),
     kind: z.enum(kinds as [keyof typeof gifts, ...(keyof typeof gifts)[]]),
     finish: text.max(25),
     show: z.enum(shows),
@@ -22,6 +31,8 @@ const parcel = z
   .strict()
   .refine(
     (p) =>
+      earned(p.kind, p.answers) &&
+      (p.kind !== "amg" || p.plate === "MOYIN AMG") &&
       gifts[p.kind][4].some((f) => f === p.finish) &&
       (p.anonymous || !!p.sender),
   );
@@ -70,12 +81,18 @@ export function giftRouter() {
     const sign = (s: string) =>
       createHmac("sha256", key).update(s).digest("base64");
     const value = parsed.data;
+    function withoutQuiz({ answers, ...gift }: z.infer<typeof parcel>) {
+      return gift;
+    }
     const op =
       "op" in value
         ? value
         : {
             op: "send",
-            gift: { ...value, sender: value.anonymous ? "" : value.sender },
+            gift: {
+              ...withoutQuiz(value),
+              sender: value.anonymous ? "" : value.sender,
+            },
             visitor: sign("visitor:" + req.ip),
           };
     const nonce = randomUUID();

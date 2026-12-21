@@ -151,7 +151,7 @@ export const gifts = {
   ],
 } as const;
 export type Kind = keyof typeof gifts;
-export const kinds = Object.keys(gifts) as Kind[];
+export const kinds = Object.keys(gifts).filter((k) => k !== "bag") as Kind[];
 export const shows = ["Golden hour", "Moonlight", "Confetti"] as const;
 export type Parcel = {
   id: string;
@@ -165,6 +165,7 @@ export type Parcel = {
   rims: string;
   interior: string;
   name: string;
+  ownerName?: string;
 };
 export type Received = Parcel & {
   created: string;

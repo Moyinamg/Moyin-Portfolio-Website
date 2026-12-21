@@ -51,6 +51,8 @@ export function destination(
     0.082,
   );
   const hinge = group(villa, -0.182, 0.065, 0.469);
+  hinge.name = "frontDoor";
+  p.userData.finish = finish;
   box(hinge, wood, 0.18, 0.35, 0, 0.36, 0.7, 0.038);
   box(hinge, trim, 0.316, 0.35, 0.035, 0.014, 0.2, 0.02);
   for (let i = 0; i < 2; i++) {

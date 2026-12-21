@@ -1,0 +1,217 @@
+import type { Kind } from "./gifts";
+export const levels = [
+  "Everyday",
+  "Special",
+  "Premium",
+  "Grand",
+  "Signature AMG",
+];
+export const difficulty: Record<Exclude<Kind, "bag">, number> = {
+  garri: 1,
+  broom: 1,
+  can: 1,
+  fan: 1,
+  slippers: 1,
+  flowers: 1,
+  bear: 2,
+  butterfly: 2,
+  goat: 2,
+  drum: 2,
+  fish: 2,
+  fireworks: 2,
+  generator: 3,
+  keke: 3,
+  peacock: 3,
+  garden: 3,
+  necklace: 3,
+  horse: 3,
+  crown: 4,
+  house: 4,
+  island: 4,
+  earth: 4,
+  jet: 4,
+  lion: 4,
+  amg: 5,
+};
+export const countFor = (kind: Kind) => (kind === "bag" ? 0 : difficulty[kind]);
+// Prompt, correct answer, two alternatives, hint. Display order is randomized.
+export const questions = [
+  [
+    "Which city is Nigeria’s capital?",
+    "Abuja",
+    "Lagos",
+    "Kano",
+    "Think of the Federal Capital Territory.",
+  ],
+  [
+    "Which crop gives us garri?",
+    "Cassava",
+    "Rice",
+    "Millet",
+    "It’s a starchy root.",
+  ],
+  [
+    "What’s a keke in Lagos?",
+    "A three-wheeler",
+    "A train",
+    "A ferry",
+    "It fits through tight streets.",
+  ],
+  [
+    "Which colours are on Nigeria’s flag?",
+    "Green and white",
+    "Red and gold",
+    "Blue and white",
+    "Think leaves and clouds.",
+  ],
+  [
+    "Which instrument can imitate speech?",
+    "Talking drum",
+    "Triangle",
+    "Maracas",
+    "Its pitch changes when you squeeze the cords.",
+  ],
+  [
+    "What does ‘ẹ ṣé’ mean in Yoruba?",
+    "Thank you",
+    "See you later",
+    "Good night",
+    "You might say it after receiving a gift.",
+  ],
+  [
+    "Which city is known for its ancient bronze art?",
+    "Benin City",
+    "Toronto",
+    "Tokyo",
+    "Look in Edo State.",
+  ],
+  [
+    "Which is a Nigerian currency unit?",
+    "Naira",
+    "Euro",
+    "Yen",
+    "Its symbol is ₦.",
+  ],
+  [
+    "Which gift carries the MOYIN AMG plate?",
+    "Mercedes-AMG",
+    "Private Jet",
+    "Keke Napep",
+    "Look for the signature coupe.",
+  ],
+  [
+    "Which project appears in Moyin’s portfolio?",
+    "Everbite",
+    "Spotify",
+    "WhatsApp",
+    "Its name suggests food.",
+  ],
+  [
+    "Who receives your virtual gift?",
+    "Moyin",
+    "The post office",
+    "The moon",
+    "You’re in her universe.",
+  ],
+  [
+    "Which of these is one of Moyin’s projects?",
+    "Ada’s Journey",
+    "Apollo 11",
+    "Minecraft",
+    "Look for a person’s name.",
+  ],
+  [
+    "Which section features Moyin’s videos?",
+    "Creative Work",
+    "Skills",
+    "Contact",
+    "Think of the gallery.",
+  ],
+  [
+    "What makes a rainbow after rain?",
+    "Light in water droplets",
+    "Thunder",
+    "Wind",
+    "You also need sunshine.",
+  ],
+  [
+    "How many hearts does an octopus have?",
+    "Three",
+    "One",
+    "Eight",
+    "Fewer than four, more than two.",
+  ],
+  [
+    "Which planet has the most conspicuous rings?",
+    "Saturn",
+    "Earth",
+    "Mercury",
+    "The sixth planet from the Sun.",
+  ],
+  [
+    "What do butterflies start life as?",
+    "Eggs",
+    "Flowers",
+    "Feathers",
+    "Before the caterpillar comes the…",
+  ],
+  [
+    "Which animal has a mane?",
+    "Lion",
+    "Peacock",
+    "Dolphin",
+    "Think of a big cat.",
+  ],
+  ["How many sides has a hexagon?", "Six", "Five", "Nine", "Half a dozen."],
+  [
+    "Which ocean borders Nigeria?",
+    "Atlantic",
+    "Pacific",
+    "Arctic",
+    "It also borders Brazil.",
+  ],
+  [
+    "Which flower follows the sun while young?",
+    "Sunflower",
+    "Rose",
+    "Tulip",
+    "The answer is in its name.",
+  ],
+  [
+    "Which is a keyboard shortcut for undo on Windows?",
+    "Ctrl + Z",
+    "Ctrl + P",
+    "Ctrl + S",
+    "The last letter of the alphabet.",
+  ],
+  [
+    "What does a browser use to style a page?",
+    "CSS",
+    "MP3",
+    "JPEG",
+    "Cascading Style Sheets.",
+  ],
+  [
+    "Which bird fans out a spectacular train?",
+    "Peacock",
+    "Ostrich",
+    "Pigeon",
+    "Think iridescent blues and greens.",
+  ],
+  [
+    "Which gas do plants take in for photosynthesis?",
+    "Carbon dioxide",
+    "Helium",
+    "Hydrogen",
+    "You breathe it out.",
+  ],
+] as const;
+export type Answer = { id: number; answer: string };
+export function earned(kind: Kind, answers: Answer[]) {
+  return (
+    countFor(kind) > 0 &&
+    answers.length === countFor(kind) &&
+    new Set(answers.map((a) => a.id)).size === answers.length &&
+    answers.every((a) => questions[a.id]?.[1] === a.answer)
+  );
+}

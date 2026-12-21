@@ -1,0 +1,13 @@
+CC0 1.0 · https://creativecommons.org/publicdomain/zero/1.0/
+Resized glTF textures and trimmed mono audio excerpts.
+Model https://polyhaven.com/a/portable_generator James Ray Cock
+Model https://polyhaven.com/a/dining_table Aron Łyczek
+Model https://polyhaven.com/a/metal_office_desk Ulan Cabanilla
+Model https://polyhaven.com/a/modern_ceiling_lamp_01 James Ray Cock
+start https://freesound.org/people/Skybonator/sounds/709272/ Skybonator
+pull https://freesound.org/people/kyles/sounds/450929/ kyles
+idle https://freesound.org/people/Qvantor/sounds/883870/ Qvantor
+ice https://freesound.org/people/Lewooz/sounds/634782/ Lewooz
+stir https://freesound.org/people/pbimal/sounds/751717/ pbimal
+pour https://freesound.org/people/craigsmith/sounds/482857/ craigsmith
+sweep https://freesound.org/people/SavReese/sounds/595485/ SavReese

@@ -1,3 +1,4 @@
+import { countFor, levels } from "@shared/paradise";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { gifts, type Kind } from "@shared/gifts";
@@ -32,7 +33,6 @@ export const shelves: { title: string; tone: string; list: Kind[] }[] = [
       "drum",
       "keke",
       "goat",
-      "bag",
       "fan",
       "broom",
       "can",
@@ -43,7 +43,7 @@ export const shelves: { title: string; tone: string; list: Kind[] }[] = [
 ];
 const all = shelves.flatMap((c) => c.list);
 export const imageOf = (kind: Kind) => "/collection/" + kind + ".webp";
-const seen = "moyin:gift-entrance:v1";
+const seen = "moyin:gift-entrance:paradise";
 let played = false;
 function firstVisit() {
   try {
@@ -76,7 +76,9 @@ type Props = {
   still: boolean;
   chime: (strong?: boolean) => void;
   fallback: boolean;
+  arrived: () => void;
   blocked: boolean;
+  owned: Partial<Record<Kind, unknown>>;
 };
 export function Collection({
   sound,
@@ -89,6 +91,8 @@ export function Collection({
   chime,
   fallback,
   blocked,
+  owned,
+  arrived,
 }: Props) {
   const [intro, setIntro] = useState(() => !still && firstVisit());
   const [section, setSection] = useState(-1);
@@ -101,6 +105,7 @@ export function Collection({
   const list = section < 0 ? all : shelves[section].list;
   const index = list.indexOf(active);
   const title = gifts[active][0];
+  const level = countFor(active);
   const wasAway = useRef(false);
   function move(n: number) {
     if (leaving) return;
@@ -122,14 +127,17 @@ export function Collection({
     return () => clearTimeout(timer);
   }, [leaving]);
   useEffect(() => {
-    if (!intro) return;
+    if (!intro) {
+      arrived();
+      return;
+    }
     played = true;
     try {
       localStorage.setItem(seen, "1");
     } catch {}
     const timer = setTimeout(() => setIntro(false), still ? 0 : 2450);
     return () => clearTimeout(timer);
-  }, [intro, still]);
+  }, [intro, still, arrived]);
   useEffect(() => {
     if (hidden || blocked) return;
     function key(e: KeyboardEvent) {
@@ -192,8 +200,9 @@ export function Collection({
         <div className="premiere">
           <div>
             <Ribbon />
-            <span>The Gift Room</span>
-            <em>by Moyin AMG</em>
+            <em>Welcome to</em>
+            <span>Paradise</span>
+            <em>The Gift Room by Moyin AMG</em>
           </div>
           {onSound && (
             <button
@@ -266,6 +275,15 @@ export function Collection({
                   title
                 )}
               </h1>
+              <div className="difficulty">
+                {levels[level - 1]}{" "}
+                <span aria-hidden="true">{"◆".repeat(level)}</span>{" "}
+                {owned[active]
+                  ? "Earned"
+                  : level === 1
+                    ? "1 question"
+                    : level + " questions"}
+              </div>
             </div>
             <button className="enter" ref={opener} onClick={launch}>
               Explore gift <ArrowRight />
@@ -303,7 +321,10 @@ export function Collection({
                 }}
               >
                 <img src={imageOf(k)} alt="" draggable={false} />
-                <span>{k === "amg" ? "AMG GT 63 PRO" : gifts[k][0]}</span>
+                <span>
+                  {owned[k] ? "✓ " : ""}
+                  {k === "amg" ? "AMG GT 63 PRO" : gifts[k][0]}
+                </span>
               </button>
             ))}
           </div>
